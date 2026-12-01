@@ -1,0 +1,89 @@
+---
+import { getCollection, getEntry, render } from 'astro:content';
+import Layout from '../../../../directions/night/Layout.astro';
+import Photo from '../../../../directions/night/components/Photo.astro';
+import NewsCard from '../../../../directions/night/components/NewsCard.astro';
+import SignUp from '../../../../directions/night/components/SignUp.astro';
+import { getNews, fmtRange, isOngoing, kindLabel } from '../../../../lib/content';
+import { photo } from '../../../../data/photos';
+import { linker } from '../../../../lib/url';
+import { dayOf, place, postDate } from '../../../../directions/night/lib';
+
+export async function getStaticPaths() {
+  const news = await getCollection('news', (p) => !p.data.draft);
+  return news.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+const { post } = Astro.props;
+const { Content } = await render(post);
+const img = photo(post.data.photo);
+const portrait = img ? img.src.height > img.src.width : false;
+const event = post.data.event ? await getEntry('events', post.data.event) : undefined;
+const live = event ? isOngoing(event) : false;
+const more = (await getNews()).filter((n) => n.id !== post.id).slice(0, 3);
+const link = linker('night');
+---
+<Layout title={post.data.title} description={post.data.summary}>
+  <article>
+    <header class="n-article__head">
+      <div class="n-wrap">
+        <p class="n-kicker">{kindLabel[post.data.kind]} · <time datetime={post.data.date.toISOString()}>{postDate(post.data.date, { month: 'long', day: 'numeric', year: 'numeric' })}</time></p>
+        <h1 class="n-article__title">{post.data.title}</h1>
+        <p class="n-lede n-article__lede">{post.data.summary}</p>
+      </div>
+    </header>
+
+    {img && (
+      <div class="n-wrap n-article__photo">
+        {portrait ? (
+          <Photo name={post.data.photo!} widths={[480, 800, 1200]} sizes="(min-width: 760px) 640px, 100vw" caption eager class="n-article__portrait" />
+        ) : (
+          <Photo name={post.data.photo!} widths={[640, 1000, 1400, 1800]} sizes="(min-width: 1376px) 1280px, 100vw" ratio="16 / 9" caption eager />
+        )}
+      </div>
+    )}
+
+    <div class="n-wrap n-article__layout">
+      <div class="n-prose"><Content /></div>
+
+      <aside class="n-aside" aria-label="Related">
+        {event ? (
+          <>
+            {live ? (
+              <p class="n-live"><span class="n-live__dot" aria-hidden="true"></span>Happening now · Day {dayOf(event)}</p>
+            ) : (
+              <p class="n-label">{kindLabel[event.data.kind]} · related action</p>
+            )}
+            <h2 class="n-aside__title">{event.data.title}</h2>
+            <p class="n-label n-label--fg">{fmtRange(event)}{event.data.time && ` · ${event.data.time}`}<br />{place(event)}</p>
+            {event.data.stat && <p class="n-tl__stat">{event.data.stat}</p>}
+            <a class="n-more" href={link(`events/${live ? `#${event.id}` : '#past'}`)}>{live ? 'Visit or support' : 'All past actions'} <span class="n-arrow" aria-hidden="true">→</span></a>
+          </>
+        ) : (
+          <>
+            <p class="n-label">Get involved</p>
+            <h2 class="n-aside__title">Come to the next action</h2>
+            <a class="n-more" href={link('events/')}>See events <span class="n-arrow" aria-hidden="true">→</span></a>
+          </>
+        )}
+        <a class="n-btn n-btn--red n-btn--block" href={link('join/')}>Join the movement <span class="n-arrow" aria-hidden="true">→</span></a>
+      </aside>
+    </div>
+
+    <p class="n-wrap n-mt-l"><a class="n-more" href={link('news/')}><span class="n-arrow" aria-hidden="true">←</span> All news</a></p>
+  </article>
+
+  <section class="n-section n-section--rule" aria-labelledby="more-title">
+    <div class="n-wrap">
+      <div class="n-head n-head--split">
+        <p class="n-kicker">Keep reading</p>
+        <h2 class="n-h2" id="more-title">More news</h2>
+        <a class="n-more" href={link('news/')}>All news <span class="n-arrow" aria-hidden="true">→</span></a>
+      </div>
+      <div class="n-cards">{more.map((n) => <NewsCard post={n} />)}</div>
+    </div>
+  </section>
+
+  <section class="n-section n-section--rule" aria-label="Newsletter">
+    <div class="n-wrap"><SignUp id="post-signup" /></div>
+  </section>
+</Layout>

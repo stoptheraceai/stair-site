@@ -1,0 +1,82 @@
+---
+import Layout from '../../../directions/night/Layout.astro';
+import PageHeader from '../../../directions/night/components/PageHeader.astro';
+import EventRow from '../../../directions/night/components/EventRow.astro';
+import Timeline from '../../../directions/night/components/Timeline.astro';
+import { getEvents, getNews, isOngoing } from '../../../lib/content';
+import { site } from '../../../data/site';
+import { linker } from '../../../lib/url';
+import { latestFor } from '../../../directions/night/lib';
+
+const link = linker('night');
+const { upcoming, past } = await getEvents();
+const news = await getNews();
+const firstRsvp = upcoming.find((e) => e.data.rsvp);
+
+// Where the upcoming actions are, for the map placeholder.
+const byCity = Object.entries(
+  upcoming.reduce<Record<string, number>>((acc, e) => ({ ...acc, [e.data.city]: (acc[e.data.city] ?? 0) + 1 }), {}),
+).sort((a, b) => b[1] - a[1]);
+---
+<Layout title="Events" description="Upcoming actions, calls and trainings, and everything we've done so far.">
+  <PageHeader kicker="Events" title="Show up" lede="Every action is nonviolent and open to newcomers. Come once, bring a friend, stay as long as you can." photo="nov19-crowd" position="50% 70%">
+    <div class="n-actions">
+      <a class="n-btn n-btn--line" href={site.calendar}>Subscribe to the calendar <span class="n-arrow" aria-hidden="true">→</span></a>
+    </div>
+  </PageHeader>
+
+  <!-- Upcoming and ongoing -->
+  <section class="n-section" aria-labelledby="upcoming-title">
+    <div class="n-wrap">
+      <div class="n-head n-head--split">
+        <p class="n-kicker">Upcoming and ongoing</p>
+        <h2 class="n-h2" id="upcoming-title">Where to be</h2>
+        <a class="n-more" href={site.calendar}>Calendar on Luma <span class="n-arrow" aria-hidden="true">→</span></a>
+      </div>
+      <div class="n-events">
+        {upcoming.map((e) => {
+          const post = isOngoing(e) ? latestFor(news, e) : undefined;
+          return (
+            <EventRow
+              event={e}
+              note
+              primary={e === firstRsvp}
+              more={post ? { href: link(`news/${post.id}/`), label: 'Latest update' } : undefined}
+            />
+          );
+        })}
+      </div>
+    </div>
+  </section>
+
+  <!-- Map: to come -->
+  <section class="n-section n-section--rule" aria-labelledby="map-title">
+    <div class="n-wrap">
+      <div class="n-head n-head--split">
+        <p class="n-kicker">Map</p>
+        <h2 class="n-h2" id="map-title">By city</h2>
+        <p class="n-label">A map of actions is coming</p>
+      </div>
+      <ul class="n-where">
+        {byCity.map(([city, n]) => (
+          <li class="n-where__cell">
+            <span class="n-where__num">{n}</span>
+            <span class="n-where__city">{city}</span>
+            <span class="n-label">{n === 1 ? 'action' : 'actions'} coming up</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- Past actions -->
+  <section class="n-section n-section--rule" id="past" aria-labelledby="past-title">
+    <div class="n-wrap">
+      <div class="n-head">
+        <p class="n-kicker">Past actions</p>
+        <h2 class="n-h2" id="past-title">What we've done</h2>
+      </div>
+      <Timeline events={past} news={news} />
+    </div>
+  </section>
+</Layout>

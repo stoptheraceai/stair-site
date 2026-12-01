@@ -1,0 +1,28 @@
+---
+// Broadsheet direction: a newsroom on paper. Serif-led, ruled, dated and sourced.
+import '@stair/brand/fonts.css';
+import '@stair/brand/tokens.css';
+import './broadsheet.css';
+import './pages.css';
+import Head from '../../components/Head.astro';
+import Masthead from './Masthead.astro';
+import Footer from './Footer.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** The home page: full nameplate with ears, and the wordmark is the page's <h1>. */
+  front?: boolean;
+}
+const { title, description, front = false } = Astro.props;
+---
+<!doctype html>
+<html lang="en" data-stair-theme="light">
+<head><Head title={title} description={description} /></head>
+<body>
+  <a class="bs-skip" href="#main">Skip to content</a>
+  <Masthead front={front} />
+  <main id="main" class="bs-main"><slot /></main>
+  <Footer />
+</body>
+</html>

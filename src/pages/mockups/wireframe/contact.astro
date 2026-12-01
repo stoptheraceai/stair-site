@@ -1,0 +1,22 @@
+---
+import Layout from '../../../directions/wireframe/Layout.astro';
+import { site, socials } from '../../../data/site';
+---
+<Layout title="Contact" description="How to reach Stop The AI Race.">
+  <section class="wf-section">
+    <div class="wf-section-label">Header</div>
+    <h1>Contact</h1>
+  </section>
+  <section class="wf-section">
+    <div class="wf-section-label">Who to write to</div>
+    <div class="wf-grid-3">
+      <div class="wf-card"><span class="wf-meta">General</span><h3><a href={`mailto:${site.email}`}>{site.email}</a></h3></div>
+      <div class="wf-card"><span class="wf-meta">Press</span><h3><a href={`mailto:${site.pressEmail}`}>{site.pressEmail}</a></h3><p>Interviews, photos, comment.</p></div>
+      <div class="wf-card"><span class="wf-meta">Coalition partners</span><h3><a href={`mailto:${site.email}`}>{site.email}</a></h3><p>Co-host an action or endorse a march.</p></div>
+    </div>
+  </section>
+  <section class="wf-section">
+    <div class="wf-section-label">Elsewhere</div>
+    <div class="wf-grid-3">{socials.map((s) => <a class="wf-card" href={s.url}><h3>{s.name}</h3><span class="wf-meta">{s.handle}</span></a>)}</div>
+  </section>
+</Layout>

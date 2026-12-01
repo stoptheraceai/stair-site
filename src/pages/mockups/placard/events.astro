@@ -1,0 +1,51 @@
+---
+import Layout from '../../../directions/placard/Layout.astro';
+import PageHead from '../../../directions/placard/PageHead.astro';
+import EventRow from '../../../directions/placard/EventRow.astro';
+import { getEvents } from '../../../lib/content';
+import { site } from '../../../data/site';
+
+const { upcoming, past } = await getEvents();
+const places = [...new Set(upcoming.map((e) => (e.data.online ? 'Online' : e.data.city)))];
+---
+<Layout title="Events" description="Upcoming actions, calls and trainings, and everything we've done so far.">
+  <PageHead tone="red" kicker="Events" title="Show up." lede="Every action is nonviolent and open to newcomers.">
+    <div class="pl-actions">
+      <a class="pl-btn pl-btn--black" href={site.calendar}>Subscribe to the calendar <span aria-hidden="true">↗</span></a>
+    </div>
+  </PageHead>
+
+  <section class="pl-band pl-s-paper" aria-labelledby="upcoming-title">
+    <div class="pl-wrap">
+      <div class="pl-sechead">
+        <div>
+          <p class="pl-sticker">Now and next</p>
+          <h2 class="pl-h2" id="upcoming-title">Upcoming</h2>
+        </div>
+      </div>
+      <div class="pl-events">{upcoming.map((e) => <EventRow event={e} />)}</div>
+    </div>
+  </section>
+
+  <section class="pl-band pl-band--tight pl-s-board" aria-labelledby="map-title">
+    <div class="pl-wrap">
+      <div class="pl-tocome pl-taped">
+        <p class="pl-sticker pl-sticker--red">To come</p>
+        <h2 class="pl-h4" id="map-title">Map of actions by city</h2>
+        <p class="pl-text">Upcoming actions on a map once there's more than one city on the calendar. Right now: {places.join(' and ')}.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="pl-band pl-s-black" aria-labelledby="past-title">
+    <div class="pl-wrap">
+      <div class="pl-sechead">
+        <div>
+          <p class="pl-sticker">Track record</p>
+          <h2 class="pl-h2" id="past-title">Past actions</h2>
+        </div>
+      </div>
+      <div class="pl-events">{past.map((e) => <EventRow event={e} past />)}</div>
+    </div>
+  </section>
+</Layout>

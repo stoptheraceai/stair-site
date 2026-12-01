@@ -1,0 +1,63 @@
+---
+// Broadsheet jobs: open roles as listings, from STAIR Admin when configured.
+import Layout from '../../../directions/broadsheet/Layout.astro';
+import SectionHead from '../../../directions/broadsheet/SectionHead.astro';
+import Story from '../../../directions/broadsheet/Story.astro';
+import { getJobs, getNews } from '../../../lib/content';
+import { site } from '../../../data/site';
+import { linker } from '../../../lib/url';
+import { smart } from '../../../directions/broadsheet/lib';
+
+const link = linker('broadsheet');
+const jobs = await getJobs();
+const source = jobs[0]?.data.source ?? 'local';
+const numbers = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'];
+const count = numbers[jobs.length] ?? String(jobs.length);
+const announcement = (await getNews('announcement')).find((n) => /hiring/i.test(n.data.title));
+---
+<Layout title="Jobs" description="Work full-time on stopping the AI race.">
+  <div class="wrap">
+    <header class="phead phead--split">
+      <div>
+        <p class="kicker">Jobs</p>
+        <h1>Work with us</h1>
+        <p class="stand">New funding lets us turn a volunteer-run protest group into a sustained movement. {jobs.length === 1 ? 'One role is' : `${count} roles are`} open.</p>
+      </div>
+      {announcement && (
+        <div class="phead__aside">
+          <Story post={announcement} variant="brief" level={2} />
+        </div>
+      )}
+    </header>
+
+    <section aria-labelledby="roles-hl" data-source={source}>
+      <SectionHead title="Open roles" id="roles-hl" />
+      {jobs.length ? (
+        <ul class="roles">
+          {jobs.map((j) => (
+            <li class="role">
+              <div>
+                <h3 class="role__hl">{smart(j.data.title)}</h3>
+                <p class="role__facts meta">
+                  <span>{j.data.location_label}</span>
+                  {j.data.employment_type && <span>{j.data.employment_type}</span>}
+                  {j.data.comp && <span>{j.data.comp}</span>}
+                </p>
+                <p class="role__dek">{smart(j.data.summary)}</p>
+              </div>
+              <a class="btn btn--ink" href={j.data.apply_url}>Apply<span class="sr"> for {j.data.title}</span></a>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p>No roles are open right now. Write to <a href={`mailto:${site.email}`}>{site.email}</a> if you’d like to hear when one is.</p>
+      )}
+    </section>
+
+    <section class="section tocome" aria-labelledby="vol-hl">
+      <p class="kicker">Not looking for a job?</p>
+      <h2 class="tocome__hl" id="vol-hl">Volunteer instead</h2>
+      <p>{site.name} began as a volunteer-run protest group, and there’s a place for you in it. <a href={link('join/')}>Find a way in</a>.</p>
+    </section>
+  </div>
+</Layout>

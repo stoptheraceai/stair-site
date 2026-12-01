@@ -1,0 +1,28 @@
+---
+// The ask: the movement's demands, set as an editorial box.
+import { demands } from '../../data/site';
+import { smart } from './lib';
+
+interface Props {
+  id?: string;
+  level?: 2 | 3;
+  /** "rail" stacks the demands; "wide" sets them in three columns. */
+  variant?: 'rail' | 'wide';
+  more?: { href: string; label: string };
+}
+const { id = 'ask', level = 2, variant = 'rail', more } = Astro.props;
+const H = `h${level}`;
+---
+<section class:list={['ask', 'box', 'box--rule', `ask--${variant}`]} aria-labelledby={`${id}-hl`}>
+  <p class="kicker">The ask</p>
+  <H class="ask__hl" id={`${id}-hl`}>What we are asking for</H>
+  <ol class="ask__list">
+    {demands.map((d) => (
+      <li class="ask__item">
+        <span class="ask__short">{smart(d.short)}</span>
+        <span class="ask__long">{smart(d.long)}</span>
+      </li>
+    ))}
+  </ol>
+  {more && <a class="more" href={more.href}>{more.label}<span aria-hidden="true">→</span></a>}
+</section>

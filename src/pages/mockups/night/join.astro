@@ -1,0 +1,100 @@
+---
+import Layout from '../../../directions/night/Layout.astro';
+import PageHeader from '../../../directions/night/components/PageHeader.astro';
+import { getEvents, fmtRange, isOngoing } from '../../../lib/content';
+import { site, socials } from '../../../data/site';
+import { linker } from '../../../lib/url';
+import { place } from '../../../directions/night/lib';
+
+const link = linker('night');
+const { upcoming, past } = await getEvents();
+// Prefer the next in-person action; fall back to anything with an RSVP.
+const next = upcoming.find((e) => e.data.rsvp && !isOngoing(e) && !e.data.online) ?? upcoming.find((e) => e.data.rsvp);
+const signal = socials.find((s) => s.name === 'Signal') ?? socials[0];
+const nov14 = past.find((e) => e.id === '2026-11-14-march-for-an-ai-treaty');
+---
+<Layout title="Join" description="Come to the next action, join the group chats, or get the newsletter.">
+  <PageHeader kicker="Join" title="Join the movement" lede="Three ways in, from five minutes to every weekend." photo="march-banner-walk" position="50% 35%" />
+
+  <!-- Ways in, ordered by commitment -->
+  <section class="n-section" aria-labelledby="ways-title">
+    <div class="n-wrap">
+      <div class="n-head">
+        <p class="n-kicker">Ways in</p>
+        <h2 class="n-h2" id="ways-title">Pick your pace</h2>
+      </div>
+      <ol class="n-steps">
+        <li class="n-step n-step--primary">
+          <p class="n-label">01 · Five minutes</p>
+          <p class="n-step__time" aria-hidden="true">5 min</p>
+          <h3 class="n-step__title">Get the newsletter</h3>
+          <p class="n-step__text">Where to be next, and what happened last time.</p>
+          <form class="n-form" action={site.mailingList} method="post" target="_blank">
+            <label class="n-label n-label--fg" for="join-email">Email address</label>
+            <input class="n-input" id="join-email" type="email" name="EMAIL" autocomplete="email" placeholder="you@example.com" required />
+            <button class="n-btn n-btn--red n-btn--block" type="submit">Sign up <span class="n-arrow" aria-hidden="true">→</span></button>
+            <p class="n-form__fine">Opens Mailchimp in a new tab.</p>
+          </form>
+        </li>
+        <li class="n-step">
+          <p class="n-label">02 · An afternoon</p>
+          <p class="n-step__time" aria-hidden="true">Afternoon</p>
+          <h3 class="n-step__title">Come to the next action</h3>
+          {next ? (
+            <p class="n-step__text"><strong>{next.data.title}</strong><br /><span class="n-label n-label--fg">{fmtRange(next)}{next.data.time && ` · ${next.data.time}`} · {place(next)}</span></p>
+          ) : (
+            <p class="n-step__text">See the calendar for the next one.</p>
+          )}
+          <a class="n-btn n-btn--line n-btn--block" href={next?.data.rsvp ?? link('events/')}>RSVP<span class="n-sr"> for {next?.data.title}</span> <span class="n-arrow" aria-hidden="true">→</span></a>
+        </li>
+        <li class="n-step">
+          <p class="n-label">03 · Ongoing</p>
+          <p class="n-step__time" aria-hidden="true">Weekends</p>
+          <h3 class="n-step__title">Organize with us</h3>
+          <p class="n-step__text">Volunteers run sign-making, outreach, media and logistics.</p>
+          <a class="n-btn n-btn--line n-btn--block" href={signal.url}>Join the {signal.name} group <span class="n-arrow" aria-hidden="true">→</span></a>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- Channels -->
+  <section class="n-section n-section--rule" aria-labelledby="channels-title">
+    <div class="n-wrap n-split">
+      <div class="n-head">
+        <p class="n-kicker">Channels</p>
+        <h2 class="n-h2" id="channels-title">Find us</h2>
+      </div>
+      <ul class="n-rows">
+        {socials.map((s) => (
+          <li>
+            <a class="n-rowlink" href={s.url}>
+              <span class="n-rowlink__name">{s.name}</span>
+              <span class="n-label n-rowlink__meta">{s.handle}</span>
+              <span class="n-rowlink__arrow" aria-hidden="true">↗</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- Start a local group: to come -->
+  <section class="n-section n-section--raise" aria-labelledby="local-title">
+    <div class="n-wrap n-split">
+      <div class="n-head">
+        <p class="n-kicker">Start a local group</p>
+        <h2 class="n-h2" id="local-title">Bring it to your city</h2>
+      </div>
+      <div>
+        {nov14?.data.stat && (
+          <p class="n-bignum">{nov14.data.stat.split(' · ')[1]}</p>
+        )}
+        <p class="n-lede n-mt-m">{nov14 && <>On {fmtRange(nov14)}, {nov14.data.summary.charAt(0).toLowerCase()}{nov14.data.summary.slice(1)} </>}An organizer kit, the list of cities and how those marches were run are coming here.</p>
+        <div class="n-actions n-mt-m">
+          <a class="n-btn n-btn--line" href={`mailto:${site.email}?subject=Starting%20a%20local%20group`}>Write to us about your city <span class="n-arrow" aria-hidden="true">→</span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Layout>

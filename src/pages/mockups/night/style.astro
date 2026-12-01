@@ -1,0 +1,291 @@
+---
+import { brand } from '@stair/brand';
+import Layout from '../../../directions/night/Layout.astro';
+import PageHeader from '../../../directions/night/components/PageHeader.astro';
+import EventRow from '../../../directions/night/components/EventRow.astro';
+import NewsCard from '../../../directions/night/components/NewsCard.astro';
+import NewsRow from '../../../directions/night/components/NewsRow.astro';
+import Photo from '../../../directions/night/components/Photo.astro';
+import SignUp from '../../../directions/night/components/SignUp.astro';
+import Timeline from '../../../directions/night/components/Timeline.astro';
+import { getEvents, getNews, isOngoing, fmtRange, kindLabel } from '../../../lib/content';
+import { linker } from '../../../lib/url';
+import { place, splitStat } from '../../../directions/night/lib';
+
+const link = linker('night');
+const { upcoming, past } = await getEvents();
+const news = await getNews();
+const ongoing = upcoming.find(isOngoing);
+const dated = upcoming.find((e) => !isOngoing(e) && e.data.rsvp);
+const photoPost = news.find((n) => n.data.photo);
+const typePost = news.find((n) => !n.data.photo);
+const statEvent = past.find((e) => e.data.stat?.includes(' · '));
+
+// WCAG contrast, computed from the brand's own values so the numbers stay honest.
+type RGB = [number, number, number];
+const rgb = (h: string): RGB => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)) as RGB;
+const lum = (c: RGB) => {
+  const [r, g, b] = c.map((v) => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+const ratio = (a: RGB, b: RGB) => {
+  const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
+  return `${((hi + 0.05) / (lo + 0.05)).toFixed(2)}:1`;
+};
+const mix = (a: RGB, b: RGB, t: number): RGB => a.map((v, i) => Math.round(v * t + b[i] * (1 - t))) as RGB;
+const hex = (c: RGB) => `#${c.map((v) => v.toString(16).padStart(2, '0')).join('')}`;
+
+const c = brand.color;
+const black = rgb(c.black), ink = rgb(c.ink), paper = rgb(c.paper), red = rgb(c.red);
+const white: RGB = [255, 255, 255];
+const fg2 = mix(paper, black, 0.8);
+
+const swatches = [
+  { name: 'Black', vars: '--stair-black · --n-bg', hex: c.black, role: 'The ground. Every page is night.', note: `Paper on it ${ratio(paper, black)}` },
+  { name: 'Ink', vars: '--stair-ink · --n-raise', hex: c.ink, role: 'Raised bands and cards: happening now, news, jobs.', note: `Paper on it ${ratio(paper, ink)}` },
+  { name: 'Paper', vars: '--stair-paper · --n-fg', hex: c.paper, role: 'Headlines, buttons outlines, anything that must be read first.', note: `On black ${ratio(paper, black)}` },
+  { name: 'Paper 80', vars: '--n-fg-2', hex: hex(fg2), role: 'Reading text, ledes, secondary lines. Paper mixed 80% into black.', note: `On black ${ratio(fg2, black)}`, derived: true },
+  { name: 'Gray', vars: '--stair-gray · --n-muted', hex: c.gray, role: 'Mono labels, meta, placeholders.', note: `On black ${ratio(rgb(c.gray), black)}, on ink ${ratio(rgb(c.gray), ink)}` },
+  { name: 'Line', vars: '--stair-line · --n-line', hex: 'paper at 18%', role: 'Hairline rules between rows and sections. --n-line-strong (42%) opens a list.', note: 'Non-text' },
+  { name: 'Red', vars: '--stair-red · --n-red', hex: c.red, role: 'The one action on a screen, the mark, the rule before a kicker, the timeline.', note: `On black ${ratio(red, black)}: large type and non-text only` },
+  { name: 'Red bright', vars: '--stair-red-bright · --n-red-text', hex: c['red-bright'], role: 'Red at small sizes: arrows, demand numbers, list markers.', note: `On black ${ratio(rgb(c['red-bright']), black)}` },
+  { name: 'White', vars: '--n-on-red', hex: '#ffffff', role: 'Text on red buttons only.', note: `On red ${ratio(white, red)} (paper on red is ${ratio(paper, red)})`, beyond: true },
+];
+
+const scale = [
+  ['--n-t-hero', 'clamp(3.5rem, 17.5vw, 11.5rem)', 'Home headline only'],
+  ['--n-t-h1', 'clamp(3rem, 1.2rem + 9vw, 9rem)', 'Page titles'],
+  ['--n-t-h2', 'clamp(2.5rem, 1.4rem + 5vw, 5.5rem)', 'Section titles, demands'],
+  ['--n-t-h3', 'clamp(1.375rem, 1.1rem + 1.2vw, 2rem)', 'Event, timeline and card titles (each tuned)'],
+  ['--n-t-lede', 'clamp(1.125rem, 1rem + 0.6vw, 1.375rem)', 'Ledes, sign-up text'],
+  ['--n-t-body', 'clamp(1rem, 0.95rem + 0.25vw, 1.125rem)', 'Reading text'],
+  ['--n-t-small', '0.875rem', 'Card summaries, captions'],
+  ['--n-t-label', '0.75rem', 'Mono labels, kickers, nav'],
+];
+---
+<Layout title="Night March · style sheet" description="The Night March design direction for stoptherace.ai: idea, palette, type and components.">
+  <PageHeader
+    kicker="Style sheet · design direction"
+    title="Night March"
+    lede="Today's stoptherace.ai, grown up. A black ground, paper type and one red action per screen; full-bleed street photography under a film grain; Outfit set huge and tight for what we demand, Libre Baskerville for what we explain, IBM Plex Mono for when and where. It is built for someone who lands from a news story at night, on their phone, and needs to know in one screen what this is and what to do."
+  />
+
+  <!-- 1. Principles -->
+  <section class="n-section" aria-labelledby="principles-title">
+    <div class="n-wrap">
+      <div class="n-head"><p class="n-kicker">01 · Idea</p><h2 class="n-h2" id="principles-title">Principles</h2></div>
+      <ol class="n-demands">
+        <li class="n-demand"><span class="n-demand__num" aria-hidden="true">01</span><h3 class="n-demand__title">Night is the ground</h3><p class="n-demand__text">Black everywhere, raised to ink for what's live. No light mode: the photos and the red do the lighting.</p></li>
+        <li class="n-demand"><span class="n-demand__num" aria-hidden="true">02</span><h3 class="n-demand__title">One red thing</h3><p class="n-demand__text">Red marks the action that matters on a screen (join, RSVP, sign up, apply) plus the mark and thin rules. Never body text, never a background.</p></li>
+        <li class="n-demand"><span class="n-demand__num" aria-hidden="true">03</span><h3 class="n-demand__title">Shout, then explain</h3><p class="n-demand__text">Uppercase Outfit for slogans and section titles of a few words; sentence case for headlines meant to be read; Baskerville for the argument.</p></li>
+        <li class="n-demand"><span class="n-demand__num" aria-hidden="true">04</span><h3 class="n-demand__title">Facts in mono</h3><p class="n-demand__text">Dates, places, kinds and credits are always IBM Plex Mono, uppercase and tracked, so the record reads like a log.</p></li>
+        <li class="n-demand"><span class="n-demand__num" aria-hidden="true">05</span><h3 class="n-demand__title">Real people, credited</h3><p class="n-demand__text">Photography is full-bleed and lightly graded, and every frame names its photographer on or under the image.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- 2. Palette -->
+  <section class="n-section n-section--rule" aria-labelledby="palette-title">
+    <div class="n-wrap">
+      <div class="n-head">
+        <p class="n-kicker">02 · Palette</p>
+        <h2 class="n-h2" id="palette-title">Black, paper, red</h2>
+        <p class="n-lede">All from <code>@stair/brand</code> except one: <strong>white on red</strong>. Paper on the brand red measures {ratio(paper, red)}, under the 4.5:1 that button labels need, so text on red is pure white ({ratio(white, red)}). Tints are <code>color-mix()</code> of brand tokens, never new hex values.</p>
+      </div>
+      <ul class="s-swatches">
+        {swatches.map((s) => (
+          <li class="s-swatch">
+            <span class="s-swatch__chip" style={`background: var(${s.vars.split(' · ').pop()})`}></span>
+            <div class="s-swatch__body">
+              <p class="s-swatch__name">{s.name}{s.beyond && <span class="s-tag">Beyond brand</span>}{s.derived && <span class="s-tag s-tag--quiet">Mixed</span>}</p>
+              <p class="n-label n-label--fg">{s.vars}</p>
+              <p class="n-label">{s.hex}</p>
+              <p class="s-swatch__role">{s.role}</p>
+              <p class="n-label">{s.note}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- 3. Type -->
+  <section class="n-section n-section--rule" aria-labelledby="type-title">
+    <div class="n-wrap">
+      <div class="n-head"><p class="n-kicker">03 · Type</p><h2 class="n-h2" id="type-title">Three voices</h2></div>
+
+      <div class="s-specimens">
+        <div class="s-spec">
+          <p class="n-label">Display · Outfit 800 · uppercase · leading 0.84 · tracking −0.045em</p>
+          <p class="n-hero__title s-spec__hero" aria-hidden="true"><span>Stop the</span> <span>AI race<span class="n-red">.</span></span></p>
+        </div>
+        <div class="s-spec">
+          <p class="n-label">Section title · Outfit 800 · uppercase · leading 0.9 · --n-t-h2</p>
+          <p class="n-h2" aria-hidden="true">What we're asking for</p>
+        </div>
+        <div class="s-spec">
+          <p class="n-label">Headline · Outfit 800 · sentence case · leading 0.98, for titles meant to be read</p>
+          <p class="n-article__title s-spec__headline" aria-hidden="true">{photoPost?.data.title}</p>
+        </div>
+        <div class="s-spec s-spec--two">
+          <div>
+            <p class="n-label">Lede · Libre Baskerville 400 · --n-t-lede · paper 80</p>
+            <p class="n-lede">{photoPost?.data.summary}</p>
+          </div>
+          <div>
+            <p class="n-label">Reading · Libre Baskerville 400/700, italic for captions · --n-t-body · leading 1.75</p>
+            <div class="n-prose"><p>{past[0]?.data.summary} <strong>Bold carries lead-ins</strong>, <em>italic carries captions and notes</em>, and <a href={link('about/')}>links underline in red</a>.</p></div>
+          </div>
+        </div>
+        <div class="s-spec s-spec--two">
+          <div>
+            <p class="n-label">Label · IBM Plex Mono 400/600 · 0.75rem · uppercase · tracking 0.15em</p>
+            {dated && <p class="n-label n-label--fg s-spec__label">{kindLabel[dated.data.kind]} · {fmtRange(dated)}{dated.data.time && ` · ${dated.data.time}`} · {place(dated)}</p>}
+          </div>
+          <div>
+            <p class="n-label">Numbers · Outfit 800 · tracking −0.05em</p>
+            {statEvent && <p class="n-bignum">{splitStat(statEvent.data.stat!).value}</p>}
+          </div>
+        </div>
+      </div>
+
+      <h3 class="s-sub">Scale in use</h3>
+      <table class="s-table">
+        <thead><tr><th scope="col">Variable</th><th scope="col">Value</th><th scope="col">Used for</th></tr></thead>
+        <tbody>{scale.map(([v, val, use]) => <tr><td><code>{v}</code></td><td><code>{val}</code></td><td>{use}</td></tr>)}</tbody>
+      </table>
+      <p class="n-label s-note">Barlow Condensed ships with the brand but isn't used here. No other fonts.</p>
+    </div>
+  </section>
+
+  <!-- 4. Components -->
+  <section class="n-section n-section--rule" aria-labelledby="components-title">
+    <div class="n-wrap">
+      <div class="n-head"><p class="n-kicker">04 · Components</p><h2 class="n-h2" id="components-title">Parts</h2></div>
+
+      <div class="s-block">
+        <h3 class="s-sub">Buttons and links</h3>
+        <div class="n-actions">
+          <a class="n-btn n-btn--red" href={link('join/')}>Primary · red <span class="n-arrow" aria-hidden="true">→</span></a>
+          <a class="n-btn n-btn--line" href={link('events/')}>Secondary · line</a>
+          <a class="n-btn n-btn--line n-btn--sm" href={link('join/')}>Small</a>
+          <a class="n-more" href={link('news/')}>More link <span class="n-arrow" aria-hidden="true">→</span></a>
+        </div>
+        <p class="s-caption">Mono 600, 0.875rem, tracked. 54px tall (44px small). One red per screen or per card; hover adds a red glow, focus is a 2px paper outline offset 3px.</p>
+      </div>
+
+      <div class="s-block">
+        <h3 class="s-sub">Labels</h3>
+        <div class="s-row">
+          <p class="n-kicker">Kicker: opens a section</p>
+          <p class="n-label">Label · meta</p>
+          <p class="n-live"><span class="n-live__dot" aria-hidden="true"></span>Live badge</p>
+        </div>
+      </div>
+
+      <div class="s-block">
+        <h3 class="s-sub">Cards</h3>
+        <div class="n-cards">
+          {photoPost && <NewsCard post={photoPost} level={4} />}
+          {typePost && <NewsCard post={typePost} level={4} />}
+        </div>
+        <p class="s-caption">Photo card when the post has a photo (credit chip on the image), type card with a red rule when it doesn't.</p>
+      </div>
+
+      <div class="s-block">
+        <h3 class="s-sub">Event row</h3>
+        <div class="n-events">
+          {ongoing && <EventRow event={ongoing} level={4} />}
+          {dated && <EventRow event={dated} level={4} primary />}
+        </div>
+        <p class="s-caption">Calendar tile, kind, title, when and where in mono, RSVP. An ongoing action swaps the tile for a day count computed at build time.</p>
+      </div>
+
+      <div class="s-block">
+        <h3 class="s-sub">News item</h3>
+        <ol class="n-newslist">{news.slice(1, 3).map((n) => <NewsRow post={n} level={4} />)}</ol>
+      </div>
+
+      <div class="s-block">
+        <h3 class="s-sub">Timeline</h3>
+        <Timeline events={past.slice(0, 2)} news={news} level={4} />
+      </div>
+
+      <div class="s-block">
+        <h3 class="s-sub">Photo with credit</h3>
+        <div class="s-photo">
+          <Photo name="nov19-coxon" ratio="3 / 2" widths={[480, 800, 1200]} sizes="(min-width: 900px) 720px, 100vw" caption />
+        </div>
+        <p class="s-caption">Caption in Baskerville italic, credit in mono. In mosaics and cards the credit sits on the image over a gradient or a chip.</p>
+      </div>
+
+      <div class="s-block">
+        <h3 class="s-sub">Sign-up form</h3>
+        <SignUp id="style-signup" level={4} />
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Judgement -->
+  <section class="n-section n-section--rule" aria-labelledby="judge-title">
+    <div class="n-wrap">
+      <div class="n-head"><p class="n-kicker">05 · Assessment</p><h2 class="n-h2" id="judge-title">Strengths and limits</h2></div>
+      <div class="n-split">
+        <div class="n-panel">
+          <h3 class="s-sub">Good at</h3>
+          <ul class="s-list">
+            <li>Continuity: supporters and press recognize it as the same movement, only more serious.</li>
+            <li>Urgency on a phone: one headline, one line of context, one red button above the fold.</li>
+            <li>Live moments: the day count and "happening now" band carry an ongoing action without a redesign.</li>
+            <li>Photography: real crowds and faces do the persuading; every frame is credited.</li>
+            <li>Built on brand tokens, so it ports to STAIR Admin and email with little change.</li>
+          </ul>
+        </div>
+        <div class="n-panel">
+          <h3 class="s-sub">Weak at</h3>
+          <ul class="s-list">
+            <li>Long reading: Baskerville on black tires the eye over many paragraphs; long posts may want a paper reading mode.</li>
+            <li>Depends on strong photos; weaker or daylight snapshots look flat in a dark frame.</li>
+            <li>Dark and loud can read as alarmist to policy readers who arrive cold.</li>
+            <li>Uppercase Outfit only works for short lines; editors must keep section titles to a few words.</li>
+            <li>The grain and hero photo cost a little paint and bandwidth on older phones.</li>
+          </ul>
+        </div>
+      </div>
+      <p class="n-label s-note">Beyond <code>@stair/brand</code>: white text on red (--n-on-red), color-mix tints of brand colors, a light photo grade (saturate 0.82, full color on hover), and the film grain carried over from today's site.</p>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .s-swatches { display: grid; gap: 1px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); background: var(--n-line); border: 1px solid var(--n-line); }
+  .s-swatch { display: flex; flex-direction: column; background: var(--n-bg); }
+  .s-swatch__chip { display: block; height: 96px; border-bottom: 1px solid var(--n-line); }
+  .s-swatch__body { display: grid; gap: 0.35rem; padding: 1.1rem 1.1rem 1.4rem; }
+  .s-swatch__name { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; font: 800 1.375rem/1.1 var(--n-display); text-transform: uppercase; }
+  .s-swatch__role { margin-block: 0.4rem; font-size: var(--n-t-small); line-height: 1.55; color: var(--n-fg-2); }
+  .s-tag { padding: 0.2rem 0.45rem; border: 1px solid var(--n-red-text); font: 600 0.625rem/1 var(--n-mono); letter-spacing: 0.12em; color: var(--n-red-text); }
+  .s-tag--quiet { border-color: var(--n-line-strong); color: var(--n-fg-2); }
+  .s-specimens { display: grid; border-top: 1px solid var(--n-line-strong); }
+  .s-spec { display: grid; gap: 1.25rem; padding-block: 2rem 2.5rem; border-bottom: 1px solid var(--n-line); }
+  .s-spec--two { gap: 2.5rem; }
+  @media (min-width: 900px) { .s-spec--two { grid-template-columns: 1fr 1fr; column-gap: 4rem; } }
+  .s-spec--two > div { display: grid; gap: 1rem; align-content: start; }
+  .s-spec__hero { margin: 0; font-size: clamp(3rem, 12vw, 8rem); }
+  .s-spec__headline { margin: 0; }
+  .s-spec__label { font-size: var(--n-t-small); }
+  .s-sub { margin-bottom: 1.5rem; font-size: var(--n-t-h3); text-transform: uppercase; letter-spacing: -0.01em; }
+  .s-block { padding-block: 2.5rem 3rem; border-top: 1px solid var(--n-line); }
+  .n-head + .s-block { border-top: 0; padding-top: 0; }
+  .s-row { display: flex; flex-wrap: wrap; gap: 1.5rem 3rem; align-items: center; }
+  .s-caption { margin-top: 1.25rem; max-width: 44rem; font-size: var(--n-t-small); color: var(--n-fg-2); }
+  .s-photo { max-width: 720px; }
+  .s-table { width: 100%; margin-bottom: 1rem; border-collapse: collapse; font-size: var(--n-t-small); }
+  .s-table th { padding: 0.75rem 1rem 0.75rem 0; border-bottom: 1px solid var(--n-line-strong); text-align: left; font: 600 var(--n-t-label)/1.4 var(--n-mono); letter-spacing: var(--n-track-label); text-transform: uppercase; color: var(--n-muted); }
+  .s-table td { padding: 0.85rem 1rem 0.85rem 0; border-bottom: 1px solid var(--n-line); vertical-align: top; color: var(--n-fg-2); }
+  .s-table code, .n-head code, .s-note code { font-family: var(--n-mono); font-size: 0.85em; color: var(--n-fg); }
+  @media (max-width: 640px) { .s-table thead { display: none; } .s-table tr { display: grid; padding-block: 0.6rem; border-bottom: 1px solid var(--n-line); } .s-table td { padding: 0.15rem 0; border: 0; } }
+  .s-note { margin-top: 2rem; max-width: 52rem; }
+  .s-list { display: grid; gap: 0.9rem; padding-left: 1.1em; list-style: square; color: var(--n-fg-2); }
+  .s-list li::marker { color: var(--n-red-text); }
+</style>

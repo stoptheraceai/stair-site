@@ -1,0 +1,47 @@
+---
+import Layout from '../../../directions/wireframe/Layout.astro';
+import { getEvents, fmtRange, kindLabel } from '../../../lib/content';
+import { site } from '../../../data/site';
+
+const { upcoming, past } = await getEvents();
+---
+<Layout title="Events" description="Upcoming actions, calls and trainings, and everything we've done so far.">
+  <section class="wf-section">
+    <div class="wf-section-label">Header</div>
+    <h1>Events</h1>
+    <p>Every action is nonviolent and open to newcomers. <a href={site.calendar}>Subscribe to the calendar</a>.</p>
+  </section>
+  <section class="wf-section">
+    <div class="wf-section-label">Upcoming and ongoing · date, what, where, RSVP</div>
+    <div class="wf-list">
+      {upcoming.map((e) => (
+        <div class="wf-row">
+          <span class="wf-meta">{fmtRange(e)}{e.data.time && <><br />{e.data.time}</>}</span>
+          <div>
+            <span class="wf-meta">{kindLabel[e.data.kind]}</span>
+            <h3>{e.data.title}</h3>
+            <p>{e.data.summary}</p>
+            <p class="wf-meta">{e.data.online ? 'Online' : [e.data.venue, e.data.address].filter(Boolean).join(' · ')}</p>
+          </div>
+          {e.data.rsvp ? <a class="wf-btn solid" href={e.data.rsvp}>RSVP</a> : <span />}
+        </div>
+      ))}
+    </div>
+  </section>
+  <section class="wf-section">
+    <div class="wf-section-label">Map · upcoming actions by city (to come)</div>
+    <div class="wf-box">Map of actions</div>
+  </section>
+  <section class="wf-section">
+    <div class="wf-section-label">Past actions</div>
+    <div class="wf-list">
+      {past.map((e) => (
+        <div class="wf-row">
+          <span class="wf-meta">{fmtRange(e)}</span>
+          <div><h3>{e.data.title}</h3><p>{e.data.summary}</p></div>
+          <span class="wf-meta">{e.data.stat ?? kindLabel[e.data.kind]}</span>
+        </div>
+      ))}
+    </div>
+  </section>
+</Layout>

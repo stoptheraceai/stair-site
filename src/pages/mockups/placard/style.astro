@@ -1,0 +1,358 @@
+---
+import Layout from '../../../directions/placard/Layout.astro';
+import PageHead from '../../../directions/placard/PageHead.astro';
+import Photo from '../../../directions/placard/Photo.astro';
+import EventRow from '../../../directions/placard/EventRow.astro';
+import Flyer from '../../../directions/placard/Flyer.astro';
+import Signup from '../../../directions/placard/Signup.astro';
+import Ticker from '../../../directions/placard/Ticker.astro';
+import Fig from '../../../directions/placard/Fig.astro';
+import { getEvents, getNews, getPress, isOngoing } from '../../../lib/content';
+import { photo } from '../../../data/photos';
+import { linker } from '../../../lib/url';
+import { splitStat } from '../../../directions/placard/lib';
+
+const link = linker('placard');
+const { upcoming, past } = await getEvents();
+const ongoing = upcoming.find((e) => isOngoing(e));
+const soon = upcoming.find((e) => !isOngoing(e) && e.data.rsvp);
+const done = past.find((e) => e.data.stat);
+const [post] = await getNews();
+const outlets = [...new Set((await getPress()).map((p) => p.data.outlet))].slice(0, 5);
+const pic = photo('nov19-cliff-sign')!;
+const stat = done?.data.stat ? splitStat(done.data.stat) : undefined;
+
+const palette = [
+  { name: 'Placard red', v: '--pl-red', brand: '--stair-red', hex: '#D62828', cls: 'sw-red', note: 'Whole blocks: the hero, the record, the join. Only large type sits on it.' },
+  { name: 'Black', v: '--pl-black', brand: '--stair-black', hex: '#0A0A0A', cls: 'sw-black', note: 'Header, footer, the next-action sign, the strike counter.' },
+  { name: 'Paper', v: '--pl-paper', brand: '--stair-paper', hex: '#F0ECE4', cls: 'sw-paper', note: 'Calendar, reading pages, signs held up on black.' },
+  { name: 'Board', v: '--pl-paper-2', brand: '--stair-paper-2', hex: '#E6E0D4', cls: 'sw-board', note: 'The bulletin board behind pinned flyers and notices.' },
+  { name: 'Deep red', v: '--pl-red-deep', brand: '--stair-red-dark', hex: '#A31F1F', cls: 'sw-deep', note: 'Small red text on paper, red stickers, the sign’s shadow.' },
+  { name: 'Hot red', v: '--pl-red-hot', brand: '--stair-red-bright', hex: '#FF3333', cls: 'sw-hot', note: 'Red text on black: dates, the day count.' },
+  { name: 'Flyer white', v: '--pl-white', brand: 'not in @stair/brand', hex: '#FFFFFF', cls: 'sw-white', note: 'Pinned flyers, job cards, form fields. Lifts paper off the board.' },
+  { name: 'Gray dark / gray', v: '--pl-gray-dark · --pl-gray', brand: '--stair-gray-dark · --stair-gray', hex: '#5C5952 · #888888', cls: 'sw-gray', note: 'Secondary text on paper / on black.' },
+];
+
+const contrast = [
+  ['Paper on black', '16.8', 'Any size'],
+  ['Black on white', '19.8', 'Any size'],
+  ['Deep red on paper', '6.4', 'Any size'],
+  ['Hot red on black', '5.4', 'Any size'],
+  ['Gray dark on paper', '5.9', 'Any size'],
+  ['Gray on black', '5.6', 'Any size'],
+  ['Paper on red', '4.25', 'Large only: 24px, or 19px bold'],
+  ['Black on red', '3.95', 'Large only: 24px, or 19px bold'],
+  ['Red on black', '3.95', 'Large only. Small red on black uses hot red'],
+];
+
+const scale = [
+  ['--pl-size-1', 'clamp(3.5rem, 16vw, 10.5rem)', 'Page titles'],
+  ['--pl-size-2', 'clamp(2.6rem, 11vw, 6.25rem)', 'Section titles'],
+  ['--pl-size-3', 'clamp(2rem, 7.5vw, 3.5rem)', 'Sign titles, demands'],
+  ['--pl-size-4', 'clamp(1.5rem, 5.6vw, 2.125rem)', 'Card and event titles'],
+  ['--pl-size-5', 'clamp(1.375rem, 4.4vw, 1.875rem)', 'Ledes'],
+  ['--pl-size-6', '1.375rem', 'Buttons, anything else on red'],
+];
+---
+<Layout title="Style sheet · Placard" description="How the Placard direction works: palette, type, components and rules.">
+  <PageHead tone="black" kicker="Style sheet" title="Placard" lede="The protest sign as a layout system. Every block is a sign: one color, one message, set big enough to read across a street." />
+
+  <!-- 1. IDEA -->
+  <section class="pl-band pl-s-paper" aria-labelledby="idea-title">
+    <div class="pl-wrap two">
+      <div>
+        <p class="pl-sticker">01</p>
+        <h2 class="pl-h2" id="idea-title">The idea</h2>
+      </div>
+      <div class="stack">
+        <p class="pl-text-lg">
+          Placard builds pages the way a march builds a street: from signs. Condensed capitals at poster scale, hard blocks of red, black and paper, stacked slogans and duotone photos. On a phone the first screen is the slogan and the next action, with a button you can hit with a thumb.
+        </p>
+        <p class="pl-text-lg">
+          Loud doesn't mean messy. Every block has one job, red carries only large type, and long reading drops into a calm serif column.
+        </p>
+        <ol class="principles">
+          <li><span><b>One sign, one message.</b> Each block is a single color with one headline. If a section needs two ideas, it's two blocks.</span></li>
+          <li><span><b>Action first.</b> The next action and its RSVP are the first thing after the slogan, on every screen size. Inner pages end with it.</span></li>
+          <li><span><b>Big type, real numbers.</b> Figures come straight from the events (<i>stat</i>) and are set as large as the layout allows.</span></li>
+          <li><span><b>Red is for large things.</b> Paper on red is 4.25:1, so red carries only 19px-bold-and-up type. Small text gets a sticker.</span></li>
+          <li><span><b>Read in a quiet column.</b> About and articles switch to Libre Baskerville at 38rem, with poster headings as signposts.</span></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. PALETTE -->
+  <section class="pl-band pl-s-board" aria-labelledby="palette-title">
+    <div class="pl-wrap">
+      <div class="pl-sechead"><div><p class="pl-sticker">02</p><h2 class="pl-h2" id="palette-title">Palette</h2></div></div>
+      <ul class="swatches">
+        {palette.map((c) => (
+          <li class="swatch">
+            <div class:list={['swatch__chip', c.cls]}></div>
+            <div class="swatch__meta">
+              <p class="pl-h4">{c.name}</p>
+              <p class="pl-label">{c.hex}</p>
+              <p class="pl-label pl-muted"><code>{c.v}</code> ← <code>{c.brand}</code></p>
+              <p>{c.note}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <h3 class="pl-h4 sub">Contrast, as used</h3>
+      <table class="contrast">
+        <thead><tr><th scope="col">Pairing</th><th scope="col">Ratio</th><th scope="col">Allowed for</th></tr></thead>
+        <tbody>{contrast.map(([p, r, use]) => <tr><th scope="row">{p}</th><td>{r}:1</td><td>{use}</td></tr>)}</tbody>
+      </table>
+      <div class="beyond">
+        <p class="pl-sticker pl-sticker--red">Beyond @stair/brand</p>
+        <ul class="pl-text">
+          <li><span><b>Large red backgrounds.</b> The brand guide says not to; this direction is built on them. It stays inside the contrast rules by putting only large type on red.</span></li>
+          <li><span><b>White (#FFFFFF)</b> for pinned flyers, job cards and inputs, so paper-on-paper still reads as a sheet on a board.</span></li>
+          <li><span><b>Barlow Condensed leads.</b> The brand reserves it for numbers and banners; here it sets every headline, button and nav item. Outfit only sets short UI copy.</span></li>
+          <li><span><b>Treatments:</b> red/black duotone photos, a tape strip, stickers tilted 2°, sticks under the demand signs, a hard offset shadow under the next-action sign.</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. TYPE -->
+  <section class="pl-band pl-s-paper" aria-labelledby="type-title">
+    <div class="pl-wrap">
+      <div class="pl-sechead"><div><p class="pl-sticker">03</p><h2 class="pl-h2" id="type-title">Type</h2></div></div>
+      <div class="specimens">
+        <div class="specimen">
+          <p class="pl-label pl-muted">Poster · Barlow Condensed 800, uppercase, 0.8–0.95 leading</p>
+          <p class="pl-h2">Stop the AI race.</p>
+        </div>
+        <div class="specimen">
+          <p class="pl-label pl-muted">Lede · Barlow Condensed 700, sentence case</p>
+          <p class="pl-lede">Every action is nonviolent and open to newcomers.</p>
+        </div>
+        <div class="specimen">
+          <p class="pl-label pl-muted">Text · Outfit 400, 17px / 1.55: summaries and short copy</p>
+          <p class="pl-text">{post.data.summary}</p>
+        </div>
+        <div class="specimen">
+          <p class="pl-label pl-muted">Reading · Libre Baskerville 400/700, 17–19px / 1.8, 38rem column: about and articles only</p>
+          <div class="pl-prose"><p><b>Protests at the labs.</b> Marches and occupations put pressure on employees to take action or make statements towards stopping the AI race.</p></div>
+        </div>
+        <div class="specimen">
+          <p class="pl-label pl-muted">Label · IBM Plex Mono 600, 12px, 0.12em, uppercase</p>
+          <p class="pl-label">Nov 19, 2026 · 500 Howard St, San Francisco · Rally</p>
+        </div>
+        <div class="specimen">
+          <p class="pl-label pl-muted">Figure · Barlow Condensed 800, sized to its column</p>
+          <p class="pl-stat__fig fig-sample"><Fig value="~1,000" /></p>
+        </div>
+      </div>
+      <h3 class="pl-h4 sub">Scale</h3>
+      <ul class="scale">
+        {scale.map(([v, val, use]) => (
+          <li>
+            <span class="pl-label pl-muted">{v}<br />{use}</span>
+            <span class="scale__sample" style={`font-size: var(${v})`}>Treaty now</span>
+            <code class="pl-label pl-muted">{val}</code>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- 4. COMPONENTS -->
+  <section class="pl-band pl-s-board" aria-labelledby="comp-title">
+    <div class="pl-wrap">
+      <div class="pl-sechead"><div><p class="pl-sticker">04</p><h2 class="pl-h2" id="comp-title">Components</h2></div></div>
+
+      <div class="comps">
+        <div class="comp">
+          <h3 class="pl-label comp__name">Buttons · Barlow 800, 52px min, lift on hover</h3>
+          <div class="comp__stage pl-s-paper">
+            <div class="pl-actions">
+              <a class="pl-btn pl-btn--red" href={link('join/')}>Join</a>
+              <a class="pl-btn pl-btn--black" href={link('events/')}>All events</a>
+              <a class="pl-btn pl-btn--ghost" href={link('about/')}>About</a>
+            </div>
+          </div>
+          <div class="comp__stage pl-s-red">
+            <div class="pl-actions">
+              <a class="pl-btn pl-btn--black pl-btn--xl" href={link('events/')}>RSVP <span class="pl-arrow" aria-hidden="true">→</span></a>
+              <a class="pl-btn pl-btn--paper" href={link('join/')}>Join</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="comp">
+          <h3 class="pl-label comp__name">Links · Barlow 700, 3px underline in the surface’s accent</h3>
+          <div class="comp__stage pl-s-paper"><a class="pl-link" href={link('news/')}>All news <span class="pl-arrow" aria-hidden="true">→</span></a></div>
+          <div class="comp__stage pl-s-black"><a class="pl-link" href={link('press/')}>All coverage and the press kit <span class="pl-arrow" aria-hidden="true">→</span></a></div>
+          <div class="comp__stage pl-s-red"><a class="pl-link" href={link('join/')}>Or join the movement <span class="pl-arrow" aria-hidden="true">→</span></a></div>
+        </div>
+
+        <div class="comp">
+          <h3 class="pl-label comp__name">Labels and stickers · a mono label always brings its own background</h3>
+          <div class="comp__stage pl-s-paper">
+            <div class="pl-actions">
+              <span class="pl-sticker">Rally</span>
+              <span class="pl-sticker pl-sticker--red">Next action</span>
+              <span class="pl-sticker pl-sticker--outline">Recap</span>
+              <span class="pl-sticker pl-tilt">Tilted 2°, for section kickers</span>
+              <span class="pl-label pl-muted">Plain label on paper</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="comp">
+          <h3 class="pl-label comp__name">Event row · calendar block, or DAY N while ongoing; RSVP or the result</h3>
+          <div class="comp__stage pl-s-paper">
+            <div class="pl-events">
+              {ongoing && <EventRow event={ongoing} heading="h4" />}
+              {soon && <EventRow event={soon} heading="h4" />}
+            </div>
+          </div>
+          <div class="comp__stage pl-s-black">
+            <div class="pl-events">{done && <EventRow event={done} past heading="h4" />}</div>
+          </div>
+        </div>
+
+        <div class="comp comp--split">
+          <div>
+            <h3 class="pl-label comp__name">News item · a flyer pinned to the board, whole card clickable</h3>
+            <div class="comp__stage pl-s-board">
+              {post && <div class="pl-board"><Flyer post={post} href={link(`news/${post.id}/`)} heading="h4" /></div>}
+            </div>
+          </div>
+          <div>
+            <h3 class="pl-label comp__name">Photo with credit · red/black duotone, ink, color</h3>
+            <div class="comp__stage pl-s-paper photos">
+              <Photo photo={pic} widths={[320, 640]} sizes="240px" ratio="1 / 1" />
+              <Photo photo={pic} widths={[320, 640]} sizes="240px" ratio="1 / 1" tone="ink" />
+              <Photo photo={pic} widths={[320, 640]} sizes="240px" ratio="1 / 1" tone="color" />
+            </div>
+          </div>
+        </div>
+
+        <div class="comp">
+          <h3 class="pl-label comp__name">Card · a sign with a white face and a 3px black edge (jobs, contact)</h3>
+          <div class="comp__stage pl-s-paper">
+            <div class="card-sample">
+              <p class="pl-sticker">Card</p>
+              <p class="pl-h4">Organize with us</p>
+              <p>Help plan and run actions.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="comp">
+          <h3 class="pl-label comp__name">Sign-up form · visible label, 60px field, on red</h3>
+          <div class="comp__stage pl-s-red"><Signup id="style-signup" /></div>
+        </div>
+
+        <div class="comp">
+          <h3 class="pl-label comp__name">Ticker · 70s loop, pauses on hover, focus or button; static under reduced motion</h3>
+          <div class="comp__stage comp__stage--bleed pl-s-black"><Ticker items={outlets} label="Sample outlets" /></div>
+        </div>
+
+        {stat && done && (
+          <div class="comp">
+            <h3 class="pl-label comp__name">Big number · straight from an event’s stat</h3>
+            <div class="comp__stage pl-s-red">
+              <ul class="pl-stats"><li class="pl-stat"><p class="pl-stat__fig"><Fig value={stat.figure} /></p><p class="pl-stat__unit">{stat.unit}</p><p class="pl-stat__what">{done.data.title}</p></li></ul>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. VERDICT -->
+  <section class="pl-band pl-s-black" aria-labelledby="verdict-title">
+    <div class="pl-wrap">
+      <div class="pl-sechead"><div><p class="pl-sticker">05</p><h2 class="pl-h2" id="verdict-title">Good at, weak at</h2></div></div>
+      <div class="verdict">
+        <div class="pl-placard pl-s-paper">
+          <h3 class="pl-h3">Good at</h3>
+          <ul class="pl-text ticks">
+            <li>Getting someone from a link to an RSVP: the next action is on the first phone screen.</li>
+            <li>Looking like the movement in the photos: the site and the signs are the same object.</li>
+            <li>Numbers and dates. The DAY N counter and the stats read at a glance and update from content.</li>
+            <li>Scaling down: a block is a block at 375px; nothing needs a different layout, just a smaller size.</li>
+          </ul>
+        </div>
+        <div class="pl-placard pl-s-red">
+          <h3 class="pl-h3">Weak at</h3>
+          <ul class="ticks ticks--big">
+            <li>Long or nuanced copy. Uppercase condensed headlines shout; long news titles get tall.</li>
+            <li>Credibility with press and policy readers, who may want something quieter.</li>
+            <li>Red fatigue: three red blocks on the home page is the limit. Adding more dilutes it.</li>
+            <li>Duotone hides who's in the photos. The press kit shows them in color for that reason.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .two { display: grid; gap: 24px; }
+  .stack { display: grid; gap: 18px; max-width: 46rem; }
+  .principles { display: grid; gap: 0; margin-top: 12px; border-top: 3px solid var(--pl-black); counter-reset: p; }
+  .principles li { counter-increment: p; display: grid; grid-template-columns: 48px 1fr; gap: 12px; padding-block: 14px; border-bottom: 1px solid var(--s-line); }
+  .principles li::before { content: '0' counter(p); font-family: var(--pl-font-poster); font-weight: 800; font-size: 1.75rem; line-height: 1; color: var(--pl-red-deep); }
+  @media (min-width: 1000px) { .two { grid-template-columns: 1fr 1.6fr; gap: 64px; } }
+
+  .swatches { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); }
+  .swatch { background: var(--pl-white); box-shadow: inset 0 0 0 1px var(--s-line); }
+  .swatch__chip { height: 110px; box-shadow: inset 0 -1px 0 var(--s-line); }
+  .swatch__meta { display: grid; gap: 6px; padding: 14px 16px 18px; }
+  .swatch__meta code { font: inherit; text-transform: none; letter-spacing: 0.02em; }
+  .sw-red { background: var(--pl-red); }
+  .sw-black { background: var(--pl-black); }
+  .sw-paper { background: var(--pl-paper); }
+  .sw-board { background: var(--pl-paper-2); }
+  .sw-deep { background: var(--pl-red-deep); }
+  .sw-hot { background: var(--pl-red-hot); }
+  .sw-white { background: var(--pl-white); }
+  .sw-gray { background: linear-gradient(90deg, var(--pl-gray-dark) 50%, var(--pl-gray) 50%); }
+  .sub { margin: 48px 0 16px; }
+  .contrast { width: 100%; max-width: 48rem; border-collapse: collapse; background: var(--pl-white); }
+  .contrast th, .contrast td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--s-line); vertical-align: top; }
+  .contrast thead th { font: 600 var(--pl-label) / 1.3 var(--pl-font-label); letter-spacing: 0.12em; text-transform: uppercase; border-bottom: 3px solid var(--pl-black); }
+  .contrast tbody th { font-weight: 700; }
+  .contrast td:nth-child(2) { font-family: var(--pl-font-poster); font-weight: 800; font-size: 1.375rem; white-space: nowrap; }
+  .beyond { display: grid; gap: 14px; justify-items: start; margin-top: 48px; max-width: 48rem; }
+  .beyond ul { display: grid; gap: 10px; }
+  .beyond li { padding-left: 20px; position: relative; }
+  .beyond li::before { content: ''; position: absolute; left: 0; top: 0.6em; width: 9px; height: 9px; background: var(--pl-red); }
+
+  .specimens { display: grid; border-top: 3px solid var(--pl-black); }
+  .specimen { display: grid; gap: 12px; padding-block: 24px; border-bottom: 1px solid var(--s-line); }
+  .fig-sample { font-size: clamp(5rem, 22vw, 10rem); }
+  @media (min-width: 900px) { .specimen { grid-template-columns: 260px 1fr; gap: 32px; align-items: baseline; } }
+  .scale { display: grid; border-top: 3px solid var(--pl-black); }
+  .scale li { display: grid; gap: 8px; padding-block: 14px; border-bottom: 1px solid var(--s-line); align-items: baseline; overflow: hidden; }
+  .scale__sample { font-family: var(--pl-font-poster); font-weight: 800; line-height: 0.9; text-transform: uppercase; white-space: nowrap; overflow: hidden; min-width: 0; }
+  .scale code { font: inherit; text-transform: none; overflow-wrap: anywhere; }
+  @media (min-width: 900px) { .scale li { grid-template-columns: 200px minmax(0, 1fr) 260px; gap: 24px; } }
+
+  .comps { display: grid; gap: 48px; }
+  .comp { display: grid; gap: 12px; }
+  .comp__name { color: var(--s-muted); }
+  .comp__stage { padding: clamp(20px, 4vw, 36px); box-shadow: inset 0 0 0 1px var(--s-line); }
+  .comp__stage--bleed { padding-inline: 0; }
+  .comp--split { grid-template-columns: minmax(0, 1fr); }
+  .comp--split > div { display: grid; gap: 12px; align-content: start; }
+  .photos { display: grid; gap: 16px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  @media (max-width: 559px) { .photos { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 1000px) { .comp--split { grid-template-columns: 1fr 1.3fr; gap: 32px; } }
+  .comp__stage .pl-board { grid-template-columns: minmax(0, 420px); }
+  .card-sample { display: grid; gap: 10px; justify-items: start; max-width: 340px; padding: 24px; background: var(--pl-white); box-shadow: inset 0 0 0 3px var(--pl-black); }
+
+  .verdict { display: grid; gap: 24px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); }
+  .ticks { display: grid; gap: 12px; }
+  .ticks li { padding-left: 22px; position: relative; }
+  .ticks li::before { content: ''; position: absolute; left: 0; top: 0.55em; width: 10px; height: 10px; background: var(--s-accent); }
+  /* on red, list text is set large and bold */
+  .ticks--big { font-family: var(--pl-font-poster); font-weight: 700; font-size: var(--pl-size-6); line-height: 1.15; }
+  .ticks--big li::before { top: 0.4em; }
+</style>

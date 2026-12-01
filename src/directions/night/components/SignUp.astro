@@ -1,0 +1,35 @@
+---
+// Mailing-list sign-up (Mailchimp). The red button is the action on this screen.
+import { site } from '../../../data/site';
+
+interface Props {
+  id?: string;
+  title?: string;
+  text?: string;
+  level?: 2 | 3 | 4;
+  compact?: boolean;
+}
+const {
+  id = 'signup',
+  title = "Don't miss the next one",
+  text = 'Where to be, when, and what happened last time. Straight from the organizers.',
+  level = 2,
+  compact = false,
+} = Astro.props;
+const H = `h${level}`;
+---
+<div class:list={['n-signup', compact && 'n-signup--compact']}>
+  <div>
+    <p class="n-kicker">Newsletter</p>
+    <H class="n-h2 n-signup__title" id={`${id}-title`}>{title}</H>
+    <p class="n-lede n-signup__text">{text}</p>
+  </div>
+  <form class="n-form" action={site.mailingList} method="post" target="_blank" aria-labelledby={`${id}-title`}>
+    <label class="n-label n-label--fg n-form__label" for={`${id}-email`}>Email address</label>
+    <div class="n-form__row">
+      <input class="n-input" id={`${id}-email`} type="email" name="EMAIL" autocomplete="email" placeholder="you@example.com" required />
+      <button class="n-btn n-btn--red" type="submit">Sign up <span class="n-arrow" aria-hidden="true">→</span></button>
+    </div>
+    <p class="n-form__fine">Opens Mailchimp in a new tab. Unsubscribe any time.</p>
+  </form>
+</div>

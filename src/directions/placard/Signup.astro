@@ -1,0 +1,14 @@
+---
+// Mailing-list sign-up (Mailchimp). The label is visible and large enough to sit on red.
+import { site } from '../../data/site';
+
+interface Props { id?: string; label?: string; button?: string }
+const { id = 'signup', label = 'Your email', button = 'Sign up' } = Astro.props;
+---
+<form class="pl-signup" action={site.mailingList} method="post" target="_blank">
+  <label class="pl-signup__label" for={`${id}-email`}>{label}</label>
+  <div class="pl-signup__row">
+    <input id={`${id}-email`} type="email" name="EMAIL" autocomplete="email" placeholder="you@example.com" required />
+    <button class="pl-btn pl-btn--black" type="submit">{button}<span class="pl-sr"> (opens in a new tab)</span></button>
+  </div>
+</form>

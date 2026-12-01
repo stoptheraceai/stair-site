@@ -1,0 +1,34 @@
+---
+// Wireframe direction: structure and content only. Gray boxes, system type, every section labeled.
+import Head from '../../components/Head.astro';
+import { nav, cta, site, socials } from '../../data/site';
+import { linker, url } from '../../lib/url';
+import './wireframe.css';
+
+interface Props { title?: string; description?: string }
+const { title, description } = Astro.props;
+const link = linker('wireframe');
+---
+<!doctype html>
+<html lang="en">
+<head><Head title={title} description={description} /></head>
+<body>
+  <div class="wf-banner">Wireframe · structure and real content, no design · <a href={url('/')}>all directions</a></div>
+  <header class="wf-header">
+    <a class="wf-logo" href={link()}>{site.name}</a>
+    <nav>
+      {nav.map((n) => <a href={link(n.path)}>{n.label}</a>)}
+      <a class="wf-btn" href={link(cta.path)}>{cta.label}</a>
+    </nav>
+  </header>
+  <main><slot /></main>
+  <footer class="wf-footer">
+    <div class="wf-section-label">Footer</div>
+    <div class="wf-grid-3">
+      <div><b>{site.name}</b><p>{site.tagline}</p><p><a href={`mailto:${site.email}`}>{site.email}</a></p></div>
+      <div><b>Site</b>{nav.map((n) => <p><a href={link(n.path)}>{n.label}</a></p>)}</div>
+      <div><b>Follow</b>{socials.map((s) => <p><a href={s.url}>{s.name}</a></p>)}</div>
+    </div>
+  </footer>
+</body>
+</html>

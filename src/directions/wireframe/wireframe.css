@@ -1,0 +1,36 @@
+/* Wireframe: deliberately undesigned. Only loaded on /mockups/wireframe/ pages. */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font: 15px/1.55 system-ui, sans-serif; color: #111; background: #fff; }
+a { color: inherit; }
+img { max-width: 100%; height: auto; display: block; }
+h1 { font-size: 2.2rem; line-height: 1.1; margin-bottom: 0.5rem; }
+h2 { font-size: 1.3rem; margin-bottom: 0.75rem; }
+h3 { font-size: 1rem; }
+p + p { margin-top: 0.6rem; }
+main { max-width: 1080px; margin: 0 auto; padding: 0 16px 48px; }
+
+.wf-banner { background: #111; color: #fff; font: 12px/1 ui-monospace, monospace; padding: 8px 16px; text-align: center; }
+.wf-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 16px; max-width: 1080px; margin: 0 auto; border-bottom: 1px dashed #999; }
+.wf-header nav { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; font-size: 14px; }
+.wf-logo { font-weight: 700; text-decoration: none; }
+.wf-btn { display: inline-block; border: 2px solid #111; padding: 6px 14px; text-decoration: none; font-weight: 600; }
+.wf-btn.solid { background: #111; color: #fff; }
+
+.wf-section { border: 1px dashed #999; padding: 20px; margin-top: 24px; position: relative; }
+.wf-section-label { font: 11px/1 ui-monospace, monospace; text-transform: uppercase; letter-spacing: 0.1em; color: #777; margin-bottom: 12px; }
+.wf-box { background: #e5e5e5; display: grid; place-items: center; color: #777; font: 12px ui-monospace, monospace; min-height: 160px; }
+.wf-grid-2 { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+.wf-grid-3 { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.wf-card { border: 1px solid #ccc; padding: 14px; display: flex; flex-direction: column; gap: 6px; }
+.wf-meta { font: 12px ui-monospace, monospace; color: #666; text-transform: uppercase; letter-spacing: 0.06em; }
+.wf-list > * + * { border-top: 1px solid #ddd; }
+.wf-row { display: grid; grid-template-columns: 140px 1fr auto; gap: 16px; padding: 12px 0; align-items: baseline; }
+.wf-prose { max-width: 42rem; }
+.wf-prose h2 { margin-top: 1.6rem; }
+.wf-prose ul { margin: 0.6rem 0 0.6rem 1.2rem; }
+.wf-credit { font: 11px ui-monospace, monospace; color: #777; margin-top: 4px; }
+.wf-form { display: flex; gap: 8px; flex-wrap: wrap; }
+.wf-form input { flex: 1 1 220px; padding: 8px; border: 1px solid #999; font: inherit; }
+.wf-footer { max-width: 1080px; margin: 0 auto; padding: 24px 16px 48px; border-top: 1px dashed #999; }
+.wf-footer p { margin-top: 4px; font-size: 14px; }
+@media (max-width: 640px) { .wf-row { grid-template-columns: 1fr; gap: 4px; } }

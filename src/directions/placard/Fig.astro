@@ -1,0 +1,7 @@
+---
+// A headline number. A leading "~" is set small and raised, and read out as "about".
+interface Props { value: string }
+const { value } = Astro.props;
+const approx = value.startsWith('~');
+---
+{approx ? <><span class="pl-approx" aria-hidden="true">~</span><span class="pl-sr">about </span>{value.slice(1)}</> : value}

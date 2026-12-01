@@ -1,0 +1,50 @@
+---
+// One upcoming or ongoing event: calendar tile, what, when, where, RSVP.
+import { render } from 'astro:content';
+import { fmtRange, isOngoing, kindLabel, type Event } from '../../../lib/content';
+import { dateParts, dayOf, place } from '../lib';
+
+interface Props {
+  event: Event;
+  primary?: boolean; // the red RSVP: at most one per screen
+  compact?: boolean; // no summary, smaller tile (home "Next up")
+  level?: 2 | 3 | 4;
+  note?: boolean; // render the event's Markdown body under the summary
+  more?: { href: string; label: string };
+}
+const { event: e, primary = false, compact = false, level = 3, note = false, more } = Astro.props;
+const now = isOngoing(e);
+const d = dateParts(e.data.start);
+const H = `h${level}`;
+const Note = note && e.body?.trim() ? (await render(e)).Content : null;
+---
+<article class:list={['n-event', now && 'n-event--now', compact && 'n-event--compact']} id={compact ? undefined : e.id}>
+  <div class="n-event__date" aria-hidden="true">
+    {now ? (
+      <><span class="n-label">Day</span><span class="n-event__day">{dayOf(e)}</span></>
+    ) : (
+      <><span class="n-label">{d.weekday}</span><span class="n-event__day">{d.day}</span><span class="n-label n-label--fg">{d.month}</span></>
+    )}
+  </div>
+  <div class="n-event__body">
+    {now ? (
+      <p class="n-live"><span class="n-live__dot" aria-hidden="true"></span>Happening now<span class="n-sr">, day {dayOf(e)}</span> · {kindLabel[e.data.kind]}</p>
+    ) : (
+      <p class="n-label">{kindLabel[e.data.kind]}</p>
+    )}
+    <H class="n-event__title">{e.data.title}</H>
+    <p class="n-label n-label--fg"><time datetime={d.iso}>{fmtRange(e)}</time>{e.data.time && ` · ${e.data.time}`} · {place(e)}</p>
+    {!compact && <p class="n-event__summary">{e.data.summary}</p>}
+    {Note && <div class="n-event__note"><Note /></div>}
+  </div>
+  {(e.data.rsvp || more) && (
+    <div class="n-event__act">
+      {e.data.rsvp && (
+        <a class:list={['n-btn n-btn--sm', primary ? 'n-btn--red' : 'n-btn--line']} href={e.data.rsvp}>
+          RSVP<span class="n-sr"> for {e.data.title}, {fmtRange(e)}</span> <span class="n-arrow" aria-hidden="true">→</span>
+        </a>
+      )}
+      {more && <a class="n-more" href={more.href}>{more.label} <span class="n-arrow" aria-hidden="true">→</span></a>}
+    </div>
+  )}
+</article>

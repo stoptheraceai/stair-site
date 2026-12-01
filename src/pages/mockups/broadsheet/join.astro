@@ -1,0 +1,69 @@
+---
+// Broadsheet join: three ways in, ordered by commitment; the channels; starting a local group.
+import Layout from '../../../directions/broadsheet/Layout.astro';
+import Dispatch from '../../../directions/broadsheet/Dispatch.astro';
+import Listing from '../../../directions/broadsheet/Listing.astro';
+import SectionHead from '../../../directions/broadsheet/SectionHead.astro';
+import { getEvents, isOngoing } from '../../../lib/content';
+import { site, socials } from '../../../data/site';
+import { linker } from '../../../lib/url';
+import { smart } from '../../../directions/broadsheet/lib';
+
+const link = linker('broadsheet');
+const { upcoming } = await getEvents();
+const next = upcoming.find((e) => e.data.rsvp && !isOngoing(e));
+const signal = socials.find((s) => s.name === 'Signal') ?? socials[0];
+---
+<Layout title="Join" description="Come to the next action, join the group chats, or get the newsletter.">
+  <div class="wrap">
+    <header class="phead">
+      <p class="kicker">Join</p>
+      <h1>Join the movement</h1>
+      <p class="stand">Three ways in, from five minutes to as much time as you can give. Every action is nonviolent and open to newcomers.</p>
+    </header>
+
+    <ol class="ways" aria-label="Ways to join, by commitment">
+      <li class="way">
+        <p class="way__num"><span class="label">Five minutes</span></p>
+        <Dispatch id="dispatch-join" variant="box" level={2} kicker="" dek="Get the dispatch: news from the movement and the next actions, by email." title="Get the newsletter" />
+      </li>
+      <li class="way vr">
+        <p class="way__num"><span class="label">An afternoon</span></p>
+        <h2 class="way__hl">Come to the next action</h2>
+        {next ? (
+          <>
+            <Listing event={next} level={3} actions={false} />
+            <p>{smart(next.data.summary)}</p>
+            <a class="btn btn--red" href={next.data.rsvp}>RSVP<span class="sr"> for {next.data.title}</span></a>
+          </>
+        ) : <p>See the calendar for what’s next.</p>}
+        <a class="more" href={link('events/')}>Every upcoming action<span aria-hidden="true">→</span></a>
+      </li>
+      <li class="way vr">
+        <p class="way__num"><span class="label">Ongoing</span></p>
+        <h2 class="way__hl">Organize with us</h2>
+        <p>Volunteers run sign-making, outreach, media and logistics. Start in the Signal group, where announcements and discussion happen.</p>
+        <a class="btn" href={signal.url}>Join the Signal group</a>
+        <a class="more" href={link('jobs/')}>Or work with us full-time<span aria-hidden="true">→</span></a>
+      </li>
+    </ol>
+
+    <section class="section" aria-labelledby="channels-hl">
+      <SectionHead title="Channels" id="channels-hl" />
+      <ul class="dir dir--3">
+        {socials.map((s) => (
+          <li class="dir__item">
+            <span class="dir__name"><a class="ext" href={s.url}>{s.name}</a></span>
+            <span class="meta">{s.handle}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="section tocome" aria-labelledby="local-hl">
+      <p class="kicker">Coming soon</p>
+      <h2 class="tocome__hl" id="local-hl">Start a local group</h2>
+      <p>An organizer kit for your city, built from how the November 14 marches in 17 cities were run. Until it’s ready, write to <a href={`mailto:${site.email}`}>{site.email}</a>.</p>
+    </section>
+  </div>
+</Layout>

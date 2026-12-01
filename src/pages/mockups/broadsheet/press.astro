@@ -1,0 +1,93 @@
+---
+// Broadsheet press room: contact first, the clippings index by section, background facts, and the photo kit.
+import { getEntry } from 'astro:content';
+import Layout from '../../../directions/broadsheet/Layout.astro';
+import Clippings from '../../../directions/broadsheet/Clippings.astro';
+import Photo from '../../../directions/broadsheet/Photo.astro';
+import SectionHead from '../../../directions/broadsheet/SectionHead.astro';
+import { getEvents, getPress, fmtRange } from '../../../lib/content';
+import { site, demands } from '../../../data/site';
+import { photos } from '../../../data/photos';
+import { url } from '../../../lib/url';
+import { smart, splitStat } from '../../../directions/broadsheet/lib';
+
+const press = await getPress();
+const about = await getEntry('pages', 'about');
+const { past } = await getEvents();
+const record = past.filter((e) => e.data.stat);
+const outlets = new Set(press.map((p) => p.data.outlet)).size;
+const sections = [
+  { id: 'feature', label: 'Feature stories' },
+  { id: 'mention', label: 'Appears in' },
+  { id: 'international', label: 'International' },
+] as const;
+const kit = Object.values(photos).slice(0, 8);
+---
+<Layout title="Press" description="Press contact, media kit and coverage of Stop The AI Race.">
+  <div class="wrap">
+    <header class="phead phead--split">
+      <div>
+        <p class="kicker">Press room</p>
+        <h1>Press</h1>
+        <p class="stand">For journalists and editors: who to call, photographs free to use with credit, and {press.length} pieces of coverage from {outlets} outlets.</p>
+      </div>
+      <section class="phead__aside box box--rule note" aria-labelledby="contact-hl">
+        <p class="kicker">Press inquiries</p>
+        <h2 class="note__hl" id="contact-hl"><a href={`mailto:${site.pressEmail}`}>{site.pressEmail}</a></h2>
+        <p class="dispatch__fine">Interviews, photos and comment.</p>
+      </section>
+    </header>
+
+    <div class="split">
+      <div>
+        {sections.map((s, i) => {
+          const items = press.filter((p) => p.data.section === s.id);
+          return items.length > 0 && (
+            <section class:list={[{ section: i > 0 }]} aria-labelledby={`clips-${s.id}`}>
+              <SectionHead title={s.label} id={`clips-${s.id}`} />
+              <Clippings items={items} variant="index" />
+            </section>
+          );
+        })}
+      </div>
+
+      <aside class="split__rail rail" aria-label="Background">
+        <section aria-labelledby="bg-hl">
+          <SectionHead title="Background" id="bg-hl" />
+          {about?.data.summary && <p>{smart(about.data.summary)}</p>}
+        </section>
+        <section aria-labelledby="demands-hl">
+          <SectionHead title="The ask" id="demands-hl" level={2} />
+          <ol class="ask__list">
+            {demands.map((d) => <li class="ask__item"><span class="ask__short">{smart(d.short)}</span><span class="ask__long">{smart(d.long)}</span></li>)}
+          </ol>
+        </section>
+        <section aria-labelledby="numbers-hl">
+          <SectionHead title="By the numbers" id="numbers-hl" />
+          <dl class="numbers">
+            {record.map((e) => {
+              const stat = splitStat(e.data.stat)!;
+              return (
+                <div>
+                  <dt>{stat.head}{stat.rest && <span> · {stat.rest}</span>}</dt>
+                  <dd>{smart(e.data.title)}, {fmtRange(e)}</dd>
+                </div>
+              );
+            })}
+          </dl>
+        </section>
+      </aside>
+    </div>
+
+    <section class="section" id="kit" aria-labelledby="kit-hl">
+      <SectionHead title="Photographs" id="kit-hl" />
+      <div class="kit__intro">
+        <p>Free to use with credit to the photographer, as given under each picture. Full-resolution originals are in the media kit.</p>
+        <a class="btn btn--ink" href={url(site.mediaKit)}>Download full-resolution photos</a>
+      </div>
+      <div class="pics pics--kit">
+        {kit.map((p) => <Photo photo={p} widths={[320, 640]} sizes="(min-width: 64em) 18rem, (min-width: 48em) 33vw, 50vw" ratio="3 / 2" />)}
+      </div>
+    </section>
+  </div>
+</Layout>

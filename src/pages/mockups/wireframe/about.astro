@@ -1,0 +1,36 @@
+---
+import { getEntry, render } from 'astro:content';
+import Layout from '../../../directions/wireframe/Layout.astro';
+import { getEvents, fmtRange, kindLabel } from '../../../lib/content';
+
+const about = (await getEntry('pages', 'about'))!;
+const { Content } = await render(about);
+const { past } = await getEvents();
+---
+<Layout title="About" description={about.data.summary}>
+  <section class="wf-section">
+    <div class="wf-section-label">Intro · one paragraph</div>
+    <h1>About</h1>
+    <p class="wf-prose">{about.data.summary}</p>
+  </section>
+  <section class="wf-section">
+    <div class="wf-section-label">Body · src/content/pages/about.md (draft seed copy)</div>
+    <div class="wf-prose"><Content /></div>
+  </section>
+  <section class="wf-section">
+    <div class="wf-section-label">Timeline · how we got here, from past events</div>
+    <div class="wf-list">
+      {past.map((e) => (
+        <div class="wf-row">
+          <span class="wf-meta">{fmtRange(e)}</span>
+          <div><h3>{e.data.title}</h3><p>{e.data.summary}</p></div>
+          <span class="wf-meta">{kindLabel[e.data.kind]}</span>
+        </div>
+      ))}
+    </div>
+  </section>
+  <section class="wf-section">
+    <div class="wf-section-label">Team and coalition · to come</div>
+    <div class="wf-box">Founder, staff, coalition partners (12 at the July march)</div>
+  </section>
+</Layout>

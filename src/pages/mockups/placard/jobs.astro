@@ -1,0 +1,63 @@
+---
+import Layout from '../../../directions/placard/Layout.astro';
+import PageHead from '../../../directions/placard/PageHead.astro';
+import { getJobs, getNews } from '../../../lib/content';
+import { linker } from '../../../lib/url';
+
+const link = linker('placard');
+const jobs = await getJobs();
+const source = jobs[0]?.data.source ?? 'local';
+const hiring = (await getNews('announcement')).find((n) => n.id.includes('hiring'));
+// "$100k/year" -> ["$100k", "year"]
+const splitComp = (c?: string | null) => (c ? c.split('/') : []);
+---
+<Layout title="Jobs" description="Work full-time on stopping the AI race.">
+  <PageHead tone="black" kicker="Jobs" title="Work with us" lede={hiring?.data.summary}>
+    {hiring && <a class="pl-link" href={link(`news/${hiring.id}/`)}>Read the announcement <span class="pl-arrow" aria-hidden="true">→</span></a>}
+  </PageHead>
+
+  <section class="pl-band pl-s-paper" aria-labelledby="roles-title">
+    <div class="pl-wrap">
+      <div class="pl-sechead">
+        <div>
+          <p class="pl-sticker">{jobs.length} open {jobs.length === 1 ? 'role' : 'roles'}</p>
+          <h2 class="pl-h2" id="roles-title">Open roles</h2>
+        </div>
+      </div>
+      <ul class="roles">
+        {jobs.map((j) => {
+          const [amount, per] = splitComp(j.data.comp);
+          return (
+            <li class="role">
+              {amount && <p class="role__comp">{amount}{per && <span>/{per}</span>}</p>}
+              <h3 class="pl-h4">{j.data.title}</h3>
+              <p class="pl-label role__where">{[j.data.location_label, j.data.employment_type].filter(Boolean).join(' · ')}</p>
+              <p>{j.data.summary}</p>
+              <a class="pl-btn pl-btn--red pl-btn--block" href={j.data.apply_url}>Apply<span class="pl-sr">: {j.data.title}</span> <span class="pl-arrow" aria-hidden="true">→</span></a>
+            </li>
+          );
+        })}
+      </ul>
+      <p class="pl-label pl-muted source">
+        Roles from {source === 'stair-admin' ? 'STAIR Admin' : 'src/content/jobs.json (set STAIR_ADMIN_URL to pull them from STAIR Admin)'}
+      </p>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .roles { display: grid; gap: 24px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
+  .role {
+    display: grid;
+    grid-template-rows: auto auto auto 1fr auto;
+    gap: 12px;
+    padding: clamp(22px, 4vw, 30px);
+    background: var(--pl-white);
+    box-shadow: inset 0 0 0 3px var(--pl-black);
+  }
+  .role__comp { font-family: var(--pl-font-poster); font-weight: 800; font-size: clamp(3.5rem, 14vw, 5rem); line-height: 0.85; text-transform: uppercase; color: var(--pl-red-deep); border-bottom: 3px solid var(--pl-black); padding-bottom: 12px; }
+  .role__comp span { font-size: 0.4em; color: var(--pl-black); }
+  .role__where { color: var(--pl-gray-dark); }
+  .role .pl-btn { margin-top: 8px; }
+  .source { margin-top: 28px; }
+</style>

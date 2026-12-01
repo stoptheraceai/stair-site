@@ -1,0 +1,49 @@
+---
+// Broadsheet contact: who to write to, and where else to find us.
+import Layout from '../../../directions/broadsheet/Layout.astro';
+import SectionHead from '../../../directions/broadsheet/SectionHead.astro';
+import { site, socials } from '../../../data/site';
+import { linker } from '../../../lib/url';
+
+const link = linker('broadsheet');
+const desks = [
+  { label: 'General', email: site.email, note: 'Questions, ideas, and anything else.' },
+  { label: 'Press', email: site.pressEmail, note: 'Interviews, photos, comment.', more: { href: link('press/'), label: 'Press room' } },
+  { label: 'Coalition partners', email: site.email, note: 'Co-host an action or endorse a march.' },
+];
+---
+<Layout title="Contact" description="How to reach Stop The AI Race.">
+  <div class="wrap">
+    <header class="phead">
+      <p class="kicker">Contact</p>
+      <h1>Write to us</h1>
+      <p class="stand">Who to write to, and where else to find {site.name}.</p>
+    </header>
+
+    <section aria-labelledby="desks-hl">
+      <SectionHead title="Who to write to" id="desks-hl" />
+      <ul class="dir dir--3">
+        {desks.map((d, i) => (
+          <li class:list={['dir__item', { vr: i > 0 }]}>
+            <h3 class="label">{d.label}</h3>
+            <a class="desk-card__email" href={`mailto:${d.email}`}>{d.email}</a>
+            <p>{d.note}</p>
+            {d.more && <a class="more" href={d.more.href}>{d.more.label}<span aria-hidden="true">→</span></a>}
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="section" aria-labelledby="elsewhere-hl">
+      <SectionHead title="Elsewhere" id="elsewhere-hl" />
+      <ul class="dir dir--3">
+        {socials.map((s) => (
+          <li class="dir__item">
+            <span class="dir__name"><a class="ext" href={s.url}>{s.name}</a></span>
+            <span class="meta">{s.handle}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  </div>
+</Layout>

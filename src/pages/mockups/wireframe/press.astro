@@ -1,0 +1,42 @@
+---
+import { Picture } from 'astro:assets';
+import Layout from '../../../directions/wireframe/Layout.astro';
+import { getPress, fmtPressDate } from '../../../lib/content';
+import { site } from '../../../data/site';
+import { photos } from '../../../data/photos';
+
+const press = await getPress();
+const sections = [
+  { id: 'feature', label: 'Feature stories' },
+  { id: 'mention', label: 'Appears in' },
+  { id: 'international', label: 'International' },
+] as const;
+---
+<Layout title="Press" description="Press contact, media kit and coverage of Stop The AI Race.">
+  <section class="wf-section">
+    <div class="wf-section-label">Header · press contact first</div>
+    <h1>Press</h1>
+    <p>Press inquiries: <a href={`mailto:${site.pressEmail}`}>{site.pressEmail}</a></p>
+  </section>
+  <section class="wf-section">
+    <div class="wf-section-label">Media kit · photos free to use with credit; originals on Drive</div>
+    <div class="wf-grid-3" style="grid-template-columns: repeat(auto-fit, minmax(160px, 1fr))">
+      {Object.values(photos).slice(0, 8).map((p) => <figure><Picture src={p.src} alt={p.alt} widths={[320, 640]} sizes="240px" formats={['avif', 'webp']} /><figcaption class="wf-credit">{p.credit}</figcaption></figure>)}
+    </div>
+    <p style="margin-top:12px"><a class="wf-btn" href={site.mediaKit}>Download full-resolution photos</a></p>
+  </section>
+  {sections.map((s) => (
+    <section class="wf-section">
+      <div class="wf-section-label">{s.label}</div>
+      <div class="wf-list">
+        {press.filter((p) => p.data.section === s.id).map((p) => (
+          <a class="wf-row" href={p.data.url} style="text-decoration:none" lang={p.data.lang}>
+            <span class="wf-meta">{fmtPressDate(p.data.date)}</span>
+            <div><span class="wf-meta">{p.data.outlet}</span><h3>{p.data.title}</h3></div>
+            <span>↗</span>
+          </a>
+        ))}
+      </div>
+    </section>
+  ))}
+</Layout>

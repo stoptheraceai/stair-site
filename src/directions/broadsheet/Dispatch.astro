@@ -1,0 +1,36 @@
+---
+// "Get the dispatch": the mailing list sign-up (Mailchimp). "band" runs full width; "box" fits a column.
+import { site } from '../../data/site';
+
+interface Props {
+  id: string;
+  variant?: 'band' | 'box';
+  level?: 2 | 3;
+  title?: string;
+  dek?: string;
+  kicker?: string;
+}
+const {
+  id,
+  variant = 'band',
+  level = 2,
+  title = 'Get the dispatch',
+  dek = 'News from the movement and the next actions, by email.',
+  kicker = 'By email',
+} = Astro.props;
+const H = `h${level}`;
+---
+<section class:list={['dispatch', `dispatch--${variant}`]} aria-labelledby={`${id}-hl`}>
+  <div>
+    {kicker && <p class="kicker">{kicker}</p>}
+    <H class="dispatch__hl" id={`${id}-hl`}>{title}</H>
+    {dek && <p class="dispatch__dek">{dek}</p>}
+  </div>
+  <form class="dispatch__form" action={site.mailingList} method="post" target="_blank">
+    <label for={`${id}-email`}>Email address</label>
+    <div class="dispatch__row">
+      <input class="field" id={`${id}-email`} type="email" name="EMAIL" autocomplete="email" placeholder="you@example.com" required />
+      <button class="btn btn--ink" type="submit">Sign up</button>
+    </div>
+  </form>
+</section>

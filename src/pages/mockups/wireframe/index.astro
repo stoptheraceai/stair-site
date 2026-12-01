@@ -1,0 +1,96 @@
+---
+import { Picture } from 'astro:assets';
+import Layout from '../../../directions/wireframe/Layout.astro';
+import { getEvents, getNews, getPress, fmtRange, kindLabel } from '../../../lib/content';
+import { demands, site } from '../../../data/site';
+import { photo } from '../../../data/photos';
+import { linker } from '../../../lib/url';
+
+const link = linker('wireframe');
+const { upcoming, past } = await getEvents();
+const news = (await getNews()).slice(0, 3);
+const outlets = [...new Set((await getPress()).map((p) => p.data.outlet))];
+const hero = photo('jul11-bujalski-1')!;
+const gallery = ['jul11-cohen-3', 'nov19-banrsi-signs', 'jul11-bujalski-3', 'hungerstrike-day5'].map((k) => photo(k)!);
+---
+<Layout>
+  <section class="wf-section">
+    <div class="wf-section-label">Hero · headline, one line of context, two actions, photo or video</div>
+    <div class="wf-grid-2">
+      <div>
+        <h1>Stop the AI race.</h1>
+        <p>On November 14, 1,000 of us marched in six countries for an AI treaty. This is just the beginning.</p>
+        <p style="margin-top:16px; display:flex; gap:8px; flex-wrap:wrap">
+          <a class="wf-btn solid" href={link('join/')}>Join the movement</a>
+          {upcoming[0] && <a class="wf-btn" href={link('events/')}>Next: {upcoming[0].data.title}</a>}
+        </p>
+      </div>
+      <figure><Picture src={hero.src} alt={hero.alt} widths={[600, 1000]} sizes="(min-width: 900px) 520px, 100vw" formats={['avif', 'webp']} /><figcaption class="wf-credit">Photo: {hero.credit}</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="wf-section">
+    <div class="wf-section-label">Happening now and next · from the events collection</div>
+    <div class="wf-grid-3">
+      {upcoming.slice(0, 3).map((e) => (
+        <div class="wf-card">
+          <span class="wf-meta">{kindLabel[e.data.kind]} · {fmtRange(e)}{e.data.time && ` · ${e.data.time}`}</span>
+          <h3>{e.data.title}</h3>
+          <p>{e.data.summary}</p>
+          <span class="wf-meta">{e.data.venue ?? e.data.city}</span>
+          {e.data.rsvp && <a class="wf-btn" href={e.data.rsvp}>RSVP</a>}
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="wf-section">
+    <div class="wf-section-label">The ask · what we want, in three lines</div>
+    <div class="wf-grid-3">
+      {demands.map((d, i) => <div class="wf-card"><span class="wf-meta">0{i + 1}</span><h3>{d.short}</h3><p>{d.long}</p></div>)}
+    </div>
+    <p style="margin-top:12px"><a href={link('about/')}>Why, and how we get there →</a></p>
+  </section>
+
+  <section class="wf-section">
+    <div class="wf-section-label">Track record · numbers from past actions</div>
+    <div class="wf-grid-3">
+      {past.filter((e) => e.data.stat).slice(0, 3).map((e) => <div class="wf-card"><h3>{e.data.stat}</h3><span class="wf-meta">{e.data.title} · {fmtRange(e)}</span></div>)}
+    </div>
+  </section>
+
+  <section class="wf-section">
+    <div class="wf-section-label">Latest news · announcements, updates, press releases</div>
+    <div class="wf-grid-3">
+      {news.map((n) => (
+        <a class="wf-card" href={link(`news/${n.id}/`)}>
+          <span class="wf-meta">{kindLabel[n.data.kind]} · {n.data.date.toISOString().slice(0, 10)}</span>
+          <h3>{n.data.title}</h3>
+          <p>{n.data.summary}</p>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section class="wf-section">
+    <div class="wf-section-label">Press strip · outlets that covered us</div>
+    <p>{outlets.join(' · ')}</p>
+    <p style="margin-top:8px"><a href={link('press/')}>All coverage and the press kit →</a></p>
+  </section>
+
+  <section class="wf-section">
+    <div class="wf-section-label">Photo strip · credited</div>
+    <div class="wf-grid-3" style="grid-template-columns: repeat(auto-fit, minmax(160px, 1fr))">
+      {gallery.map((g) => <figure><Picture src={g.src} alt={g.alt} widths={[320, 640]} sizes="240px" formats={['avif', 'webp']} /><figcaption class="wf-credit">{g.credit}</figcaption></figure>)}
+    </div>
+  </section>
+
+  <section class="wf-section">
+    <div class="wf-section-label">Sign-up · mailing list (Mailchimp)</div>
+    <h2>Get updates on the movement</h2>
+    <form class="wf-form" action={site.mailingList} method="post" target="_blank">
+      <input type="email" name="EMAIL" placeholder="you@example.com" required aria-label="Email" />
+      <button class="wf-btn solid" type="submit">Sign up</button>
+    </form>
+  </section>
+</Layout>

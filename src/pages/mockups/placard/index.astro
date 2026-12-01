@@ -1,0 +1,270 @@
+---
+import { render } from 'astro:content';
+import Layout from '../../../directions/placard/Layout.astro';
+import Photo from '../../../directions/placard/Photo.astro';
+import EventRow from '../../../directions/placard/EventRow.astro';
+import Flyer from '../../../directions/placard/Flyer.astro';
+import Ticker from '../../../directions/placard/Ticker.astro';
+import Signup from '../../../directions/placard/Signup.astro';
+import Demands from '../../../directions/placard/Demands.astro';
+import Fig from '../../../directions/placard/Fig.astro';
+import { getEvents, getNews, getPress, fmtRange, isOngoing } from '../../../lib/content';
+import { site, socials } from '../../../data/site';
+import { photo } from '../../../data/photos';
+import { linker } from '../../../lib/url';
+import { dayOf, isoDay, nextAction, shortDay, splitStat, where } from '../../../directions/placard/lib';
+
+const link = linker('placard');
+const { upcoming, past } = await getEvents();
+const next = nextAction(upcoming);
+const now = upcoming.find((e) => isOngoing(e));
+const NowBody = now ? (await render(now)).Content : undefined;
+const calendar = upcoming.filter((e) => !isOngoing(e));
+const allNews = await getNews();
+const news = allNews.slice(0, 3);
+const nowUpdate = now ? allNews.find((n) => n.data.event === now.id) : undefined;
+const outlets = [...new Set((await getPress()).map((p) => p.data.outlet))];
+const record = past.filter((e) => e.data.stat);
+const heroPhoto = photo(next?.data.photo) ?? photo('jul11-bujalski-1')!;
+const nowPhoto = photo(now?.data.photo);
+const gallery = ['jul11-cohen-3', 'nov19-banrsi-signs', 'jul11-bujalski-3', 'hungerstrike-day5'].map((k) => photo(k)!);
+const signal = socials.find((s) => s.name === 'Signal');
+const discord = socials.find((s) => s.name === 'Discord');
+---
+<Layout>
+  <!-- HERO: the slogan, then the next action as a placard -->
+  <section class="hero pl-s-red" aria-label="Stop the AI race">
+    <div class="pl-wrap hero__grid">
+      <div class="hero__title">
+        <h1 class="hero__h1"><span>Stop the</span> <span><em>AI</em> race.</span></h1>
+      </div>
+      <p class="hero__lede pl-lede">{site.tagline}</p>
+
+      {next && (
+        <section class="hero__next pl-placard pl-placard--shadow pl-s-black" aria-labelledby="next-title">
+          <p class="pl-sticker pl-sticker--red">Next action</p>
+          <h2 class="hero__next-title" id="next-title">{next.data.title}</h2>
+          <p class="hero__next-when">
+            <time datetime={isoDay(next.data.start)}>{shortDay(next.data.start)}</time>{next.data.time && <> · {next.data.time}</>}
+          </p>
+          <p class="hero__next-where">{next.data.online ? 'Online' : (next.data.address ?? next.data.city)}</p>
+          <p class="hero__next-note">{next.data.summary}</p>
+          {next.data.rsvp && <a class="pl-btn pl-btn--red pl-btn--xl pl-btn--block" href={next.data.rsvp}>RSVP <span class="pl-arrow" aria-hidden="true">→</span></a>}
+        </section>
+      )}
+
+      <p class="hero__join"><a class="pl-link" href={link('join/')}>Or join the movement <span class="pl-arrow" aria-hidden="true">→</span></a></p>
+
+      <div class="hero__photo"><Photo photo={heroPhoto} widths={[600, 1000, 1600, 2400]} sizes="(min-width: 1360px) 1280px, 100vw" position="50% 72%" caption /></div>
+    </div>
+  </section>
+
+  <!-- HAPPENING NOW: an ongoing action, counted in days -->
+  {now && (
+    <section class="pl-band pl-s-black now" aria-labelledby="now-title">
+      <div class="pl-wrap now__grid">
+        <div class="now__text">
+          <p class="pl-sticker pl-sticker--red pl-tilt">Happening now · {fmtRange(now)}</p>
+          <h2 id="now-title" class="now__h">
+            <span class="now__day">Day <b>{dayOf(now.data.start)}</b></span>
+            <span class="now__what">of the {now.data.title.toLowerCase()}</span>
+          </h2>
+          <p class="pl-text-lg">{now.data.summary}</p>
+          {NowBody && <div class="pl-text-lg now__body"><NowBody /></div>}
+          <p class="pl-label pl-muted">{where(now)}</p>
+          <div class="pl-actions">
+            {nowUpdate && <a class="pl-btn pl-btn--paper" href={link(`news/${nowUpdate.id}/`)}>Latest update <span class="pl-arrow" aria-hidden="true">→</span></a>}
+          </div>
+        </div>
+        {nowPhoto && <div class="now__photo"><Photo photo={nowPhoto} widths={[500, 800, 1100]} sizes="(min-width: 1000px) 480px, 100vw" ratio="9 / 10" caption /></div>}
+      </div>
+    </section>
+  )}
+
+  <!-- ON THE CALENDAR -->
+  <section class="pl-band pl-s-paper" aria-labelledby="cal-title">
+    <div class="pl-wrap">
+      <div class="pl-sechead">
+        <div>
+          <p class="pl-sticker">Coming up</p>
+          <h2 class="pl-h2" id="cal-title">On the calendar</h2>
+        </div>
+        <a class="pl-link" href={link('events/')}>All events <span class="pl-arrow" aria-hidden="true">→</span></a>
+      </div>
+      <div class="pl-events">{calendar.map((e) => <EventRow event={e} />)}</div>
+      <p class="cal__sub"><a class="pl-link" href={site.calendar}>Subscribe to the calendar on Luma <span aria-hidden="true">↗</span></a></p>
+    </div>
+  </section>
+
+  <!-- THE ASK -->
+  <section class="pl-band pl-s-black" aria-labelledby="ask-title">
+    <div class="pl-wrap">
+      <div class="pl-sechead">
+        <div>
+          <p class="pl-sticker">The ask</p>
+          <h2 class="pl-h2" id="ask-title">What we're marching for</h2>
+        </div>
+        <a class="pl-link" href={link('about/')}>Why, and how we get there <span class="pl-arrow" aria-hidden="true">→</span></a>
+      </div>
+      <Demands />
+    </div>
+  </section>
+
+  <!-- TRACK RECORD: big numbers from past actions -->
+  <section class="pl-band pl-s-red" aria-labelledby="record-title">
+    <div class="pl-wrap">
+      <div class="pl-sechead">
+        <div>
+          <p class="pl-sticker">Track record</p>
+          <h2 class="pl-h2" id="record-title">We keep showing up</h2>
+        </div>
+      </div>
+      <ul class="pl-stats">
+        {record.map((e) => {
+          const s = splitStat(e.data.stat!);
+          return (
+            <li class="pl-stat">
+              <p class="pl-stat__fig"><Fig value={s.figure} /></p>
+              {s.unit && <p class="pl-stat__unit">{s.unit}</p>}
+              {s.rest.length > 0 && <p class="pl-stat__more">{s.rest.join(' · ')}</p>}
+              <p class="pl-stat__what">{e.data.title}<br />{fmtRange(e)}</p>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  </section>
+
+  <!-- LATEST NEWS: the bulletin board -->
+  <section class="pl-band pl-s-board" aria-labelledby="news-title">
+    <div class="pl-wrap">
+      <div class="pl-sechead">
+        <div>
+          <p class="pl-sticker">Bulletin</p>
+          <h2 class="pl-h2" id="news-title">Latest news</h2>
+        </div>
+        <a class="pl-link" href={link('news/')}>All news <span class="pl-arrow" aria-hidden="true">→</span></a>
+      </div>
+      <div class="pl-board">{news.map((n) => <Flyer post={n} href={link(`news/${n.id}/`)} />)}</div>
+    </div>
+  </section>
+
+  <!-- PRESS STRIP -->
+  <section class="pl-band pl-band--tight pl-s-black" aria-labelledby="press-title">
+    <div class="press">
+      <div class="pl-wrap"><h2 class="pl-sticker pl-tilt" id="press-title">As covered by</h2></div>
+      <Ticker items={outlets} label="News outlets that have covered Stop The AI Race">
+        <a class="pl-link" href={link('press/')}>All coverage and the press kit <span class="pl-arrow" aria-hidden="true">→</span></a>
+      </Ticker>
+    </div>
+  </section>
+
+  <!-- PHOTO STRIP -->
+  <section class="pl-band pl-band--tight pl-s-paper" aria-labelledby="photos-title">
+    <div class="pl-wrap">
+      <h2 class="pl-sr" id="photos-title">Photos from our actions</h2>
+      <div class="strip">
+        {gallery.map((g) => <Photo photo={g} widths={[320, 640]} sizes="(min-width: 900px) 300px, 50vw" ratio="4 / 5" />)}
+      </div>
+    </div>
+  </section>
+
+  <!-- SIGN-UP -->
+  <section class="pl-band pl-s-red join" aria-labelledby="join-title">
+    <div class="pl-wrap join__grid">
+      <div class="join__head">
+        <p class="pl-sticker pl-tilt">Join</p>
+        <h2 class="pl-h1 join__h" id="join-title">Be there next time.</h2>
+      </div>
+      <div class="join__form">
+        <p class="pl-lede">Get the next action in your inbox.</p>
+        <Signup id="home-signup" />
+        <div class="pl-actions join__more">
+          {signal && <a class="pl-link" href={signal.url}>Join the Signal group <span aria-hidden="true">↗</span></a>}
+          {discord && <a class="pl-link" href={discord.url}>Organize on Discord <span aria-hidden="true">↗</span></a>}
+          <a class="pl-link" href={link('join/')}>Every way in <span class="pl-arrow" aria-hidden="true">→</span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  /* hero */
+  .hero { padding-block: clamp(20px, 5vw, 64px) clamp(40px, 7vw, 88px); overflow-x: clip; }
+  .hero__grid { display: grid; gap: 18px; grid-template-columns: minmax(0, 1fr); }
+  .hero__title { container-type: inline-size; }
+  .hero__h1 {
+    font-family: var(--pl-font-poster);
+    font-weight: 800;
+    font-size: min(29cqi, 14rem);
+    line-height: 0.8;
+    letter-spacing: -0.01em;
+    text-transform: uppercase;
+    margin-left: -0.04em;
+  }
+  /* each line set to fill the measure, like a hand-lettered sign */
+  .hero__h1 span { display: block; white-space: nowrap; }
+  .hero__h1 span:last-child { font-size: min(32.8cqi, 15.8rem); }
+  .hero__h1 em { font-style: normal; color: var(--pl-black); }
+  .hero__lede { max-width: 26ch; }
+  .hero__next { margin-top: 10px; margin-right: var(--pl-shadow); }
+  .hero__next-title { font-family: var(--pl-font-poster); font-weight: 800; font-size: var(--pl-size-3); line-height: 0.88; text-transform: uppercase; }
+  .hero__next-when { font-family: var(--pl-font-poster); font-weight: 800; font-size: var(--pl-size-3); line-height: 0.9; text-transform: uppercase; color: var(--pl-red-hot); }
+  .hero__next-where { font-family: var(--pl-font-poster); font-weight: 700; font-size: var(--pl-size-6); line-height: 1.1; text-transform: uppercase; }
+  .hero__next-note { color: var(--pl-paper); max-width: 34ch; }
+  .hero__next .pl-btn { margin-top: 8px; }
+  .hero__photo { margin-top: 18px; }
+  .hero__photo :global(.pl-photo__frame) { aspect-ratio: 4 / 3; }
+
+  @media (min-width: 1000px) {
+    .hero__grid {
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+      grid-template-areas:
+        'title next'
+        'lede  next'
+        'join  next'
+        'photo photo';
+      grid-template-rows: auto auto 1fr auto;
+      column-gap: clamp(32px, 5vw, 72px);
+      row-gap: 24px;
+      align-items: start;
+    }
+    .hero__title { grid-area: title; }
+    .hero__lede { grid-area: lede; }
+    .hero__join { grid-area: join; align-self: start; }
+    .hero__next { grid-area: next; }
+    /* a wide band of the crowd; the sign overlaps its top edge */
+    .hero__photo { grid-area: photo; margin-top: 16px; }
+    .hero__photo :global(.pl-photo__frame) { aspect-ratio: 16 / 6; }
+  }
+
+  /* happening now */
+  .now__grid { display: grid; gap: 32px; }
+  .now__text { display: grid; gap: 18px; justify-items: start; align-content: start; }
+  .now__h { font-family: var(--pl-font-poster); font-weight: 800; text-transform: uppercase; }
+  .now__day { display: block; font-size: clamp(7rem, 42vw, 19rem); line-height: 0.78; letter-spacing: -0.015em; }
+  .now__day b { font-weight: 800; color: var(--pl-red-hot); }
+  .now__what { display: block; font-size: var(--pl-size-3); line-height: 0.9; margin-top: 12px; }
+  .now__body :global(p) { color: var(--pl-paper); }
+  @media (min-width: 1000px) {
+    .now__grid { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: clamp(40px, 6vw, 96px); align-items: center; }
+  }
+
+  .cal__sub { margin-top: 24px; }
+
+  /* press */
+  .press { display: grid; gap: 20px; }
+
+  /* photo strip */
+  .strip { display: grid; gap: 16px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @media (min-width: 900px) { .strip { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; } }
+
+  /* join */
+  .join__grid { display: grid; gap: 28px; }
+  .join__head { display: grid; gap: 18px; justify-items: start; }
+  .join__h { font-size: clamp(3.75rem, 18vw, 10rem); }
+  .join__form { display: grid; gap: 20px; align-content: end; }
+  .join__more { margin-top: 8px; }
+  @media (min-width: 1000px) { .join__grid { grid-template-columns: 1.1fr 1fr; gap: 64px; align-items: end; } }
+</style>

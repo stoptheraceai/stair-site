@@ -1,0 +1,54 @@
+---
+// One event as a row: a calendar block (or a DAY N counter while it's ongoing), what and where, then RSVP or the result.
+import { fmtRange, isOngoing, kindLabel, type Event } from '../../lib/content';
+import { dateParts, dayOf, isoDay, splitStat, where } from './lib';
+import Fig from './Fig.astro';
+
+interface Props {
+  event: Event;
+  past?: boolean;
+  heading?: 'h2' | 'h3' | 'h4';
+}
+const { event: e, past = false, heading: H = 'h3' } = Astro.props;
+const ongoing = isOngoing(e);
+const d = dateParts(e.data.start);
+const stat = past && e.data.stat ? splitStat(e.data.stat) : undefined;
+---
+<article class:list={['pl-event', ongoing && 'pl-event--now', past && 'pl-event--past']}>
+  <div class="pl-event__date" aria-hidden="true">
+    {ongoing ? (
+      <>
+        <span class="pl-event__dow">On now</span>
+        <span class="pl-event__mo">Day</span>
+        <span class="pl-event__day">{dayOf(e.data.start)}</span>
+      </>
+    ) : (
+      <>
+        <span class="pl-event__dow">{past ? d.year : d.weekday}</span>
+        <span class="pl-event__mo">{d.month}</span>
+        <span class="pl-event__day">{d.day}</span>
+      </>
+    )}
+  </div>
+  <div class="pl-event__body">
+    <p class="pl-event__meta">
+      <span class="pl-sticker">{kindLabel[e.data.kind]}</span>
+      <span class="pl-label">
+        <time datetime={isoDay(e.data.start)}>{fmtRange(e)}</time>{ongoing && <> · day {dayOf(e.data.start)}</>}{e.data.time && <> · {e.data.time}</>}
+      </span>
+    </p>
+    <H class="pl-event__title">{e.data.title}</H>
+    <p class="pl-event__summary">{e.data.summary}</p>
+    <p class="pl-event__where pl-label">{where(e)}</p>
+  </div>
+  {(e.data.rsvp && !past) && (
+    <div class="pl-event__act">
+      <a class="pl-btn pl-btn--red" href={e.data.rsvp}>RSVP<span class="pl-sr"> for {e.data.title}</span> <span class="pl-arrow" aria-hidden="true">→</span></a>
+    </div>
+  )}
+  {stat && (
+    <div class="pl-event__act">
+      <p class="pl-event__stat"><b><Fig value={stat.figure} /></b> <span>{[stat.unit, ...stat.rest].filter(Boolean).join(' · ')}</span></p>
+    </div>
+  )}
+</article>

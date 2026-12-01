@@ -1,0 +1,16 @@
+---
+// A section head: a heavy rule, a mono label (the heading) and an optional "more" link.
+interface Props {
+  title: string;
+  id?: string;
+  level?: 2 | 3;
+  more?: { href: string; label: string };
+  tone?: 'ink' | 'red';
+}
+const { title, id, level = 2, more, tone = 'ink' } = Astro.props;
+const Tag = `h${level}`;
+---
+<div class:list={['sh', { 'sh--red': tone === 'red' }]}>
+  <Tag class="sh__title" id={id}>{title}</Tag>
+  {more && <a class="more" href={more.href}>{more.label}<span aria-hidden="true">→</span></a>}
+</div>

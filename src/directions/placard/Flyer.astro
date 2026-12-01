@@ -1,0 +1,27 @@
+---
+// A news post as a flyer pinned to the board. The whole card is the link; the title carries the link text.
+import { kindLabel, type NewsPost } from '../../lib/content';
+import { photo as getPhoto } from '../../data/photos';
+import { postDate, postIso } from './lib';
+import Photo from './Photo.astro';
+
+interface Props {
+  post: NewsPost;
+  href: string;
+  withPhoto?: boolean;
+  heading?: 'h2' | 'h3' | 'h4';
+  sizes?: string;
+}
+const { post, href, withPhoto = true, heading: H = 'h3', sizes = '(min-width: 900px) 400px, 100vw' } = Astro.props;
+const img = withPhoto ? getPhoto(post.data.photo) : undefined;
+---
+<article class="pl-flyer pl-taped" data-kind={post.data.kind}>
+  {img && <Photo photo={img} widths={[480, 800]} sizes={sizes} ratio="3 / 2" />}
+  <p class="pl-flyer__meta">
+    <span class="pl-sticker">{kindLabel[post.data.kind]}</span>
+    <time class="pl-label" datetime={postIso(post.data.date)}>{postDate(post.data.date)}</time>
+  </p>
+  <H class="pl-flyer__title"><a href={href}>{post.data.title}</a></H>
+  <p>{post.data.summary}</p>
+  <p class="pl-flyer__more" aria-hidden="true">Read <span class="pl-arrow">→</span></p>
+</article>

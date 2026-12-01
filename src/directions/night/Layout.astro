@@ -1,0 +1,139 @@
+---
+// Night March: black ground, paper type, one red action per screen, film grain over everything.
+import '@stair/brand/fonts.css';
+import '@stair/brand/tokens.css';
+import './night.css';
+import { brand } from '@stair/brand';
+import Head from '../../components/Head.astro';
+import { nav, cta, site, socials } from '../../data/site';
+import { linker, url } from '../../lib/url';
+import mark from '@stair/brand/logos/svg/mark-paper.svg';
+import wordmark from '@stair/brand/logos/svg/wordmark-line-paper.svg';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+const { title, description } = Astro.props;
+const link = linker('night');
+const here = Astro.url.pathname;
+const isCurrent = (path: string) => here.startsWith(link(path));
+const year = new Date().getFullYear();
+---
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+  <Head title={title} description={description} />
+  <meta name="theme-color" content={brand.color.black} />
+  <script is:inline>document.documentElement.classList.replace('no-js', 'js');</script>
+</head>
+<body>
+  <a class="n-skip" href="#main">Skip to content</a>
+
+  <aside class="n-proto" aria-label="About this mockup">
+    <div class="n-wrap n-proto__inner">
+      <p><span class="n-proto__dot" aria-hidden="true"></span>Design direction · <strong>Night March</strong></p>
+      <p class="n-proto__links">
+        <a href={link('style/')}>Style sheet</a>
+        <a href={url('/')}>All directions</a>
+      </p>
+    </div>
+  </aside>
+
+  <header class="n-header" id="n-header">
+    <div class="n-wrap n-header__inner">
+      <a class="n-brand" href={link()}>
+        <img class="n-brand__mark" src={mark.src} alt="" width="36" height="36" />
+        <img class="n-brand__word" src={wordmark.src} alt="Stop The AI Race" width="152" height="14" />
+      </a>
+
+      <nav class="n-nav" aria-label="Main">
+        <ul>
+          {nav.map((n) => (
+            <li><a href={link(n.path)} aria-current={isCurrent(n.path) ? 'page' : undefined}>{n.label}</a></li>
+          ))}
+        </ul>
+        <a class="n-btn n-btn--line n-btn--sm" href={link(cta.path)} aria-current={isCurrent(cta.path) ? 'page' : undefined}>{cta.label}</a>
+      </nav>
+
+      <a class="n-menu-btn" id="n-menu-btn" href="#n-footer-nav">
+        <span class="n-menu-btn__label">Menu</span>
+        <span class="n-menu-btn__icon" aria-hidden="true"><span></span><span></span></span>
+      </a>
+    </div>
+  </header>
+
+  <div class="n-menu" id="n-menu">
+    <nav aria-label="Main (mobile)">
+      <ul class="n-menu__list">
+        {nav.map((n) => (
+          <li><a href={link(n.path)} aria-current={isCurrent(n.path) ? 'page' : undefined}>{n.label}<span aria-hidden="true">→</span></a></li>
+        ))}
+      </ul>
+      <a class="n-btn n-btn--red n-menu__cta" href={link(cta.path)}>{cta.label} the movement <span class="n-arrow" aria-hidden="true">→</span></a>
+      <ul class="n-menu__socials">
+        {socials.map((s) => <li><a href={s.url}>{s.name}</a></li>)}
+      </ul>
+    </nav>
+  </div>
+
+  <main id="main" tabindex="-1">
+    <slot />
+  </main>
+
+  <footer class="n-footer" id="n-footer">
+    <div class="n-wrap">
+      <div class="n-footer__top">
+        <div class="n-footer__brand">
+          <img class="n-footer__mark" src={mark.src} alt="" width="64" height="64" loading="lazy" />
+          <p class="n-footer__tagline">{site.tagline}</p>
+          <p><a class="n-footer__email" href={`mailto:${site.email}`}>{site.email}</a></p>
+        </div>
+        <nav class="n-footer__col" id="n-footer-nav" aria-labelledby="n-footer-site">
+          <h2 class="n-label" id="n-footer-site">Site</h2>
+          <ul>
+            <li><a href={link()}>Home</a></li>
+            {nav.map((n) => <li><a href={link(n.path)}>{n.label}</a></li>)}
+            <li><a href={link(cta.path)}>{cta.label}</a></li>
+          </ul>
+        </nav>
+        <div class="n-footer__col">
+          <h2 class="n-label">Follow</h2>
+          <ul>{socials.map((s) => <li><a href={s.url}>{s.name}</a></li>)}</ul>
+        </div>
+      </div>
+      <a href={link()} class="n-footer__word"><img src={wordmark.src} alt="Stop The AI Race, home" width="1280" height="118" loading="lazy" /></a>
+      <div class="n-footer__base">
+        <p>© {year} {site.name} ({site.short}). Nonviolent, always.</p>
+        <p>Mockup · <a href={link('style/')}>Night March style sheet</a> · <a href={url('/')}>all directions</a></p>
+      </div>
+    </div>
+  </footer>
+
+  <script is:inline>
+    (() => {
+      const btn = document.getElementById('n-menu-btn');
+      const menu = document.getElementById('n-menu');
+      const header = document.getElementById('n-header');
+      if (!btn || !menu || !header) return;
+      btn.setAttribute('role', 'button');
+      btn.setAttribute('aria-controls', 'n-menu');
+      btn.setAttribute('aria-expanded', 'false');
+      const set = (open) => {
+        btn.setAttribute('aria-expanded', String(open));
+        btn.querySelector('.n-menu-btn__label').textContent = open ? 'Close' : 'Menu';
+        menu.style.top = `${header.getBoundingClientRect().bottom}px`;
+        menu.toggleAttribute('data-open', open);
+        document.documentElement.classList.toggle('n-menu-open', open);
+      };
+      const toggle = (e) => { e.preventDefault(); set(btn.getAttribute('aria-expanded') !== 'true'); };
+      btn.addEventListener('click', toggle);
+      btn.addEventListener('keydown', (e) => { if (e.key === ' ') toggle(e); });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && btn.getAttribute('aria-expanded') === 'true') { set(false); btn.focus(); }
+      });
+      matchMedia('(min-width: 1024px)').addEventListener('change', (m) => { if (m.matches) set(false); });
+    })();
+  </script>
+</body>
+</html>

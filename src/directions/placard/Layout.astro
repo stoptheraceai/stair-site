@@ -1,0 +1,92 @@
+---
+// Placard direction: the protest sign as a layout system. Black header and footer, color blocks in between.
+import '@stair/brand/fonts.css';
+import '@stair/brand/tokens.css';
+import './placard.css';
+import Head from '../../components/Head.astro';
+import { nav, cta, site, socials } from '../../data/site';
+import { linker, url } from '../../lib/url';
+import mark from '@stair/brand/logos/svg/mark-paper.svg';
+import wordmark from '@stair/brand/logos/svg/wordmark-line-paper.svg';
+import stacked from '@stair/brand/logos/svg/wordmark-stacked-paper.svg';
+
+interface Props { title?: string; description?: string }
+const { title, description } = Astro.props;
+const link = linker('placard');
+const here = Astro.url.pathname.replace(/\/?$/, '/');
+const current = (path: string) => (here.startsWith(link(path)) ? 'page' : undefined);
+---
+<!doctype html>
+<html lang="en">
+<head><Head title={title} description={description} /></head>
+<body class="pl">
+  <a class="pl-skip" href="#main">Skip to content</a>
+  <div class="pl-mockbar"><span class="pl-mockbar__wide">Design </span>Mockup · Placard · <a href={url('/')}>All directions</a><span class="pl-mockbar__wide"> · <a href={link('style/')}>Style sheet</a></span></div>
+
+  <header class="pl-header pl-s-black">
+    <div class="pl-wrap pl-header__in">
+      <a class="pl-logo" href={link()}>
+        <img class="pl-logo__mark" src={mark.src} width="44" height="44" alt={site.name} />
+        <img class="pl-logo__word" src={wordmark.src} width="240" height="22" alt={site.name} />
+      </a>
+      <nav class="pl-nav" aria-label="Main">
+        <ul>{nav.map((n) => <li><a href={link(n.path)} aria-current={current(n.path)}>{n.label}</a></li>)}</ul>
+      </nav>
+      <a class="pl-btn pl-btn--red pl-header__cta" href={link(cta.path)} aria-current={current(cta.path)}>{cta.label}</a>
+      <details class="pl-menu" id="pl-menu">
+        <summary class="pl-btn pl-btn--ghost">Menu</summary>
+        <nav class="pl-menu__panel" aria-label="Menu">
+          <ul>
+            {nav.map((n) => <li><a href={link(n.path)} aria-current={current(n.path)}>{n.label}<span aria-hidden="true">→</span></a></li>)}
+          </ul>
+          <a class="pl-btn pl-btn--red pl-btn--xl pl-btn--block" href={link(cta.path)}>Join the movement</a>
+        </nav>
+      </details>
+    </div>
+  </header>
+
+  <main id="main"><slot /></main>
+
+  <footer class="pl-footer pl-s-black">
+    <div class="pl-wrap">
+      <div class="pl-footer__top">
+        <img class="pl-footer__mark" src={stacked.src} width="240" height="184" alt={site.name} loading="lazy" />
+        <p class="pl-lede">{site.tagline}</p>
+        <a class="pl-btn pl-btn--red pl-btn--xl" href={link(cta.path)}>Join <span class="pl-arrow" aria-hidden="true">→</span></a>
+      </div>
+      <div class="pl-footer__cols">
+        <div>
+          <h2 class="pl-label">Site</h2>
+          <ul>
+            <li><a href={link()}>Home</a></li>
+            {nav.map((n) => <li><a href={link(n.path)}>{n.label}</a></li>)}
+            <li><a href={link(cta.path)}>{cta.label}</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2 class="pl-label">Follow</h2>
+          <ul>{socials.map((s) => <li><a href={s.url}>{s.name}</a></li>)}</ul>
+        </div>
+        <div>
+          <h2 class="pl-label">Write to us</h2>
+          <ul><li><a class="pl-footer__mail" href={`mailto:${site.email}`}>{site.email}</a></li></ul>
+        </div>
+      </div>
+      <p class="pl-footer__fine pl-label">
+        Design mockup, Placard direction · <a href={url('/')}>All directions</a> · <a href={link('style/')}>Style sheet</a>
+      </p>
+    </div>
+  </footer>
+
+  <script>
+    // Close the phone menu with Escape, and when a link inside it is followed on the same page.
+    const menu = document.getElementById('pl-menu') as HTMLDetailsElement | null;
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && menu?.open) {
+        menu.open = false;
+        menu.querySelector('summary')?.focus();
+      }
+    });
+  </script>
+</body>
+</html>

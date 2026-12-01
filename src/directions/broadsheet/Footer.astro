@@ -1,0 +1,49 @@
+---
+// The colophon: who we are, the sections, where to follow, who to write to.
+import mark from '@stair/brand/logos/svg/mark-black.svg';
+import { nav, cta, site, socials } from '../../data/site';
+import { linker, url } from '../../lib/url';
+
+const link = linker('broadsheet');
+const year = new Date().getFullYear();
+---
+<footer class="foot">
+  <div class="wrap">
+    <div class="rule-double" />
+    <div class="foot__grid">
+      <div class="foot__brand">
+        <img src={mark.src} width="156" height="156" alt="" />
+        <div>
+          <p class="foot__name">{site.name}</p>
+          <p class="foot__tag">{site.tagline}</p>
+        </div>
+      </div>
+      <nav aria-label="Footer">
+        <h2>Sections</h2>
+        <ul>
+          {nav.map((n) => <li><a href={link(n.path)}>{n.label}</a></li>)}
+          <li><a href={link(cta.path)}>{cta.label}</a></li>
+        </ul>
+      </nav>
+      <div>
+        <h2>Follow</h2>
+        <ul class="foot__social">
+          {socials.map((s) => <li><a href={s.url}>{s.name}<span class="foot__handle">{s.handle}</span></a></li>)}
+        </ul>
+      </div>
+      <div>
+        <h2>Write to us</h2>
+        <ul>
+          <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
+          <li><a href={link('press/')}>Press room</a></li>
+          <li><a href={link('jobs/')}>Open roles</a></li>
+        </ul>
+      </div>
+    </div>
+    <p class="foot__colophon meta">
+      <span>© {year} {site.name}</span>
+      <span>Photographs credited where they appear</span>
+      <span>Broadsheet direction · <a href={link('style/')}>Style sheet</a> · <a href={url('/')}>All directions</a></span>
+    </p>
+  </div>
+</footer>

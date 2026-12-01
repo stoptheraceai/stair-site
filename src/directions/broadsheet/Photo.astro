@@ -1,0 +1,35 @@
+---
+// A photograph with its caption and the photographer's credit, always.
+import { Picture } from 'astro:assets';
+import type { Photo } from '../../data/photos';
+
+interface Props {
+  photo: Photo;
+  sizes: string;
+  widths?: number[];
+  /** Crop to this aspect ratio, e.g. "3 / 2". Omit to keep the original shape. */
+  ratio?: string;
+  /** Show the caption text (the credit always shows). */
+  caption?: boolean;
+  eager?: boolean;
+  class?: string;
+}
+const { photo, sizes, widths = [400, 800, 1200], ratio, caption = true, eager = false, class: cls } = Astro.props;
+const credit = /^courtesy/i.test(photo.credit) ? photo.credit : `Photo: ${photo.credit}`;
+---
+<figure class:list={['fig', cls]} style={ratio ? `--fig-ratio: ${ratio}` : undefined}>
+  <Picture
+    src={photo.src}
+    alt={photo.alt}
+    widths={widths}
+    sizes={sizes}
+    formats={['avif', 'webp']}
+    class="fig__img"
+    loading={eager ? 'eager' : 'lazy'}
+    fetchpriority={eager ? 'high' : undefined}
+  />
+  <figcaption class="fig__cap">
+    {caption && photo.caption && <span class="fig__text">{photo.caption}.</span>}
+    <span class="fig__credit">{credit}</span>
+  </figcaption>
+</figure>

@@ -1,0 +1,16 @@
+{
+  "name": "stair-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check:media": "bun scripts/check-media.ts"
+  },
+  "dependencies": {
+    "@stair/brand": "github:stoptheraceai/stair-brand#v0.1.1",
+    "astro": "7.4.13",
+    "sharp": "0.35.6"
+  }
+}

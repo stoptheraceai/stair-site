@@ -1,0 +1,48 @@
+---
+// A news item in three sizes: "card" (front-page column), "row" (the news desk), "brief" (headline only).
+import type { NewsPost } from '../../lib/content';
+import { kindLabel } from '../../lib/content';
+import { photo as getPhoto } from '../../data/photos';
+import { linker } from '../../lib/url';
+import { smart, postDate, postIso } from './lib';
+import Photo from './Photo.astro';
+
+interface Props {
+  post: NewsPost;
+  variant?: 'card' | 'row' | 'brief';
+  /** Show the post's photo when it has one. */
+  withPhoto?: boolean;
+  level?: 2 | 3 | 4;
+}
+const { post, variant = 'card', withPhoto = true, level = 3 } = Astro.props;
+const link = linker('broadsheet');
+const href = link(`news/${post.id}/`);
+const img = withPhoto ? getPhoto(post.data.photo) : undefined;
+const H = `h${level}`;
+const date = post.data.date;
+---
+{variant === 'row' ? (
+  <article class="row" data-kind={post.data.kind}>
+    <p class="row__date">
+      <time datetime={postIso(date)}><b>{postDate(date, { month: 'short', day: 'numeric' })}</b> {postDate(date, { year: 'numeric' })}</time>
+    </p>
+    <div class="row__body">
+      <p class="kicker">{kindLabel[post.data.kind]}</p>
+      <H class="row__hl hl"><a href={href}>{smart(post.data.title)}</a></H>
+      <p class="row__dek">{smart(post.data.summary)}</p>
+    </div>
+    {img && <Photo class="row__fig" photo={img} widths={[320, 640]} sizes="(min-width: 48em) 13rem, 100vw" ratio="3 / 2" caption={false} />}
+  </article>
+) : variant === 'brief' ? (
+  <article class="story story--brief">
+    <p class="meta"><time datetime={postIso(date)}>{postDate(date)}</time></p>
+    <H class="story__hl hl"><a href={href}>{smart(post.data.title)}</a></H>
+  </article>
+) : (
+  <article class="story">
+    {img && <Photo photo={img} widths={[400, 800]} sizes="(min-width: 64em) 18rem, (min-width: 40em) 45vw, 100vw" ratio="3 / 2" caption={false} />}
+    <p><span class="kicker">{kindLabel[post.data.kind]}</span><span class="meta"><time datetime={postIso(date)}>{postDate(date)}</time></span></p>
+    <H class="story__hl hl"><a href={href}>{smart(post.data.title)}</a></H>
+    <p class="story__dek">{smart(post.data.summary)}</p>
+  </article>
+)}

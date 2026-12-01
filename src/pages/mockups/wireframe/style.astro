@@ -1,0 +1,36 @@
+---
+import Layout from '../../../directions/wireframe/Layout.astro';
+import { linker } from '../../../lib/url';
+
+const link = linker('wireframe');
+const pages = [
+  ['Home', '', 'Hero, happening now, the ask, track record, latest news, press strip, photos, sign-up'],
+  ['About', 'about/', 'Mission, problem, theory of change, what a pause looks like, timeline, team'],
+  ['News', 'news/', 'Announcements, updates, press releases, recaps; one page per post'],
+  ['Events', 'events/', 'Upcoming and ongoing with RSVP, map, past actions'],
+  ['Join', 'join/', 'Newsletter, next action, organize, channels, local groups'],
+  ['Press', 'press/', 'Contact, media kit, coverage by section'],
+  ['Jobs', 'jobs/', 'Open roles, pulled from STAIR Admin'],
+  ['Contact', 'contact/', 'General, press, partners, channels'],
+];
+---
+<Layout title="Site map">
+  <section class="wf-section">
+    <div class="wf-section-label">Site map · the pages every direction implements</div>
+    <h1>Site map</h1>
+    <div class="wf-list">
+      {pages.map(([name, path, what]) => <a class="wf-row" href={link(path)} style="text-decoration:none"><b>{name}</b><span>{what}</span><span class="wf-meta">/{path}</span></a>)}
+    </div>
+  </section>
+  <section class="wf-section">
+    <div class="wf-section-label">Content model · src/content</div>
+    <div class="wf-list">
+      <div class="wf-row"><b>news/*.md</b><span>title, date, kind (announcement · update · press-release · recap), summary, photo, event</span><span /></div>
+      <div class="wf-row"><b>events/*.md</b><span>title, kind, start, end or ongoing, time, city, venue, address, online, rsvp, summary, stat, photo</span><span /></div>
+      <div class="wf-row"><b>press.json</b><span>outlet, date, title, url, section (feature · mention · international), lang</span><span /></div>
+      <div class="wf-row"><b>jobs</b><span>From STAIR Admin's public API when STAIR_ADMIN_URL is set, else jobs.json</span><span /></div>
+      <div class="wf-row"><b>pages/*.md</b><span>Long-form copy: about</span><span /></div>
+      <div class="wf-row"><b>data/photos.ts</b><span>Every photo with alt text and credit</span><span /></div>
+    </div>
+  </section>
+</Layout>

@@ -1,0 +1,49 @@
+---
+import Layout from '../../../directions/night/Layout.astro';
+import PageHeader from '../../../directions/night/components/PageHeader.astro';
+import { getJobs, getNews } from '../../../lib/content';
+import { linker } from '../../../lib/url';
+
+const link = linker('night');
+const jobs = await getJobs();
+const source = jobs[0]?.data.source ?? 'local';
+const announcement = (await getNews('announcement')).find((n) => /hiring/i.test(n.data.title));
+---
+<Layout title="Jobs" description="Work full-time on stopping the AI race.">
+  <PageHeader
+    kicker="Jobs"
+    title="Work with us"
+    lede="We're a small team working with a growing volunteer base and a coalition of AI safety, labor and civic organizations, based in the Bay Area."
+  >
+    {announcement && (
+      <a class="n-more" href={link(`news/${announcement.id}/`)}>{announcement.data.title} <span class="n-arrow" aria-hidden="true">→</span></a>
+    )}
+  </PageHeader>
+
+  <section class="n-section" aria-labelledby="roles-title" data-source={source}>
+    <div class="n-wrap">
+      <div class="n-head n-head--split">
+        <p class="n-kicker">Open roles</p>
+        <h2 class="n-h2" id="roles-title">{jobs.length} open {jobs.length === 1 ? 'role' : 'roles'}</h2>
+      </div>
+      <ul class="n-jobs">
+        {jobs.map((j) => (
+          <li class="n-job">
+            <div>
+              <p class="n-label">{j.data.location_label}</p>
+              <h3 class="n-job__title n-mt-s">{j.data.title}</h3>
+              <p class="n-job__summary n-mt-s">{j.data.summary}</p>
+            </div>
+            <div class="n-job__side">
+              <div class="n-job__facts">
+                {j.data.comp && <p class="n-job__comp">{j.data.comp}</p>}
+                {j.data.employment_type && <p class="n-label n-label--fg">{j.data.employment_type}</p>}
+              </div>
+              <a class="n-btn n-btn--red n-btn--block" href={j.data.apply_url}>Apply<span class="n-sr"> for {j.data.title}</span> <span class="n-arrow" aria-hidden="true">→</span></a>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+</Layout>

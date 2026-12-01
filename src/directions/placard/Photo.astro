@@ -1,0 +1,33 @@
+---
+// A credited photo. Default tone is the red/black duotone; "ink" is black on paper; "color" leaves it alone (press kit).
+import { Picture } from 'astro:assets';
+import type { Photo } from '../../data/photos';
+
+interface Props {
+  photo: Photo;
+  widths: number[];
+  sizes: string;
+  tone?: 'red' | 'ink' | 'color';
+  ratio?: string; // CSS aspect-ratio for the frame, e.g. "4 / 5"
+  caption?: boolean; // include the caption before the credit
+  position?: string; // object-position
+  eager?: boolean;
+  class?: string;
+}
+const { photo, widths, sizes, tone = 'red', ratio, caption = false, position, eager = false, class: className } = Astro.props;
+const frameStyle = [ratio && `aspect-ratio: ${ratio}`].filter(Boolean).join(';') || undefined;
+---
+<figure class:list={['pl-photo', `pl-photo--${tone}`, className]}>
+  <div class="pl-photo__frame" style={frameStyle}>
+    <Picture
+      src={photo.src}
+      alt={photo.alt}
+      widths={widths}
+      sizes={sizes}
+      formats={['avif', 'webp']}
+      loading={eager ? 'eager' : 'lazy'}
+      style={position ? `object-position: ${position}` : undefined}
+    />
+  </div>
+  <figcaption class="pl-credit pl-label">{caption && photo.caption && <>{photo.caption} · </>}Photo: {photo.credit}</figcaption>
+</figure>

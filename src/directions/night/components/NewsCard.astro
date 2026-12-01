@@ -1,0 +1,28 @@
+---
+// News as a card: photo card when the post has a photo, a type card (red rule, big title) when it doesn't.
+import { Picture } from 'astro:assets';
+import { kindLabel, type NewsPost } from '../../../lib/content';
+import { photo } from '../../../data/photos';
+import { linker } from '../../../lib/url';
+import { creditLine, postDate } from '../lib';
+
+interface Props { post: NewsPost; level?: 2 | 3 | 4 }
+const { post, level = 3 } = Astro.props;
+const link = linker('night');
+const p = photo(post.data.photo);
+const H = `h${level}`;
+---
+<article class:list={['n-card', !p && 'n-card--type']}>
+  {p && (
+    <div class="n-card__media">
+      <Picture src={p.src} alt={p.alt} widths={[400, 640, 900]} sizes="(min-width: 1100px) 400px, (min-width: 700px) 50vw, 100vw" formats={['avif', 'webp']} />
+      <span class="n-chipcredit">{creditLine(p.credit)}</span>
+    </div>
+  )}
+  <div class="n-card__body">
+    <p class="n-label"><span class="n-label--fg">{kindLabel[post.data.kind]}</span> · <time datetime={post.data.date.toISOString()}>{postDate(post.data.date)}</time></p>
+    <H class="n-card__title"><a href={link(`news/${post.id}/`)}>{post.data.title}</a></H>
+    <p class="n-card__summary">{post.data.summary}</p>
+    <p class="n-card__foot n-more" aria-hidden="true">Read <span class="n-arrow">→</span></p>
+  </div>
+</article>

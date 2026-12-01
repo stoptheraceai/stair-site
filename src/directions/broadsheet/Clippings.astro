@@ -1,0 +1,22 @@
+---
+// Press clippings: outlet, headline, date. "column" for the front page, "index" for the press room.
+import type { PressItem } from '../../lib/content';
+import { fmtPressDate } from '../../lib/content';
+import { langName, smart } from './lib';
+
+interface Props { items: PressItem[]; variant?: 'column' | 'index' }
+const { items, variant = 'column' } = Astro.props;
+---
+<ul class:list={['clips', `clips--${variant}`]}>
+  {items.map((p) => (
+    <li class="clip">
+      {variant === 'index' && <span class="clip__date meta">{fmtPressDate(p.data.date)}</span>}
+      <span class="clip__outlet">
+        {p.data.outlet}
+        {variant === 'index' && p.data.lang !== 'en' && <span class="clip__lang meta">In {langName(p.data.lang)}</span>}
+      </span>
+      <a class="clip__hl ext" href={p.data.url} lang={p.data.lang}>{smart(p.data.title)}</a>
+      {variant === 'column' && <span class="clip__date meta">{fmtPressDate(p.data.date)}</span>}
+    </li>
+  ))}
+</ul>

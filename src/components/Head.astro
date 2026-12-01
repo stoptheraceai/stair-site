@@ -1,0 +1,29 @@
+---
+// Shared <head> contents for every page. Mockups are noindex until a direction ships at stoptherace.ai.
+import { url } from '../lib/url';
+import { site } from '../data/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string; // absolute URL for og:image
+  noindex?: boolean;
+}
+const { title, description = site.tagline, image, noindex = true } = Astro.props;
+const fullTitle = title ? `${title} · ${site.name}` : site.name;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>{fullTitle}</title>
+<meta name="description" content={description} />
+{noindex && <meta name="robots" content="noindex, nofollow" />}
+<link rel="canonical" href={canonical} />
+<link rel="icon" href={url('/favicon.png')} type="image/png" />
+<link rel="apple-touch-icon" href={url('/apple-touch-icon.png')} />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content={site.name} />
+<meta property="og:title" content={fullTitle} />
+<meta property="og:description" content={description} />
+{image && <meta property="og:image" content={image} />}
+<meta name="twitter:card" content={image ? 'summary_large_image' : 'summary'} />

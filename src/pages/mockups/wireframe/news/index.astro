@@ -1,0 +1,28 @@
+---
+import Layout from '../../../../directions/wireframe/Layout.astro';
+import { getNews, fmtDate, kindLabel } from '../../../../lib/content';
+import { linker } from '../../../../lib/url';
+
+const link = linker('wireframe');
+const news = await getNews();
+const kinds = [...new Set(news.map((n) => n.data.kind))];
+---
+<Layout title="News" description="Announcements, updates, press releases and recaps from Stop The AI Race.">
+  <section class="wf-section">
+    <div class="wf-section-label">Header · title and filters by kind</div>
+    <h1>News</h1>
+    <p class="wf-meta">{kinds.map((k) => kindLabel[k]).join(' · ')}</p>
+  </section>
+  <section class="wf-section">
+    <div class="wf-section-label">List · newest first</div>
+    <div class="wf-list">
+      {news.map((n) => (
+        <a class="wf-row" href={link(`news/${n.id}/`)} style="text-decoration:none">
+          <span class="wf-meta">{fmtDate(n.data.date)}</span>
+          <div><h3>{n.data.title}</h3><p>{n.data.summary}</p></div>
+          <span class="wf-meta">{kindLabel[n.data.kind]}</span>
+        </a>
+      ))}
+    </div>
+  </section>
+</Layout>

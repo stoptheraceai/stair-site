@@ -1,0 +1,30 @@
+---
+// News as a list row: kind and date, headline and summary, photo with credit.
+import { Picture } from 'astro:assets';
+import { kindLabel, type NewsPost } from '../../../lib/content';
+import { photo } from '../../../data/photos';
+import { linker } from '../../../lib/url';
+import { creditLine, postDate } from '../lib';
+
+interface Props { post: NewsPost; lead?: boolean; level?: 2 | 3 | 4 }
+const { post, lead = false, level = 2 } = Astro.props;
+const link = linker('night');
+const p = photo(post.data.photo);
+const H = `h${level}`;
+---
+<li class:list={['n-newsrow', lead && 'n-newsrow--lead']} data-kind={post.data.kind}>
+  <p class="n-newsrow__meta">
+    <span class="n-label">{kindLabel[post.data.kind]}</span>
+    <time class="n-label" datetime={post.data.date.toISOString()}>{postDate(post.data.date)}</time>
+  </p>
+  <div class="n-newsrow__text">
+    <H class="n-newsrow__title"><a href={link(`news/${post.id}/`)}>{post.data.title}</a></H>
+    <p class="n-newsrow__summary">{post.data.summary}</p>
+  </div>
+  {p && (
+    <div class="n-newsrow__media">
+      <Picture src={p.src} alt={p.alt} widths={[320, 560, 800]} sizes={lead ? '(min-width: 860px) 40vw, 100vw' : '(min-width: 860px) 272px, 100vw'} formats={['avif', 'webp']} />
+      <span class="n-chipcredit">{creditLine(p.credit)}</span>
+    </div>
+  )}
+</li>

@@ -1,0 +1,34 @@
+# Publishes to GitHub Pages. Inert until Pages is enabled (Source: GitHub Actions) and the
+# repository variable PAGES_ENABLED is set to "true".
+name: deploy
+on:
+  push: { branches: [main] }
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency: { group: pages, cancel-in-progress: true }
+jobs:
+  build:
+    if: vars.PAGES_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    env:
+      # Design phase: served at stoptheraceai.github.io/stair-site. At cutover set BASE_PATH to "/".
+      BASE_PATH: ${{ vars.BASE_PATH || '/stair-site' }}
+      SITE_URL: ${{ vars.SITE_URL || 'https://stoptheraceai.github.io' }}
+      STAIR_ADMIN_URL: ${{ vars.STAIR_ADMIN_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: bun run build
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: dist }
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: { name: github-pages, url: '${{ steps.deployment.outputs.page_url }}' }
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

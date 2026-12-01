@@ -1,0 +1,33 @@
+---
+// Inner-page header: type-only by default, full-bleed photo under the header when `photo` is set.
+import { Picture } from 'astro:assets';
+import { photo as getPhoto } from '../../../data/photos';
+import { creditLine } from '../lib';
+
+interface Props {
+  kicker: string;
+  title: string;
+  lede?: string;
+  photo?: string;
+  position?: string; // object-position for the crop
+}
+const { kicker, title, lede, photo, position } = Astro.props;
+const p = getPhoto(photo);
+---
+<header class:list={['n-pagehead', p && 'n-pagehead--photo']} style={position ? `--pos: ${position}` : undefined}>
+  {p && (
+    <>
+      <div class="n-pagehead__media">
+        <Picture src={p.src} alt={p.alt} widths={[640, 1000, 1400, 1800]} sizes="100vw" formats={['avif', 'webp']} loading="eager" fetchpriority="high" />
+      </div>
+      <div class="n-pagehead__scrim" aria-hidden="true"></div>
+    </>
+  )}
+  <div class="n-wrap">
+    <p class="n-kicker">{kicker}</p>
+    <h1 class="n-pagehead__title">{title}</h1>
+    {lede && <p class="n-lede n-pagehead__lede">{lede}</p>}
+    {Astro.slots.has('default') && <div class="n-pagehead__extra"><slot /></div>}
+    {p && <p class="n-credit n-pagehead__credit">{creditLine(p.credit)}{p.caption && ` · ${p.caption}`}</p>}
+  </div>
+</header>

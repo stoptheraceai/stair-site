@@ -1,0 +1,18 @@
+---
+// The top of every inner page: a full-bleed block with a sticker, a poster-scale title and a lede.
+interface Props {
+  kicker?: string;
+  title: string;
+  lede?: string;
+  tone?: 'red' | 'black' | 'paper';
+}
+const { kicker, title, lede, tone = 'black' } = Astro.props;
+---
+<header class:list={['pl-pagehead', `pl-s-${tone}`]}>
+  <div class="pl-wrap">
+    {kicker && <p class="pl-sticker pl-tilt">{kicker}</p>}
+    <h1 class="pl-h1">{title}</h1>
+    {lede && <p class="pl-lede">{lede}</p>}
+    <slot />
+  </div>
+</header>

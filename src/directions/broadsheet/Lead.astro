@@ -1,0 +1,40 @@
+---
+// The front-page lead: the newest post, large, with its photo and the opening of the story.
+// A portrait photo sits beside the text; a landscape photo runs across with the text in two columns below.
+import type { NewsPost } from '../../lib/content';
+import { kindLabel } from '../../lib/content';
+import { photo as getPhoto } from '../../data/photos';
+import { linker } from '../../lib/url';
+import { smart, postDate, postIso, paragraphs } from './lib';
+import Photo from './Photo.astro';
+
+interface Props { post: NewsPost }
+const { post } = Astro.props;
+const link = linker('broadsheet');
+const href = link(`news/${post.id}/`);
+const img = getPhoto(post.data.photo);
+const portrait = img ? img.src.width / img.src.height < 1.2 : false;
+const opening = paragraphs(post.rendered?.html).slice(0, 2);
+---
+<article class:list={['lead', portrait ? 'lead--side' : 'lead--wide']} aria-labelledby="lead-hl">
+  <p><span class="kicker">{kindLabel[post.data.kind]}</span><span class="meta"><time datetime={postIso(post.data.date)}>{postDate(post.data.date)}</time></span></p>
+  <h2 class="lead__hl hl" id="lead-hl"><a href={href}>{smart(post.data.title)}</a></h2>
+  <p class="lead__stand stand">{smart(post.data.summary)}</p>
+  <div class="lead__body">
+    {img && (
+      <Photo
+        photo={img}
+        eager
+        widths={[480, 800, 1200]}
+        sizes={portrait ? '(min-width: 76em) 30rem, (min-width: 48em) 55vw, 100vw' : '(min-width: 76em) 48rem, (min-width: 64em) 64vw, 100vw'}
+        ratio={portrait ? undefined : '3 / 2'}
+      />
+    )}
+    {opening.length > 0 && (
+      <div class="lead__text dropcap">
+        <Fragment set:html={opening.join('')} />
+        <a class="more" href={href}>Continue reading<span aria-hidden="true">→</span></a>
+      </div>
+    )}
+  </div>
+</article>

@@ -1,0 +1,110 @@
+---
+// Broadsheet article: kicker, headline, standfirst, byline, lead photo, drop cap, pull quote,
+// a fact box for the related action, and more from the desk.
+import { getCollection, getEntry, render } from 'astro:content';
+import Layout from '../../../../directions/broadsheet/Layout.astro';
+import Photo from '../../../../directions/broadsheet/Photo.astro';
+import Story from '../../../../directions/broadsheet/Story.astro';
+import Dispatch from '../../../../directions/broadsheet/Dispatch.astro';
+import SectionHead from '../../../../directions/broadsheet/SectionHead.astro';
+import { getNews, fmtRange, kindLabel, isOngoing } from '../../../../lib/content';
+import { photo } from '../../../../data/photos';
+import { site } from '../../../../data/site';
+import { linker } from '../../../../lib/url';
+import {
+  smart, postLong, postIso, place, splitStat, pullQuote, splitAfter, paragraphs, readMinutes, dayOf,
+} from '../../../../directions/broadsheet/lib';
+
+export async function getStaticPaths() {
+  const news = await getCollection('news', (p) => !p.data.draft);
+  return news.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+const { post } = Astro.props;
+const { Content } = await render(post);
+const img = photo(post.data.photo);
+const portrait = img ? img.src.width / img.src.height < 1.2 : false;
+const event = post.data.event ? await getEntry('events', post.data.event) : undefined;
+const link = linker('broadsheet');
+const html = post.rendered?.html;
+const quote = pullQuote(post);
+// Set the pull quote a paragraph after the one it comes from, so it never sits right beside its source.
+const paras = paragraphs(html);
+const source = quote ? paras.findIndex((p) => p.includes(quote.text.replace(/^\u2026/, '').slice(0, 40))) : -1;
+const at = Math.min(Math.max(source + 2, 1), Math.max(paras.length - 1, 1));
+const [before, after] = html && quote ? splitAfter(html, at) : [html ?? '', ''];
+const more = (await getNews()).filter((n) => n.id !== post.id).slice(0, 3);
+const stat = splitStat(event?.data.stat);
+const upcoming = event ? event.data.start > new Date() || isOngoing(event) : false;
+---
+<Layout title={smart(post.data.title)} description={post.data.summary}>
+  <article class="wrap art">
+    <p class="art__crumb meta">
+      <a href={link('news/')}>News</a><span aria-hidden="true">/</span><span>{kindLabel[post.data.kind]}</span>
+    </p>
+
+    <header class:list={['art__open', { 'art__open--side': portrait }]}>
+      <div>
+        <p class="kicker">{kindLabel[post.data.kind]}{event && <span class="meta">{event.data.city}</span>}</p>
+        <h1 class="art__hl">{smart(post.data.title)}</h1>
+        <p class="art__stand stand">{smart(post.data.summary)}</p>
+      </div>
+      {img && (
+        <Photo
+          class="art__fig"
+          photo={img}
+          eager
+          widths={[600, 1000, 1600]}
+          sizes={portrait ? '(min-width: 76em) 30rem, (min-width: 64em) 40vw, 100vw' : '(min-width: 76em) 72rem, 100vw'}
+          ratio={portrait ? undefined : '16 / 9'}
+        />
+      )}
+    </header>
+
+    <div class="art__cols">
+      <dl class="art__meta">
+        <div><dt>From</dt><dd>{site.name}</dd></div>
+        <div><dt>Published</dt><dd><time datetime={postIso(post.data.date)}>{postLong(post.data.date)}</time></dd></div>
+        {event && <div><dt>Where</dt><dd>{event.data.venue ? `${event.data.venue}, ${event.data.city}` : event.data.city}</dd></div>}
+        <div><dt>Reading time</dt><dd>{readMinutes(post.body)} min</dd></div>
+      </dl>
+
+      <div class="prose dropcap">
+        {html ? (
+          <>
+            <Fragment set:html={before} />
+            {quote && (
+              <aside class="pq" aria-label="Pull quote">
+                <p>{quote.text}</p>
+                <footer class="meta">{quote.who}</footer>
+              </aside>
+            )}
+            <Fragment set:html={after} />
+          </>
+        ) : <Content />}
+        <p class="art__end"><a class="more" href={link('news/')}><span aria-hidden="true">←</span>All news</a></p>
+      </div>
+
+      <aside class="art__aside" aria-label="Related">
+        {event && (
+          <section class="factbox" aria-labelledby="fact-hl">
+            <p class="kicker">{isOngoing(event) ? 'Happening now' : upcoming ? 'Coming up' : 'The action'}</p>
+            <h2 class="factbox__hl" id="fact-hl">{smart(event.data.title)}</h2>
+            {isOngoing(event) ? <p class="factbox__stat">Day {dayOf(event)}</p> : stat && <p class="factbox__stat">{stat.head}</p>}
+            <dl>
+              <dt>When</dt><dd>{fmtRange(event)}{event.data.time && `, ${event.data.time}`}</dd>
+              <dt>Where</dt><dd>{place(event)}</dd>
+              {stat?.rest && <><dt>Also</dt><dd>{stat.rest}</dd></>}
+            </dl>
+            <p class="factbox__dek">{smart(event.data.summary)}</p>
+            {event.data.rsvp ? <a class="btn btn--ink" href={event.data.rsvp}>RSVP</a> : <a class="more" href={link('events/')}>All actions<span aria-hidden="true">→</span></a>}
+          </section>
+        )}
+        <section aria-labelledby="more-hl">
+          <SectionHead title="More from the desk" id="more-hl" more={{ href: link('news/'), label: 'All' }} />
+          {more.map((m) => <Story post={m} variant="brief" />)}
+        </section>
+        <Dispatch id="dispatch-art" variant="box" title="Get the dispatch" />
+      </aside>
+    </div>
+  </article>
+</Layout>

@@ -1,0 +1,41 @@
+---
+// The three demands as three signs held up on sticks: paper, red, paper.
+import { demands } from '../../data/site';
+
+interface Props { heading?: 'h2' | 'h3' }
+const { heading: H = 'h3' } = Astro.props;
+const tones = ['paper', 'red', 'paper'] as const;
+---
+<ol class="pl-demands">
+  {demands.map((d, i) => (
+    <li class:list={['pl-demand', `pl-s-${tones[i % 3]}`]}>
+      <span class="pl-demand__n" aria-hidden="true">0{i + 1}</span>
+      <H class="pl-demand__short">{d.short}</H>
+      <p class="pl-demand__long">{d.long}</p>
+    </li>
+  ))}
+</ol>
+
+<style>
+  .pl-demands { display: grid; gap: 28px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); align-items: stretch; }
+  .pl-demand { position: relative; display: grid; gap: 14px; align-content: start; padding: clamp(22px, 4vw, 32px); margin-bottom: 56px; }
+  /* the stick */
+  .pl-demand::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: -56px;
+    width: 16px;
+    height: 56px;
+    margin-left: -8px;
+    background: var(--pl-gray-dark);
+  }
+  .pl-demand__n { font-family: var(--pl-font-poster); font-weight: 800; font-size: var(--pl-size-6); line-height: 1; color: var(--s-accent-text); }
+  .pl-demand__short { font-family: var(--pl-font-poster); font-weight: 800; font-size: var(--pl-size-3); line-height: 0.88; text-transform: uppercase; text-wrap: balance; }
+  /* 22px bold: large text, so it holds on red */
+  .pl-demand__long { font-family: var(--pl-font-poster); font-weight: 700; font-size: var(--pl-size-6); line-height: 1.15; }
+  .pl-s-red .pl-demand__n { color: var(--pl-black); }
+  @media (min-width: 960px) {
+    .pl-demand:nth-child(2) { margin-top: -18px; }
+  }
+</style>

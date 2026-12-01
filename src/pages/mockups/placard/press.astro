@@ -1,0 +1,122 @@
+---
+import Layout from '../../../directions/placard/Layout.astro';
+import PageHead from '../../../directions/placard/PageHead.astro';
+import Photo from '../../../directions/placard/Photo.astro';
+import Ticker from '../../../directions/placard/Ticker.astro';
+import { getPress, fmtPressDate } from '../../../lib/content';
+import { site } from '../../../data/site';
+import { photos } from '../../../data/photos';
+import { url } from '../../../lib/url';
+
+const press = await getPress();
+const outlets = [...new Set(press.map((p) => p.data.outlet))];
+const kit = Object.values(photos).slice(0, 8);
+const sections = [
+  { id: 'feature', label: 'Feature stories', tone: 'paper' },
+  { id: 'mention', label: 'Appears in', tone: 'board' },
+  { id: 'international', label: 'International', tone: 'paper' },
+] as const;
+---
+<Layout title="Press" description="Press contact, media kit and coverage of Stop The AI Race.">
+  <PageHead tone="black" kicker="Press" title="Press">
+    <div class="contact">
+      <p class="pl-label pl-muted">Press inquiries</p>
+      <a class="contact__mail" href={`mailto:${site.pressEmail}`}>{site.pressEmail}</a>
+    </div>
+  </PageHead>
+
+  <section class="pl-band pl-band--tight pl-s-red" aria-labelledby="outlets-title">
+    <div class="ticker-wrap">
+      <div class="pl-wrap"><h2 class="pl-sticker pl-tilt" id="outlets-title">As covered by</h2></div>
+      <Ticker items={outlets} label="Outlets that have covered Stop The AI Race" />
+    </div>
+  </section>
+
+  <section class="pl-band pl-s-paper" aria-labelledby="kit-title">
+    <div class="pl-wrap">
+      <div class="pl-sechead">
+        <div>
+          <p class="pl-sticker">Media kit</p>
+          <h2 class="pl-h2" id="kit-title">Photos</h2>
+          <p class="pl-text">Free to use with credit. Shown here in color; download the full-resolution originals.</p>
+        </div>
+        <a class="pl-btn pl-btn--red" href={url(site.mediaKit)}>Download originals <span aria-hidden="true">↓</span></a>
+      </div>
+      <div class="kit">
+        {kit.map((p) => <Photo photo={p} tone="color" widths={[320, 640]} sizes="(min-width: 900px) 300px, 50vw" ratio="3 / 2" />)}
+      </div>
+    </div>
+  </section>
+
+  {sections.map((s) => {
+    const items = press.filter((p) => p.data.section === s.id);
+    return items.length > 0 && (
+      <section class:list={['pl-band', `pl-s-${s.tone}`]} aria-labelledby={`cov-${s.id}`}>
+        <div class="pl-wrap">
+          <div class="pl-sechead">
+            <div>
+              <p class="pl-sticker">Coverage</p>
+              <h2 class="pl-h2" id={`cov-${s.id}`}>{s.label}</h2>
+            </div>
+          </div>
+          <ul class="clips">
+            {items.map((p) => (
+              <li>
+                <a class="clip" href={p.data.url}>
+                  <span class="pl-label pl-muted clip__date">{fmtPressDate(p.data.date)}</span>
+                  <span class="clip__outlet">{p.data.outlet}</span>
+                  <span class="clip__title" lang={p.data.lang}>{p.data.title}</span>
+                  <span class="clip__go" aria-hidden="true">↗</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    );
+  })}
+</Layout>
+
+<style>
+  .contact { display: grid; gap: 8px; margin-top: 8px; justify-items: start; max-width: 100%; }
+  .contact__mail {
+    display: inline-flex;
+    align-items: center;
+    min-height: 48px;
+    font-family: var(--pl-font-poster);
+    font-weight: 800;
+    font-size: clamp(1.9rem, 8.4vw, 5rem);
+    line-height: 1;
+    overflow-wrap: anywhere;
+    text-decoration: underline;
+    text-decoration-color: var(--pl-red);
+    text-decoration-thickness: 0.08em;
+    text-underline-offset: 0.12em;
+  }
+  .contact__mail:hover { color: var(--pl-red-hot); }
+
+  .ticker-wrap { display: grid; gap: 18px; }
+
+  .kit { display: grid; gap: 16px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @media (min-width: 900px) { .kit { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; } }
+
+  .clips { border-top: 3px solid currentColor; }
+  .clip {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px 16px;
+    padding-block: 20px;
+    border-bottom: 1px solid var(--s-line);
+    text-decoration: none;
+  }
+  .clip__date { grid-column: 1; }
+  .clip__outlet { grid-column: 1; font-family: var(--pl-font-poster); font-weight: 800; font-size: var(--pl-size-4); line-height: 0.95; text-transform: uppercase; }
+  .clip__title { grid-column: 1; max-width: 48rem; font-size: var(--pl-text-lg); line-height: 1.4; }
+  .clip__go { grid-column: 2; grid-row: 1 / 4; align-self: center; font-size: 1.75rem; color: var(--s-accent-text); }
+  .clip:hover .clip__title { text-decoration: underline; text-decoration-color: var(--pl-red); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+  @media (min-width: 900px) {
+    .clip { grid-template-columns: 130px minmax(0, 18rem) minmax(0, 1fr) auto; gap: 24px; align-items: baseline; }
+    .clip__date, .clip__outlet, .clip__title { grid-column: auto; }
+    .clip__go { grid-column: auto; grid-row: auto; }
+  }
+</style>

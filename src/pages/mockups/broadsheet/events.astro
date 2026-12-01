@@ -1,0 +1,83 @@
+---
+// Broadsheet events: what's on now, the listings, where to find us, and the record of past actions.
+import Layout from '../../../directions/broadsheet/Layout.astro';
+import Listing from '../../../directions/broadsheet/Listing.astro';
+import Ledger from '../../../directions/broadsheet/Ledger.astro';
+import Photo from '../../../directions/broadsheet/Photo.astro';
+import SectionHead from '../../../directions/broadsheet/SectionHead.astro';
+import { getEvents, getNews, fmtRange, kindLabel, isOngoing } from '../../../lib/content';
+import { site } from '../../../data/site';
+import { photo } from '../../../data/photos';
+import { linker } from '../../../lib/url';
+import { smart, dayOf, place, eventNote, reportsByEvent } from '../../../directions/broadsheet/lib';
+
+const link = linker('broadsheet');
+const { upcoming, past } = await getEvents();
+const news = await getNews();
+const reports = reportsByEvent(news);
+const now = upcoming.filter(isOngoing);
+const next = upcoming.filter((e) => !isOngoing(e));
+
+// "Where": upcoming and ongoing actions grouped by place.
+const places = new Map<string, typeof upcoming>();
+for (const e of upcoming) {
+  const key = e.data.online ? 'Online' : [e.data.venue, e.data.address].filter(Boolean).join(', ') || e.data.city;
+  places.set(key, [...(places.get(key) ?? []), e]);
+}
+---
+<Layout title="Events" description="Upcoming actions, calls and trainings, and everything we've done so far.">
+  <div class="wrap">
+    <header class="phead phead--split">
+      <div>
+        <p class="kicker">Listings</p>
+        <h1>Events</h1>
+        <p class="stand">Every action is nonviolent and open to newcomers.</p>
+      </div>
+      <p class="phead__aside"><a class="btn" href={site.calendar}>Subscribe to the calendar</a></p>
+    </header>
+
+    {now.map((e, i) => {
+      const img = photo(e.data.photo);
+      const r = reports.get(e.id);
+      return (
+        <section class="nowbox" id={i === 0 ? 'now' : undefined} aria-labelledby={`now-${e.id}`}>
+          {img && <Photo photo={img} widths={[400, 800]} sizes="(min-width: 48em) 24rem, 100vw" ratio="4 / 5" />}
+          <div class="nowbox__text">
+            <p class="kicker">Happening now · {kindLabel[e.data.kind]}</p>
+            <p class="nowbox__day">Day {dayOf(e)}</p>
+            <h2 class="nowbox__hl" id={`now-${e.id}`}>{smart(e.data.title)}</h2>
+            <p class="listing__where">{place(e)} · {fmtRange(e)}</p>
+            <p class="stand">{smart(e.data.summary)}</p>
+            {eventNote(e) && <p>{smart(eventNote(e))}</p>}
+            {r && <a class="more" href={link(`news/${r.id}/`)}>Latest: {smart(r.data.title)}<span aria-hidden="true">→</span></a>}
+          </div>
+        </section>
+      );
+    })}
+
+    <section class="section" aria-labelledby="coming-hl">
+      <SectionHead title="Coming up" id="coming-hl" tone="red" more={{ href: site.calendar, label: 'Luma calendar' }} />
+      <div>
+        {next.length ? next.map((e) => <Listing event={e} variant="full" />) : <p>Nothing scheduled yet. <a href={site.calendar}>Follow the calendar</a> for the next action.</p>}
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="where-hl">
+      <SectionHead title="Where to find us" id="where-hl" />
+      <ul class="places">
+        {[...places].map(([where, list]) => (
+          <li>
+            <p class="places__name">{where}</p>
+            <p class="places__what">{list.map((e) => `${smart(e.data.title)} (${isOngoing(e) ? 'now' : fmtRange(e)})`).join('; ')}</p>
+          </li>
+        ))}
+      </ul>
+      <p class="meta places__note">A map of actions by city is on the way.</p>
+    </section>
+
+    <section class="section" id="record" aria-labelledby="record-hl">
+      <SectionHead title="The record" id="record-hl" />
+      <Ledger events={past} news={news} detail where caption="Every past action, newest first, with where it happened and the turnout" />
+    </section>
+  </div>
+</Layout>

@@ -1,0 +1,98 @@
+---
+// Broadsheet front page: the lead story, the rail (join, next actions, the ask), more news,
+// the record and the press, pictures, and the sign-up.
+import { getEntry } from 'astro:content';
+import Layout from '../../../directions/broadsheet/Layout.astro';
+import Lead from '../../../directions/broadsheet/Lead.astro';
+import Story from '../../../directions/broadsheet/Story.astro';
+import Listing from '../../../directions/broadsheet/Listing.astro';
+import Ledger from '../../../directions/broadsheet/Ledger.astro';
+import Clippings from '../../../directions/broadsheet/Clippings.astro';
+import Ask from '../../../directions/broadsheet/Ask.astro';
+import Dispatch from '../../../directions/broadsheet/Dispatch.astro';
+import Photo from '../../../directions/broadsheet/Photo.astro';
+import SectionHead from '../../../directions/broadsheet/SectionHead.astro';
+import { getEvents, getNews, getPress, isOngoing } from '../../../lib/content';
+import { site } from '../../../data/site';
+import { photo } from '../../../data/photos';
+import { linker } from '../../../lib/url';
+import { reportsByEvent, smart } from '../../../directions/broadsheet/lib';
+
+const link = linker('broadsheet');
+const { upcoming, past } = await getEvents();
+const news = await getNews();
+const [lead, ...rest] = news;
+const stories = rest.slice(0, 3);
+const briefs = rest.slice(3, 6);
+const press = (await getPress()).slice(0, 6);
+const reports = reportsByEvent(news);
+const treaty = await getEntry('events', '2026-11-14-march-for-an-ai-treaty');
+const firstRsvp = upcoming.find((e) => e.data.rsvp && !isOngoing(e));
+const pictures = ['jul11-cohen-3', 'nov19-cliff-sign', 'jul11-bujalski-3', 'hungerstrike-day5'].map((k) => photo(k)!);
+---
+<Layout front description={site.tagline}>
+  <div class="wrap front">
+    <div class="front__top">
+      <div class="front__lead">{lead && <Lead post={lead} />}</div>
+
+      <aside class="front__rail vr" aria-label="Join and next actions">
+        <section class="joinbox" aria-labelledby="join-hl">
+          <p class="kicker">Join us</p>
+          <h2 class="joinbox__hl" id="join-hl">This is just the beginning.</h2>
+          {treaty && <p class="joinbox__dek">{smart(treaty.data.summary)}</p>}
+          <a class="btn btn--red" href={link('join/')}>Join the movement</a>
+          {firstRsvp && <a class="more" href={firstRsvp.data.rsvp}>Or RSVP: {firstRsvp.data.title}<span aria-hidden="true">→</span></a>}
+        </section>
+
+        <section aria-labelledby="next-hl">
+          <SectionHead title="Next actions" id="next-hl" tone="red" more={{ href: link('events/'), label: 'Calendar' }} />
+          <div>
+            {upcoming.map((e) => {
+              const r = reports.get(e.id);
+              return <Listing event={e} update={!e.data.rsvp && r ? { href: link(`news/${r.id}/`), label: 'Latest update' } : undefined} />;
+            })}
+          </div>
+        </section>
+      </aside>
+
+      <div class="front__ask">
+        <Ask variant="wide" more={{ href: link('about/'), label: 'Why, and how we get there' }} />
+      </div>
+    </div>
+
+    <section class="front__section" aria-labelledby="news-hl">
+      <SectionHead title="More news" id="news-hl" more={{ href: link('news/'), label: `All ${news.length} stories` }} />
+      <div class="front__stories">
+        {stories.map((s, i) => <div class:list={[{ vr: i > 0 }]}><Story post={s} /></div>)}
+        {briefs.length > 0 && (
+          <div class="front__briefs vr">
+            <span class="label">Earlier</span>
+            {briefs.map((b) => <Story post={b} variant="brief" />)}
+          </div>
+        )}
+      </div>
+    </section>
+
+    <div class="front__lower">
+      <section aria-labelledby="record-hl">
+        <SectionHead title="The record" id="record-hl" more={{ href: link('events/#record'), label: 'Every action' }} />
+        <Ledger events={past} news={news} detail caption="Past actions, newest first, with turnout" />
+      </section>
+      <section class="vr" aria-labelledby="press-hl">
+        <SectionHead title="In the press" id="press-hl" more={{ href: link('press/'), label: 'Press room' }} />
+        <Clippings items={press} />
+      </section>
+    </div>
+
+    <section class="front__section" aria-labelledby="pics-hl">
+      <SectionHead title="Pictures" id="pics-hl" more={{ href: link('press/#kit'), label: 'Photos for press' }} />
+      <div class="pics">
+        {pictures.map((p) => <Photo photo={p} widths={[320, 640]} sizes="(min-width: 64em) 18rem, 50vw" ratio="4 / 3" />)}
+      </div>
+    </section>
+
+    <div class="front__section">
+      <Dispatch id="dispatch-front" />
+    </div>
+  </div>
+</Layout>

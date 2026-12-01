@@ -1,0 +1,68 @@
+---
+// The masthead. On the front page: dateline, nameplate between two "ears" (what's on now, what's next),
+// the tagline and the section index. Inside: dateline, then a slim nameplate beside the sections.
+import logo from '@stair/brand/logos/svg/wordmark-line-black.svg';
+import { nav, cta, site } from '../../data/site';
+import { getEvents, isOngoing, fmtDate } from '../../lib/content';
+import { linker, url } from '../../lib/url';
+import { edition, isoDay, dayOf, place } from './lib';
+
+interface Props { front?: boolean }
+const { front = false } = Astro.props;
+const link = linker('broadsheet');
+const today = new Date();
+const here = Astro.url.pathname;
+const { upcoming } = await getEvents();
+const now = upcoming.find(isOngoing);
+const next = upcoming.find((e) => !isOngoing(e));
+const Name = front ? 'h1' : 'p';
+---
+<div class="proof">
+  <div class="wrap proof__in">
+    <span><b>Broadsheet</b><span class="proof__more"> · a design direction for stoptherace.ai</span></span>
+    <span class="proof__links">
+      <a href={link('style/')}>Style sheet</a>
+      <a href={url('/')}>All directions</a>
+    </span>
+  </div>
+</div>
+
+<header class:list={['mast', front ? 'mast--front' : 'mast--inner']}>
+  <div class="wrap">
+    <div class="mast__bar">
+      <p class="mast__date"><time datetime={isoDay(today)}>{edition(today)}</time></p>
+      <a class="btn btn--red btn--small mast__join" href={link(cta.path)} aria-current={here.startsWith(link(cta.path)) ? 'page' : undefined}><span>{cta.label}<span class="wide"> the movement</span></span></a>
+    </div>
+
+    <div class="mast__main">
+      <div class="mast__plate">
+        {front && now && (
+          <a class="mast__ear mast__ear--l" href={link('events/#now')}>
+            <span class="kicker">Happening now</span>
+            <span class="mast__ear-hl">{now.data.title}, day {dayOf(now)}</span>
+            <span class="meta">{now.data.address ?? now.data.city}</span>
+          </a>
+        )}
+        <Name class="mast__name">
+          <a href={link()}><img src={logo.src} width="886" height="82" alt={site.name} /></a>
+        </Name>
+        {front && next && (
+          <a class="mast__ear mast__ear--r" href={link('events/')}>
+            <span class="kicker">Next action</span>
+            <span class="mast__ear-hl">{next.data.title}, {fmtDate(next.data.start, { weekday: 'short', month: 'short', day: 'numeric' })}</span>
+            <span class="meta">{place(next)}{next.data.time && ` · ${next.data.time}`}</span>
+          </a>
+        )}
+      </div>
+      {front && <p class="mast__tagline">{site.tagline}</p>}
+      <nav class="mast__nav" aria-label="Sections">
+        <ul>
+          {nav.map((n) => (
+            <li><a href={link(n.path)} aria-current={here.startsWith(link(n.path)) ? 'page' : undefined}>{n.label}</a></li>
+          ))}
+        </ul>
+      </nav>
+    </div>
+    {!front && <div class="rule-double" />}
+  </div>
+</header>

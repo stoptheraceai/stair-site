@@ -1,0 +1,71 @@
+---
+import Layout from '../../../../directions/placard/Layout.astro';
+import PageHead from '../../../../directions/placard/PageHead.astro';
+import Flyer from '../../../../directions/placard/Flyer.astro';
+import NextBand from '../../../../directions/placard/NextBand.astro';
+import { getNews, kindLabel } from '../../../../lib/content';
+import { linker } from '../../../../lib/url';
+
+const link = linker('placard');
+const news = await getNews();
+const kinds = [...new Set(news.map((n) => n.data.kind))];
+const count = (k: string) => news.filter((n) => n.data.kind === k).length;
+---
+<Layout title="News" description="Announcements, updates, press releases and recaps from Stop The AI Race.">
+  <PageHead tone="black" kicker="From the street" title="News" lede="Announcements, updates, press releases and recaps, newest first." />
+
+  <section class="pl-band pl-s-board newsroom" aria-label="All posts">
+    <div class="pl-wrap">
+      <fieldset class="filter">
+        <legend class="pl-label">Show</legend>
+        <input type="radio" name="kind" id="kind-all" value="all" checked />
+        <label for="kind-all">All <span>{news.length}</span></label>
+        {kinds.map((k) => (
+          <>
+            <input type="radio" name="kind" id={`kind-${k}`} value={k} />
+            <label for={`kind-${k}`}>{kindLabel[k]} <span>{count(k)}</span></label>
+          </>
+        ))}
+      </fieldset>
+      <div class="pl-board pl-board--lead">
+        {news.map((n, i) => <Flyer post={n} href={link(`news/${n.id}/`)} heading="h2" sizes={i === 0 ? '(min-width: 900px) 600px, 100vw' : '(min-width: 900px) 400px, 100vw'} />)}
+      </div>
+    </div>
+  </section>
+
+  <NextBand />
+</Layout>
+
+<style>
+  .filter { border: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: clamp(36px, 5vw, 56px); }
+  .filter legend { float: left; margin-right: 6px; color: var(--s-muted); }
+  .filter input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .filter label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 14px;
+    font-family: var(--pl-font-poster);
+    font-weight: 700;
+    font-size: 1.25rem;
+    text-transform: uppercase;
+    background: var(--pl-white);
+    box-shadow: inset 0 0 0 2px var(--pl-black);
+    cursor: pointer;
+  }
+  .filter label span { font-family: var(--pl-font-label); font-weight: 600; font-size: var(--pl-label); }
+  .filter input:checked + label { background: var(--pl-black); color: var(--pl-paper); }
+  .filter input:focus-visible + label { outline: 3px solid var(--pl-black); outline-offset: 3px; }
+  .filter label:hover { box-shadow: inset 0 0 0 3px var(--pl-red); }
+
+  /* filtering without JavaScript: the checked radio hides the other kinds */
+  .newsroom:has(#kind-announcement:checked) :global(.pl-flyer:not([data-kind='announcement'])),
+  .newsroom:has(#kind-update:checked) :global(.pl-flyer:not([data-kind='update'])),
+  .newsroom:has(#kind-press-release:checked) :global(.pl-flyer:not([data-kind='press-release'])),
+  .newsroom:has(#kind-recap:checked) :global(.pl-flyer:not([data-kind='recap'])) { display: none; }
+  /* a filtered board has no lead card */
+  .newsroom:has(.filter input:not(#kind-all):checked) :global(.pl-board--lead .pl-flyer:first-child) { grid-column: auto; grid-template-columns: none; }
+  .newsroom:has(.filter input:not(#kind-all):checked) :global(.pl-board--lead .pl-flyer:first-child .pl-photo) { grid-row: auto; margin: -22px -22px 4px; }
+  .newsroom:has(.filter input:not(#kind-all):checked) :global(.pl-board--lead .pl-flyer:first-child .pl-flyer__title) { font-size: var(--pl-size-4); }
+</style>

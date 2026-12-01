@@ -1,0 +1,30 @@
+---
+// Outlet names on a slow belt. Pauses on hover, focus or the button; static and wrapped under prefers-reduced-motion.
+interface Props { items: string[]; label: string }
+const { items, label } = Astro.props;
+---
+<div class="pl-ticker" data-pl-ticker>
+  <div class="pl-ticker__viewport">
+    <div class="pl-ticker__belt">
+      <ul class="pl-ticker__track" aria-label={label}>{items.map((o) => <li>{o}</li>)}</ul>
+      <ul class="pl-ticker__track" aria-hidden="true">{items.map((o) => <li>{o}</li>)}</ul>
+    </div>
+  </div>
+  <div class="pl-ticker__bar">
+    <slot />
+    <button class="pl-ticker__toggle pl-label" type="button" aria-pressed="false" hidden>Pause</button>
+  </div>
+</div>
+
+<script>
+  for (const t of document.querySelectorAll<HTMLElement>('[data-pl-ticker]')) {
+    const btn = t.querySelector<HTMLButtonElement>('.pl-ticker__toggle');
+    if (!btn) continue;
+    btn.hidden = false;
+    btn.addEventListener('click', () => {
+      const paused = t.classList.toggle('is-paused');
+      btn.setAttribute('aria-pressed', String(paused));
+      btn.textContent = paused ? 'Play' : 'Pause';
+    });
+  }
+</script>

@@ -1,0 +1,47 @@
+---
+// An event listing: a ruled date column, then what, where, when and the RSVP.
+// "rail" is the compact front-page version; "full" is the events page row.
+import type { Event } from '../../lib/content';
+import { fmtRange, kindLabel, isOngoing } from '../../lib/content';
+import { smart, dateBlock, place, eventNote, isoDay } from './lib';
+
+interface Props {
+  event: Event;
+  variant?: 'rail' | 'full';
+  level?: 3 | 4;
+  /** Link for the ongoing action when it has no RSVP (e.g. its latest update). */
+  update?: { href: string; label: string };
+  /** Show the RSVP and update links (off when the page puts its own button next to it). */
+  actions?: boolean;
+}
+const { event: e, variant = 'rail', level = 3, update, actions = true } = Astro.props;
+const H = `h${level}`;
+const d = dateBlock(e);
+const now = isOngoing(e);
+const note = now ? eventNote(e) : undefined;
+const when = [now ? fmtRange(e) : undefined, e.data.time].filter(Boolean).join(' · ');
+---
+<article class:list={['listing', `listing--${variant}`, { 'listing--now': now }]}>
+  <p class="listing__date">
+    <time datetime={isoDay(e.data.start)}><span>{d.top}</span><b>{d.main}</b></time>
+  </p>
+  <div class="listing__body">
+    <p class="kicker">{kindLabel[e.data.kind]}{when && <span class="meta">{when}</span>}</p>
+    <H class="listing__hl">{smart(e.data.title)}</H>
+    <p class="listing__where">{place(e)}</p>
+    {variant === 'full' && <p class="listing__dek">{smart(e.data.summary)}</p>}
+    {note && <p class="listing__note">{smart(note)}</p>}
+    {variant === 'rail' && actions && (e.data.rsvp || update) && (
+      <p class="listing__act">
+        {e.data.rsvp && <a class="more" href={e.data.rsvp}>RSVP<span class="sr"> for {e.data.title}</span><span aria-hidden="true">→</span></a>}
+        {update && <a class="more" href={update.href}>{update.label}<span aria-hidden="true">→</span></a>}
+      </p>
+    )}
+    {variant === 'full' && update && (
+      <p class="listing__act"><a class="more" href={update.href}>{update.label}<span aria-hidden="true">→</span></a></p>
+    )}
+  </div>
+  {variant === 'full' && e.data.rsvp && (
+    <p class="listing__cta"><a class="btn btn--ink" href={e.data.rsvp}>RSVP<span class="sr"> for {e.data.title}</span></a></p>
+  )}
+</article>

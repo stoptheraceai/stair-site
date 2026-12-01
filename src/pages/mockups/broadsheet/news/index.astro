@@ -1,0 +1,73 @@
+---
+// Broadsheet news desk: every post, newest first, grouped by month, with a no-JS filter by kind.
+import Layout from '../../../../directions/broadsheet/Layout.astro';
+import Story from '../../../../directions/broadsheet/Story.astro';
+import Dispatch from '../../../../directions/broadsheet/Dispatch.astro';
+import SectionHead from '../../../../directions/broadsheet/SectionHead.astro';
+import { getNews, kindLabel } from '../../../../lib/content';
+import { site } from '../../../../data/site';
+import { linker } from '../../../../lib/url';
+import { postDate } from '../../../../directions/broadsheet/lib';
+
+const link = linker('broadsheet');
+const news = await getNews();
+const kinds = [...new Set(news.map((n) => n.data.kind))];
+const count = (k: string) => news.filter((n) => n.data.kind === k).length;
+const plural = (k: string) => `${kindLabel[k]}s`;
+
+// Group by month, newest first.
+const months = new Map<string, typeof news>();
+for (const n of news) {
+  const key = postDate(n.data.date, { month: 'long', year: 'numeric' });
+  months.set(key, [...(months.get(key) ?? []), n]);
+}
+
+// The filter is radio buttons and :has(); browsers without :has() simply see everything.
+const filterCss = kinds
+  .map((k) => `.desk:has(#kind-${k}:checked) .row:not([data-kind="${k}"]){display:none}` +
+    `.desk:has(#kind-${k}:checked) .desk__month:not(:has([data-kind="${k}"])){display:none}`)
+  .join('');
+---
+<Layout title="News" description="Announcements, updates, press releases and recaps from Stop The AI Race.">
+  <style is:inline set:html={filterCss}></style>
+  <div class="wrap">
+    <header class="phead">
+      <p class="kicker">The news desk</p>
+      <h1>News</h1>
+      <p class="stand">Announcements, updates, press releases and recaps from {site.name}, newest first.</p>
+    </header>
+
+    <div class="split">
+      <div class="desk">
+        <fieldset class="desk__filters">
+          <legend class="label">Show</legend>
+          <input type="radio" name="kind" id="kind-all" value="all" checked />
+          <label for="kind-all">All <small>{news.length}</small></label>
+          {kinds.map((k) => (
+            <>
+              <input type="radio" name="kind" id={`kind-${k}`} value={k} />
+              <label for={`kind-${k}`}>{plural(k)} <small>{count(k)}</small></label>
+            </>
+          ))}
+        </fieldset>
+
+        {[...months].map(([month, posts]) => (
+          <section class="desk__month" aria-label={month}>
+            <SectionHead title={month} level={2} />
+            <div class="rows">{posts.map((p) => <Story post={p} variant="row" />)}</div>
+          </section>
+        ))}
+      </div>
+
+      <aside class="split__rail rail" aria-label="For readers and journalists">
+        <section class="box box--rule note" aria-labelledby="press-note">
+          <p class="kicker">For journalists</p>
+          <h2 class="note__hl" id="press-note">Press inquiries</h2>
+          <p><a href={`mailto:${site.pressEmail}`}>{site.pressEmail}</a></p>
+          <a class="more" href={link('press/')}>Press room and photos<span aria-hidden="true">→</span></a>
+        </section>
+        <Dispatch id="dispatch-news" variant="box" />
+      </aside>
+    </div>
+  </div>
+</Layout>

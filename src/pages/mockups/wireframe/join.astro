@@ -1,0 +1,47 @@
+---
+import Layout from '../../../directions/wireframe/Layout.astro';
+import { getEvents, fmtRange } from '../../../lib/content';
+import { site, socials } from '../../../data/site';
+import { linker } from '../../../lib/url';
+
+const link = linker('wireframe');
+const { upcoming } = await getEvents();
+const next = upcoming.find((e) => e.data.rsvp);
+---
+<Layout title="Join" description="Come to the next action, join the group chats, or get the newsletter.">
+  <section class="wf-section">
+    <div class="wf-section-label">Header</div>
+    <h1>Join the movement</h1>
+    <p>Three ways in, from five minutes to every weekend.</p>
+  </section>
+  <section class="wf-section">
+    <div class="wf-section-label">Ways in · ordered by commitment</div>
+    <div class="wf-grid-3">
+      <div class="wf-card">
+        <span class="wf-meta">5 minutes</span><h3>Get the newsletter</h3>
+        <form class="wf-form" action={site.mailingList} method="post" target="_blank">
+          <input type="email" name="EMAIL" placeholder="you@example.com" required aria-label="Email" />
+          <button class="wf-btn solid" type="submit">Sign up</button>
+        </form>
+      </div>
+      <div class="wf-card">
+        <span class="wf-meta">An afternoon</span><h3>Come to the next action</h3>
+        {next ? <p>{next.data.title} · {fmtRange(next)}{next.data.time && ` · ${next.data.time}`}</p> : <p>See the calendar.</p>}
+        <a class="wf-btn" href={next?.data.rsvp ?? link('events/')}>RSVP</a>
+      </div>
+      <div class="wf-card">
+        <span class="wf-meta">Ongoing</span><h3>Organize with us</h3>
+        <p>Volunteers run sign-making, outreach, media and logistics.</p>
+        <a class="wf-btn" href={socials[0].url}>Join the Signal group</a>
+      </div>
+    </div>
+  </section>
+  <section class="wf-section">
+    <div class="wf-section-label">Channels</div>
+    <div class="wf-grid-3">{socials.map((s) => <a class="wf-card" href={s.url}><h3>{s.name}</h3><span class="wf-meta">{s.handle}</span></a>)}</div>
+  </section>
+  <section class="wf-section">
+    <div class="wf-section-label">Start a local group · to come</div>
+    <div class="wf-box">Cities, organizer kit, how the November 14 marches were run</div>
+  </section>
+</Layout>

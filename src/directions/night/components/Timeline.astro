@@ -1,0 +1,46 @@
+---
+// Past actions on a red rule, newest first, with the headline number and a link to the write-up.
+import { fmtRange, kindLabel, type Event, type NewsPost } from '../../../lib/content';
+import { linker } from '../../../lib/url';
+import Photo from './Photo.astro';
+
+interface Props {
+  events: Event[];
+  news?: NewsPost[]; // to link each action to its recap, update or press release
+  photos?: boolean;
+  level?: 2 | 3 | 4;
+}
+const { events, news = [], photos = true, level = 3 } = Astro.props;
+const link = linker('night');
+const H = `h${level}`;
+const readLabel: Record<string, string> = {
+  recap: 'Read the recap',
+  update: 'Read the update',
+  'press-release': 'Read the press release',
+  announcement: 'Read the announcement',
+};
+---
+<ol class="n-timeline">
+  {events.map((e) => {
+    const post = news.find((n) => n.data.event === e.id);
+    return (
+      <li class="n-tl">
+        <p class="n-tl__date"><time datetime={e.data.start.toISOString()}>{fmtRange(e)}</time></p>
+        <div class="n-tl__body">
+          <p class="n-label">{kindLabel[e.data.kind]} · {e.data.city}</p>
+          <H class="n-tl__title">{e.data.title}</H>
+          <p class="n-tl__summary">{e.data.summary}</p>
+          {e.data.stat && <p class="n-tl__stat">{e.data.stat}</p>}
+          {post && (
+            <a class="n-more" href={link(`news/${post.id}/`)}>
+              {readLabel[post.data.kind]}<span class="n-sr">: {post.data.title}</span> <span class="n-arrow" aria-hidden="true">→</span>
+            </a>
+          )}
+        </div>
+        {photos && e.data.photo && (
+          <Photo name={e.data.photo} ratio="3 / 2" widths={[320, 480, 640]} sizes="(min-width: 900px) 240px, 320px" class="n-tl__media" />
+        )}
+      </li>
+    );
+  })}
+</ol>

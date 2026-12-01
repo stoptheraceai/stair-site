@@ -1,0 +1,65 @@
+---
+import Layout from '../../../directions/night/Layout.astro';
+import PageHeader from '../../../directions/night/components/PageHeader.astro';
+import Photo from '../../../directions/night/components/Photo.astro';
+import { getPress, fmtPressDate } from '../../../lib/content';
+import { site } from '../../../data/site';
+import { photos } from '../../../data/photos';
+
+const press = await getPress();
+const sections = [
+  { id: 'feature', label: 'Feature stories', title: 'Features' },
+  { id: 'mention', label: 'Appears in', title: 'Mentioned in' },
+  { id: 'international', label: 'International', title: 'Around the world' },
+] as const;
+const kit = Object.keys(photos).slice(0, 8);
+---
+<Layout title="Press" description="Press contact, media kit and coverage of Stop The AI Race.">
+  <PageHeader kicker="Press" title="Press" lede="Interviews, photos and comment.">
+    <a class="n-who__email" href={`mailto:${site.pressEmail}`}>{site.pressEmail}</a>
+    <div class="n-actions n-mt-m">
+      <a class="n-btn n-btn--red" href={`mailto:${site.pressEmail}?subject=Press%20inquiry`}>Email the press team <span class="n-arrow" aria-hidden="true">→</span></a>
+      <a class="n-btn n-btn--line" href="#kit">Media kit</a>
+    </div>
+  </PageHeader>
+
+  <!-- Coverage, by section -->
+  {sections.map((s) => {
+    const items = press.filter((p) => p.data.section === s.id);
+    return items.length > 0 && (
+      <section class="n-section n-section--rule" aria-labelledby={`press-${s.id}`}>
+        <div class="n-wrap">
+          <div class="n-head">
+            <p class="n-kicker">{s.label}</p>
+            <h2 class="n-h2" id={`press-${s.id}`}>{s.title}</h2>
+          </div>
+          <ul class="n-coverage">
+            {items.map((p) => (
+              <li class:list={['n-clip', s.id === 'feature' && 'n-clip--feature']}>
+                <p class="n-label">{fmtPressDate(p.data.date)}</p>
+                <p class="n-clip__outlet">{p.data.outlet}</p>
+                <h3 class="n-clip__title" lang={p.data.lang}><a href={p.data.url}>{p.data.title}</a></h3>
+                <span class="n-clip__arrow" aria-hidden="true">↗</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    );
+  })}
+
+  <!-- Media kit -->
+  <section class="n-section n-section--raise" id="kit" aria-labelledby="kit-title">
+    <div class="n-wrap">
+      <div class="n-head n-head--split">
+        <p class="n-kicker">Media kit</p>
+        <h2 class="n-h2" id="kit-title">Photos</h2>
+        <a class="n-btn n-btn--line" href={site.mediaKit}>Download full-resolution photos <span class="n-arrow" aria-hidden="true">↓</span></a>
+      </div>
+      <p class="n-lede n-mb-l">Free to use with credit to the photographer, as given under each photo. Originals are on Drive.</p>
+      <div class="n-kit">
+        {kit.map((k) => <Photo name={k} widths={[320, 480, 720]} sizes="(min-width: 760px) 25vw, 50vw" />)}
+      </div>
+    </div>
+  </section>
+</Layout>

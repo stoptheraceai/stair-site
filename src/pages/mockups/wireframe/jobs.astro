@@ -1,0 +1,26 @@
+---
+import Layout from '../../../directions/wireframe/Layout.astro';
+import { getJobs } from '../../../lib/content';
+
+const jobs = await getJobs();
+const source = jobs[0]?.data.source ?? 'local';
+---
+<Layout title="Jobs" description="Work full-time on stopping the AI race.">
+  <section class="wf-section">
+    <div class="wf-section-label">Header · why work here</div>
+    <h1>Work with us</h1>
+    <p class="wf-prose">We're a small team working with a growing volunteer base and a coalition of AI safety, labor and civic organizations, based in the Bay Area.</p>
+  </section>
+  <section class="wf-section">
+    <div class="wf-section-label">Open roles · source: {source === 'stair-admin' ? 'STAIR Admin public API' : 'src/content/jobs.json (set STAIR_ADMIN_URL to pull from STAIR Admin)'}</div>
+    <div class="wf-list">
+      {jobs.map((j) => (
+        <div class="wf-row">
+          <span class="wf-meta">{j.data.comp}</span>
+          <div><h3>{j.data.title}</h3><p>{j.data.summary}</p><p class="wf-meta">{j.data.location_label} · {j.data.employment_type}</p></div>
+          <a class="wf-btn solid" href={j.data.apply_url}>Apply</a>
+        </div>
+      ))}
+    </div>
+  </section>
+</Layout>

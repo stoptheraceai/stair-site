@@ -1,0 +1,76 @@
+---
+import { getCollection, getEntry, render } from 'astro:content';
+import Layout from '../../../../directions/placard/Layout.astro';
+import Photo from '../../../../directions/placard/Photo.astro';
+import EventRow from '../../../../directions/placard/EventRow.astro';
+import NextBand from '../../../../directions/placard/NextBand.astro';
+import { getEvents, kindLabel } from '../../../../lib/content';
+import { photo } from '../../../../data/photos';
+import { linker } from '../../../../lib/url';
+import { postDate, postIso } from '../../../../directions/placard/lib';
+
+export async function getStaticPaths() {
+  const news = await getCollection('news', (p) => !p.data.draft);
+  return news.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+const { post } = Astro.props;
+const { Content } = await render(post);
+const img = photo(post.data.photo);
+const event = post.data.event ? await getEntry('events', post.data.event) : undefined;
+const { past } = await getEvents();
+const eventIsPast = !!event && past.some((e) => e.id === event.id);
+const link = linker('placard');
+---
+<Layout title={post.data.title} description={post.data.summary}>
+  <article>
+    <header class="pl-band pl-s-black art-head">
+      <div class="pl-wrap art-head__in">
+        <p class="art-head__meta">
+          <span class="pl-sticker pl-tilt">{kindLabel[post.data.kind]}</span>
+          <time class="pl-label" datetime={postIso(post.data.date)}>{postDate(post.data.date)}</time>
+        </p>
+        <h1 class="pl-poster art-head__title">{post.data.title}</h1>
+        <p class="pl-lede art-head__dek">{post.data.summary}</p>
+      </div>
+    </header>
+
+    {img && (
+      <div class="pl-s-black art-photo">
+        <div class="pl-wrap">
+          <Photo photo={img} widths={[640, 1000, 1400, 1800]} sizes="(min-width: 1320px) 1224px, 100vw" ratio="16 / 9" caption eager />
+        </div>
+      </div>
+    )}
+
+    <div class="pl-band pl-s-paper">
+      <div class="pl-wrap art-body">
+        <div class="pl-prose"><Content /></div>
+        <p class="art-back"><a class="pl-link" href={link('news/')}><span aria-hidden="true">←</span> All news</a></p>
+      </div>
+    </div>
+
+    {event && (
+      <section class="pl-band pl-band--tight pl-s-board" aria-labelledby="related-title">
+        <div class="pl-wrap">
+          <h2 class="pl-sticker" id="related-title">The action</h2>
+          <div class="pl-events art-event"><EventRow event={event} past={eventIsPast} /></div>
+        </div>
+      </section>
+    )}
+  </article>
+
+  <NextBand />
+</Layout>
+
+<style>
+  .art-head { padding-bottom: clamp(2rem, 5vw, 3.5rem); }
+  .art-head__in { display: grid; gap: clamp(16px, 3vw, 24px); justify-items: start; }
+  .art-head__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; color: var(--s-muted); }
+  .art-head__title { font-size: clamp(2.5rem, 7.5vw, 5.5rem); line-height: 0.88; max-width: 20ch; }
+  .art-head__dek { max-width: 38ch; }
+  .art-photo { padding-bottom: clamp(2rem, 5vw, 3.5rem); }
+  .art-body { display: grid; justify-items: center; gap: 48px; }
+  .art-body .pl-prose { width: 100%; }
+  .art-back { width: 100%; max-width: var(--pl-read-max); }
+  .art-event { margin-top: 20px; }
+</style>

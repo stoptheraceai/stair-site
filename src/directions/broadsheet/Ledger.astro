@@ -1,0 +1,54 @@
+---
+// The record: past actions as a ledger, with the turnout and a link to each report.
+import type { Event, NewsPost } from '../../lib/content';
+import { fmtRange, kindLabel } from '../../lib/content';
+import { linker } from '../../lib/url';
+import { smart, splitStat, reportsByEvent, isoDay } from './lib';
+
+interface Props {
+  events: Event[];
+  news: NewsPost[];
+  /** Show each action's summary. */
+  detail?: boolean;
+  /** Add a column for where it happened. */
+  where?: boolean;
+  caption: string;
+  /** Oldest first, for a history; default is newest first. */
+  chronological?: boolean;
+}
+const { events, news, detail = false, where = false, caption, chronological = false } = Astro.props;
+const link = linker('broadsheet');
+const reports = reportsByEvent(news);
+const rows = chronological ? [...events].reverse() : events;
+---
+<table class="ledger">
+  <caption class="sr">{caption}</caption>
+  <thead>
+    <tr>
+      <th scope="col">Date</th>
+      <th scope="col">Action</th>
+      {where && <th scope="col">Where</th>}
+      <th scope="col">Turnout</th>
+    </tr>
+  </thead>
+  <tbody>
+    {rows.map((e) => {
+      const stat = splitStat(e.data.stat);
+      const report = reports.get(e.id);
+      return (
+        <tr>
+          <td class="ledger__date"><time datetime={isoDay(e.data.start)}>{fmtRange(e)}</time></td>
+          <td class="ledger__what">
+            {smart(e.data.title)}
+            {detail && <small>{smart(e.data.summary)}</small>}
+            {report && <a class="more" href={link(`news/${report.id}/`)}>{kindLabel[report.data.kind]}<span class="sr">: {smart(report.data.title)}</span><span aria-hidden="true">→</span></a>}
+          </td>
+          {where && <td class="ledger__where">{e.data.venue ? `${e.data.venue}, ${e.data.city}` : e.data.city}</td>}
+          <td class="ledger__stat">
+            {stat ? <><b>{stat.head}</b>{stat.rest && <small>{stat.rest}</small>}</> : <span class="ledger__none" aria-hidden="true">—</span><span class="sr">No count recorded</span>}
+          </td>
+        </tr>
+      );
+    })}
+  </tbody>
+</table>

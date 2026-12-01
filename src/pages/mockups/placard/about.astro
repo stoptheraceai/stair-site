@@ -1,0 +1,118 @@
+---
+import { getEntry, render } from 'astro:content';
+import Layout from '../../../directions/placard/Layout.astro';
+import PageHead from '../../../directions/placard/PageHead.astro';
+import NextBand from '../../../directions/placard/NextBand.astro';
+import { getEvents, fmtRange, kindLabel } from '../../../lib/content';
+import { dateParts } from '../../../directions/placard/lib';
+import { linker } from '../../../lib/url';
+
+const link = linker('placard');
+const about = (await getEntry('pages', 'about'))!;
+const { Content, headings } = await render(about);
+const toc = headings.filter((h) => h.depth === 2);
+const { past } = await getEvents();
+const timeline = [...past].reverse(); // oldest first: read it as a route
+const july = past.find((e) => e.data.stat?.includes('partners'));
+---
+<Layout title="About" description={about.data.summary}>
+  <PageHead tone="red" kicker="About" title="Why we march" lede={about.data.summary} />
+
+  <section class="pl-band pl-s-paper" aria-label="What we do and why">
+    <div class="pl-wrap about">
+      <nav class="about__toc" aria-label="On this page">
+        <p class="pl-label pl-muted">On this page</p>
+        <ol>{toc.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol>
+      </nav>
+      <div class="pl-prose"><Content /></div>
+    </div>
+  </section>
+
+  <section class="pl-band pl-s-black" aria-labelledby="route-title">
+    <div class="pl-wrap">
+      <div class="pl-sechead">
+        <div>
+          <p class="pl-sticker">Timeline</p>
+          <h2 class="pl-h2" id="route-title">How we got here</h2>
+        </div>
+        <a class="pl-link" href={link('events/')}>What's next <span class="pl-arrow" aria-hidden="true">→</span></a>
+      </div>
+      <ol class="route">
+        {timeline.map((e) => {
+          const d = dateParts(e.data.start);
+          return (
+            <li class="route__stop">
+              <p class="route__date" aria-hidden="true"><span>{d.month}</span> {d.day}</p>
+              <div class="route__body">
+                <p class="route__meta"><span class="pl-sticker">{kindLabel[e.data.kind]}</span> <span class="pl-label pl-muted">{fmtRange(e)}</span></p>
+                <h3 class="pl-h4">{e.data.title}</h3>
+                <p class="pl-text">{e.data.summary}</p>
+                {e.data.stat && <p class="route__stat">{e.data.stat}</p>}
+              </div>
+            </li>
+          );
+        })}
+      </ol>
+    </div>
+  </section>
+
+  <section class="pl-band pl-s-board" aria-labelledby="team-title">
+    <div class="pl-wrap">
+      <div class="pl-sechead">
+        <div>
+          <p class="pl-sticker">Team and coalition</p>
+          <h2 class="pl-h2" id="team-title">Who's behind it</h2>
+        </div>
+      </div>
+      <div class="pl-tocome pl-taped">
+        <p class="pl-sticker pl-sticker--red">To come</p>
+        <p class="pl-h4">Founder, staff and coalition partners</p>
+        <p class="pl-text">
+          Portraits and short bios for the team, and the organizations that march with us{july && <>: {july.data.stat?.split('·')[1]?.trim()} at the {fmtRange(july)} march</>}.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <NextBand />
+</Layout>
+
+<style>
+  .about { display: grid; gap: 32px; }
+  .about__toc { display: none; }
+  @media (min-width: 1000px) {
+    .about { grid-template-columns: 240px minmax(0, 1fr); gap: 72px; align-items: start; }
+    .about__toc { display: grid; gap: 12px; position: sticky; top: 24px; }
+    .about__toc ol { display: grid; border-top: 3px solid var(--pl-black); }
+    .about__toc a {
+      display: flex;
+      align-items: center;
+      min-height: 48px;
+      border-bottom: 1px solid var(--s-line);
+      font-family: var(--pl-font-poster);
+      font-weight: 700;
+      font-size: 1.25rem;
+      line-height: 1.05;
+      text-transform: uppercase;
+      text-decoration: none;
+    }
+    .about__toc a:hover { color: var(--pl-red-deep); }
+  }
+
+  .route { position: relative; display: grid; gap: 0; }
+  .route::before { content: ''; position: absolute; left: 5px; top: 12px; bottom: 12px; width: 4px; background: var(--pl-red); }
+  .route__stop { position: relative; display: grid; gap: 6px 32px; padding: 0 0 40px 36px; }
+  .route__stop::before { content: ''; position: absolute; left: 0; top: 10px; width: 14px; height: 14px; background: var(--pl-paper); }
+  .route__stop:last-child { padding-bottom: 0; }
+  .route__date { white-space: nowrap; font-family: var(--pl-font-poster); font-weight: 800; font-size: clamp(2.5rem, 9vw, 4rem); line-height: 0.85; text-transform: uppercase; color: var(--pl-red-hot); }
+  .route__body { display: grid; gap: 10px; justify-items: start; }
+  .route__meta { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+  .route__stat { font-family: var(--pl-font-poster); font-weight: 800; font-size: var(--pl-size-5); line-height: 1; text-transform: uppercase; border-top: 3px solid var(--pl-red); padding-top: 8px; }
+  @media (min-width: 760px) {
+    .route::before { left: 215px; }
+    .route__stop { grid-template-columns: 180px minmax(0, 1fr); padding-left: 0; }
+    .route__stop::before { left: 210px; }
+    .route__date { text-align: right; }
+    .route__body { padding-left: 60px; max-width: 52rem; }
+  }
+</style>

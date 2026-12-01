@@ -1,0 +1,240 @@
+---
+// Broadsheet style sheet: the idea, palette, type, components, and an honest verdict.
+import Layout from '../../../directions/broadsheet/Layout.astro';
+import SectionHead from '../../../directions/broadsheet/SectionHead.astro';
+import Story from '../../../directions/broadsheet/Story.astro';
+import Listing from '../../../directions/broadsheet/Listing.astro';
+import Ledger from '../../../directions/broadsheet/Ledger.astro';
+import Clippings from '../../../directions/broadsheet/Clippings.astro';
+import Photo from '../../../directions/broadsheet/Photo.astro';
+import Dispatch from '../../../directions/broadsheet/Dispatch.astro';
+import Ask from '../../../directions/broadsheet/Ask.astro';
+import { getEvents, getNews, getPress, isOngoing } from '../../../lib/content';
+import { photo } from '../../../data/photos';
+import { linker } from '../../../lib/url';
+import { paragraphs } from '../../../directions/broadsheet/lib';
+import logo from '@stair/brand/logos/svg/wordmark-line-black.svg';
+
+const link = linker('broadsheet');
+const news = await getNews();
+const { upcoming, past } = await getEvents();
+const press = (await getPress()).slice(0, 2);
+const sampleEvent = upcoming.find((e) => !isOngoing(e) && e.data.rsvp) ?? upcoming[0];
+const withPhoto = news.find((n) => n.data.photo && n.id !== news[0]?.id) ?? news[0];
+const pic = photo('nov19-coxon')!;
+const reading = paragraphs(news.find((n) => n.data.kind === 'press-release')?.rendered?.html ?? news[0]?.rendered?.html)[0] ?? '';
+
+const palette = [
+  { name: 'Paper', v: '--bs-paper', brand: '--stair-paper', hex: '#F0ECE4', chip: 'paper', use: 'The page. Everything sits on paper.' },
+  { name: 'Box', v: '--bs-box', brand: '--stair-paper-2', hex: '#E6E0D4', chip: 'box', use: 'Boxes: the ask, fact boxes, the proof bar.' },
+  { name: 'Ink', v: '--bs-ink', brand: '--stair-black', hex: '#0A0A0A', chip: 'ink', use: 'Type and heavy rules. 16.8:1 on paper.' },
+  { name: 'Muted', v: '--bs-muted', brand: '--stair-gray-dark', hex: '#5C5952', chip: 'muted', use: 'Datelines, credits, meta. 5.9:1 on paper, 5.3:1 on box.' },
+  { name: 'Red ink', v: '--bs-red-ink', brand: '--stair-red-dark', hex: '#A31F1F', chip: 'red-ink', use: 'Kickers, numerals, red rules. 6.4:1 on paper, 5.8:1 on box.' },
+  { name: 'Red', v: '--bs-red', brand: '--stair-red', hex: '#D62828', chip: 'red', use: 'The main action and the mark only. 4.25:1 on paper, so never small text.' },
+  { name: 'On red', v: '--bs-on-red', brand: 'beyond the brand', hex: '#FFFFFF', chip: 'on-red', use: 'Button labels on red: 5.0:1, where paper would be 4.25:1.' },
+  { name: 'Rule', v: '--bs-rule', brand: 'beyond the brand', hex: 'ink at 24%', chip: 'rule', use: 'Hairlines between items and columns. Decorative, never the only signal.' },
+];
+
+const scale = [
+  ['--bs-t-lead', 'clamp 36→60', 'var(--bs-t-lead)', 'Front-page lead'],
+  ['--bs-t-h1', 'clamp 34→54', 'var(--bs-t-h1)', 'Page headline'],
+  ['--bs-t-h2', '28', 'var(--bs-t-h2)', 'Box headline'],
+  ['--bs-t-h3', '21', 'var(--bs-t-h3)', 'Story headline'],
+  ['--bs-t-stand', '20', 'var(--bs-t-stand)', 'Standfirst'],
+  ['--bs-t-h4', '18', 'var(--bs-t-h4)', 'Brief headline'],
+  ['--bs-t-read', '17', 'var(--bs-t-read)', 'Article text'],
+  ['--bs-t-body', '16', 'var(--bs-t-body)', 'Interface text'],
+  ['--bs-t-small', '14', 'var(--bs-t-small)', 'Captions, briefs'],
+  ['--bs-t-label', '12', 'var(--bs-t-label)', 'Mono labels'],
+];
+---
+<Layout title="Style sheet" description="The Broadsheet direction: idea, palette, type and components.">
+  <div class="wrap">
+    <header class="phead">
+      <p class="kicker">Style sheet · Broadsheet</p>
+      <h1>A newsroom on paper</h1>
+      <p class="stand">The site reads like a serious paper: serif headlines, mono datelines, hairline rules and a real column grid. Every claim carries a date, a place or a source, so the movement’s news, announcements and press coverage do the persuading for journalists, staffers and policymakers.</p>
+    </header>
+
+    <section aria-labelledby="principles-hl">
+      <SectionHead title="Principles" id="principles-hl" />
+      <div class="spec-intro">
+        <ol class="principles">
+          <li><span><b>Dated and sourced.</b> Every story has a kicker and a date; every action a place and a turnout; every clipping its outlet. Credibility is the design.</span></li>
+          <li><span><b>Serif leads, mono labels.</b> Libre Baskerville carries the headlines and the reading; IBM Plex Mono carries dates, places and categories, like a wire service slug.</span></li>
+          <li><span><b>Red is rationed.</b> Bright red for the one action and the mark; dark red for kickers and rules. Never red body text, never a red background behind reading.</span></li>
+          <li><span><b>Rules, not cards.</b> Structure comes from hairlines, column rules and the double rule under the masthead, not from shadows or rounded boxes.</span></li>
+          <li><span><b>A comfortable measure.</b> Long text sits at 36rem (about 65 characters), with a drop cap and pull quotes taken word for word from the post.</span></li>
+        </ol>
+        <div class="box note">
+          <p class="kicker">Beyond the brand</p>
+          <p>Headlines are set in <b>Libre Baskerville Bold</b>, not Outfit: the brand guide sets headlines in Outfit, and this direction keeps Outfit only in the wordmark. Button labels on red are <b>white</b> rather than paper, for contrast. Hairlines use ink at 24% opacity. No new typefaces or colors otherwise.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="palette-hl">
+      <SectionHead title="Palette" id="palette-hl" />
+      <ul class="swatches">
+        {palette.map((c) => (
+          <li class="swatch">
+            <div class:list={['swatch__chip', `chip--${c.chip}`]} />
+            <div class="swatch__meta">
+              <b>{c.name}</b>
+              <code>{c.v} · {c.brand} · {c.hex}</code>
+              <p>{c.use}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="section" aria-labelledby="type-hl">
+      <SectionHead title="Type" id="type-hl" />
+      <ul class="specimens">
+        <li class="specimen">
+          <span class="meta">Headline · Libre Baskerville 700 · tight, balanced</span>
+          <span class="specimen__sample spec-hl">1,000 march for an AI treaty in six countries</span>
+        </li>
+        <li class="specimen">
+          <span class="meta">Standfirst · Libre Baskerville italic</span>
+          <span class="specimen__sample stand">About 1,000 people marched in 17 cities across 6 countries for an international AI treaty.</span>
+        </li>
+        <li class="specimen">
+          <span class="meta">Reading · Libre Baskerville 400 · 17/1.75 · 36rem</span>
+          <div class="specimen__sample prose dropcap" set:html={reading} />
+        </li>
+        <li class="specimen">
+          <span class="meta">Kicker · Plex Mono 600 · dark red</span>
+          <span class="specimen__sample"><span class="kicker">Press release</span></span>
+        </li>
+        <li class="specimen">
+          <span class="meta">Dateline and meta · Plex Mono 400</span>
+          <span class="specimen__sample"><span class="meta">Thu, Dec 17 · 5pm · 500 Howard St, San Francisco</span></span>
+        </li>
+        <li class="specimen">
+          <span class="meta">Section head · Plex Mono 600 over a 2px rule</span>
+          <div class="specimen__sample"><SectionHead title="The record" level={3} more={{ href: link('events/#record'), label: 'Every action' }} /></div>
+        </li>
+        <li class="specimen">
+          <span class="meta">Wordmark · Outfit 800 (SVG from @stair/brand)</span>
+          <span class="specimen__sample"><img class="spec-logo" src={logo.src} width="886" height="82" alt="Stop The AI Race wordmark" /><span class="comp__note">The nameplate on every page; nowhere else.</span></span>
+        </li>
+      </ul>
+
+      <h3 class="label spec-sub">Scale in use</h3>
+      <ul class="scale">
+        {scale.map(([v, px, size, role]) => (
+          <li>
+            <span class="meta">{v}<br />{px}px · {role}</span>
+            <span style={`font-size:${size}`}>Stop the race</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="section" aria-labelledby="comp-hl">
+      <SectionHead title="Components" id="comp-hl" />
+      <div class="comps">
+        <div class="comp">
+          <h3 class="label">Buttons and links</h3>
+          <div class="comp__stage">
+            <a class="btn btn--red" href={link('join/')}>Join the movement</a>
+            <a class="btn btn--ink" href={link('events/')}>RSVP</a>
+            <a class="btn" href={link('events/')}>Subscribe to the calendar</a>
+            <a class="more" href={link('news/')}>All news<span aria-hidden="true">→</span></a>
+            <p>An <a href={link('about/')}>inline link</a> is ink, underlined in dark red, and turns dark red on hover.</p>
+          </div>
+          <p class="comp__note">Red only for the one action that matters on a screen. Ink for everything else. All at least 44px tall; focus is a 2px ink outline.</p>
+        </div>
+
+        <div class="comp">
+          <h3 class="label">Labels</h3>
+          <div class="comp__stage">
+            <p><span class="kicker">Recap</span><span class="meta">Nov 14, 2026</span></p>
+            <p><span class="kicker">Happening now</span></p>
+            <p class="meta">Photo: Rachel Bujalski</p>
+          </div>
+          <p class="comp__note">Kicker (dark red) names the kind; meta (muted) carries the date, place or credit.</p>
+        </div>
+
+        <div class="comp">
+          <h3 class="label">Story (the card)</h3>
+          <div class="comp__stage comp__stage--wide">{withPhoto && <Story post={withPhoto} level={4} />}</div>
+          <p class="comp__note">Photo, kicker and date, headline, summary. No border: columns are separated by hairline rules.</p>
+        </div>
+
+        <div class="comp">
+          <h3 class="label">News item (the desk row) and brief</h3>
+          <div class="comp__stage comp__stage--wide rows">
+            {news[1] && <Story post={news[1]} variant="row" level={4} />}
+            {news[2] && <Story post={news[2]} variant="brief" level={4} />}
+          </div>
+        </div>
+
+        <div class="comp">
+          <h3 class="label">Event listing</h3>
+          <div class="comp__stage comp__stage--wide">
+            {sampleEvent && <Listing event={sampleEvent} level={4} />}
+          </div>
+          <p class="comp__note">A ruled date column; red when the action is happening now. The events page uses a larger version with the RSVP as a button.</p>
+        </div>
+
+        <div class="comp">
+          <h3 class="label">Photo with credit</h3>
+          <div class="comp__stage comp__stage--wide">
+            <Photo photo={pic} widths={[400, 800]} sizes="(min-width: 64em) 34rem, 100vw" ratio="3 / 2" />
+          </div>
+          <p class="comp__note">Caption in italic, credit in mono capitals. The credit always shows, even when the caption doesn’t.</p>
+        </div>
+
+        <div class="comp">
+          <h3 class="label">The record (ledger)</h3>
+          <div class="comp__stage comp__stage--wide">
+            <Ledger events={past.slice(0, 3)} news={news} caption="Sample of the record" />
+          </div>
+        </div>
+
+        <div class="comp">
+          <h3 class="label">Clippings</h3>
+          <div class="comp__stage comp__stage--wide"><Clippings items={press} /></div>
+        </div>
+
+        <div class="comp">
+          <h3 class="label">Editorial box (the ask)</h3>
+          <div class="comp__stage comp__stage--wide"><Ask id="ask-spec" level={3} /></div>
+        </div>
+
+        <div class="comp">
+          <h3 class="label">Sign-up form</h3>
+          <div class="comp__stage comp__stage--wide"><Dispatch id="dispatch-spec" variant="box" level={3} /></div>
+          <p class="comp__note">Visible label, 48px field, ink button. Posts to the Mailchimp list in a new tab.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="verdict-hl">
+      <SectionHead title="Good at, weak at" id="verdict-hl" />
+      <div class="verdict">
+        <div>
+          <h3 class="label">Good at</h3>
+          <ul>
+            <li>Credibility with journalists, staffers and policymakers: it looks like the record, not a campaign.</li>
+            <li>Carrying a lot of real content (news, actions, coverage) without feeling cluttered.</li>
+            <li>Growing with the movement: every new post, action or clipping slots into an existing column.</li>
+            <li>Reading on any screen: one serif, a fixed measure, and no imagery required to work.</li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="label">Weak at</h3>
+          <ul>
+            <li>Urgency. Less of a call to the street than a full-bleed photo and a giant headline.</li>
+            <li>A first visit from social: the front page assumes you want the news, not an introduction.</li>
+            <li>Days without news. A front page needs a steady flow of dated posts to stay alive.</li>
+            <li>Distance from the brand guide’s Outfit headlines; the serif is a deliberate departure.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </div>
+</Layout>

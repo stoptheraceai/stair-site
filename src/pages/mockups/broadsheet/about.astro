@@ -1,0 +1,59 @@
+---
+// Broadsheet about: the long read, the ask beside it, how we got here, and the team (to come).
+import { getEntry, render } from 'astro:content';
+import Layout from '../../../directions/broadsheet/Layout.astro';
+import Ask from '../../../directions/broadsheet/Ask.astro';
+import Ledger from '../../../directions/broadsheet/Ledger.astro';
+import Photo from '../../../directions/broadsheet/Photo.astro';
+import SectionHead from '../../../directions/broadsheet/SectionHead.astro';
+import { getEvents, getNews, fmtRange } from '../../../lib/content';
+import { photo } from '../../../data/photos';
+import { linker } from '../../../lib/url';
+import { smart } from '../../../directions/broadsheet/lib';
+
+const link = linker('broadsheet');
+const about = (await getEntry('pages', 'about'))!;
+const { Content } = await render(about);
+const { past } = await getEvents();
+const news = await getNews();
+const pic = photo('jul11-bujalski-2')!;
+const first = past[past.length - 1];
+---
+<Layout title="About" description={about.data.summary}>
+  <div class="wrap">
+    <header class="phead">
+      <p class="kicker">About</p>
+      <h1>Pressure on the labs, in public, until they stop racing</h1>
+      {about.data.summary && <p class="stand">{smart(about.data.summary)}</p>}
+    </header>
+
+    <div class="split">
+      <div>
+        <Photo photo={pic} widths={[600, 1000, 1400]} sizes="(min-width: 76em) 48rem, (min-width: 64em) 64vw, 100vw" ratio="3 / 2" />
+        <div class="prose dropcap about__body"><Content /></div>
+      </div>
+      <aside class="split__rail rail" aria-label="The ask">
+        <Ask level={2} more={{ href: link('join/'), label: 'Join the movement' }} />
+        {first && (
+          <section class="note" aria-labelledby="since-hl">
+            <p class="kicker">Since {fmtRange(first)}</p>
+            <h2 class="note__hl" id="since-hl">{smart(first.data.title)}</h2>
+            <p class="dispatch__fine">{smart(first.data.summary)}</p>
+            <a class="more" href="#history">How we got here<span aria-hidden="true">→</span></a>
+          </section>
+        )}
+      </aside>
+    </div>
+
+    <section class="section" id="history" aria-labelledby="history-hl">
+      <SectionHead title="How we got here" id="history-hl" />
+      <Ledger events={past} news={news} detail where chronological caption="Our actions so far, oldest first" />
+    </section>
+
+    <section class="section tocome" aria-labelledby="team-hl">
+      <p class="kicker">Coming soon</p>
+      <h2 class="tocome__hl" id="team-hl">The team and the coalition</h2>
+      <p>Our founder, staff, and the coalition partners who march with us: 12 of them joined the July 11 march on the labs.</p>
+    </section>
+  </div>
+</Layout>

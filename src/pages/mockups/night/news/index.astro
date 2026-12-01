@@ -1,0 +1,38 @@
+---
+import Layout from '../../../../directions/night/Layout.astro';
+import PageHeader from '../../../../directions/night/components/PageHeader.astro';
+import NewsRow from '../../../../directions/night/components/NewsRow.astro';
+import SignUp from '../../../../directions/night/components/SignUp.astro';
+import { getNews, kindLabel } from '../../../../lib/content';
+
+const news = await getNews();
+const kinds = [...new Set(news.map((n) => n.data.kind))];
+const count = (k: string) => news.filter((n) => n.data.kind === k).length;
+---
+<Layout title="News" description="Announcements, updates, press releases and recaps from Stop The AI Race.">
+  <PageHeader kicker="News" title="Dispatches" lede="Announcements, updates, press releases and recaps, newest first." />
+
+  <section class="n-section n-news" aria-label="All news">
+    <div class="n-wrap">
+      <!-- Filter by kind: radio buttons + :has(), no script. -->
+      <fieldset class="n-filter">
+        <legend class="n-label">Show</legend>
+        <input type="radio" name="kind" id="k-all" value="all" checked />
+        <label for="k-all">All <span>{news.length}</span></label>
+        {kinds.map((k) => (
+          <>
+            <input type="radio" name="kind" id={`k-${k}`} value={k} />
+            <label for={`k-${k}`}>{kindLabel[k]} <span>{count(k)}</span></label>
+          </>
+        ))}
+      </fieldset>
+      <ol class="n-newslist">
+        {news.map((n, i) => <NewsRow post={n} lead={i === 0} />)}
+      </ol>
+    </div>
+  </section>
+
+  <section class="n-section n-section--rule" aria-label="Newsletter">
+    <div class="n-wrap"><SignUp id="news-signup" title="Get it first" text="The news from the movement, and where to be next, in your inbox." /></div>
+  </section>
+</Layout>

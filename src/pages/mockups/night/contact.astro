@@ -1,0 +1,54 @@
+---
+import Layout from '../../../directions/night/Layout.astro';
+import PageHeader from '../../../directions/night/components/PageHeader.astro';
+import { site, socials } from '../../../data/site';
+import { linker } from '../../../lib/url';
+
+const link = linker('night');
+const who = [
+  { label: 'General', email: site.email, note: 'Questions, ideas, volunteering.' },
+  { label: 'Press', email: site.pressEmail, note: 'Interviews, photos, comment.', more: { href: link('press/'), text: 'Press page' } },
+  { label: 'Coalition partners', email: site.email, note: 'Co-host an action or endorse a march.' },
+];
+---
+<Layout title="Contact" description="How to reach Stop The AI Race.">
+  <PageHeader kicker="Contact" title="Get in touch" lede="Questions, ideas, press and partnerships." />
+
+  <section class="n-section" aria-labelledby="who-title">
+    <div class="n-wrap">
+      <div class="n-head">
+        <p class="n-kicker">Who to write to</p>
+        <h2 class="n-h2" id="who-title">Write to us</h2>
+      </div>
+      <ul class="n-who">
+        {who.map((w) => (
+          <li class="n-who__item">
+            <h3 class="n-label n-label--fg">{w.label}</h3>
+            <a class="n-who__email" href={`mailto:${w.email}`}>{w.email}</a>
+            <p class="n-who__note">{w.note}{w.more && <> <a href={w.more.href}>{w.more.text}</a>.</>}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="n-section n-section--rule" aria-labelledby="elsewhere-title">
+    <div class="n-wrap n-split">
+      <div class="n-head">
+        <p class="n-kicker">Elsewhere</p>
+        <h2 class="n-h2" id="elsewhere-title">Channels</h2>
+      </div>
+      <ul class="n-rows">
+        {socials.map((s) => (
+          <li>
+            <a class="n-rowlink" href={s.url}>
+              <span class="n-rowlink__name">{s.name}</span>
+              <span class="n-label n-rowlink__meta">{s.handle}</span>
+              <span class="n-rowlink__arrow" aria-hidden="true">↗</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+</Layout>

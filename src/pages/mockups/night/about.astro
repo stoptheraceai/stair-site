@@ -1,0 +1,82 @@
+---
+import { getEntry, render } from 'astro:content';
+import Layout from '../../../directions/night/Layout.astro';
+import PageHeader from '../../../directions/night/components/PageHeader.astro';
+import Timeline from '../../../directions/night/components/Timeline.astro';
+import { getEvents, getNews } from '../../../lib/content';
+import { demands } from '../../../data/site';
+import { linker } from '../../../lib/url';
+
+const link = linker('night');
+const about = (await getEntry('pages', 'about'))!;
+const { Content, headings } = await render(about);
+const sections = headings.filter((h) => h.depth === 2);
+const { past } = await getEvents();
+const news = await getNews();
+const partners = past.find((e) => e.id === '2026-07-11-march-on-the-labs')?.data.stat?.match(/(\d+) partners/)?.[1];
+---
+<Layout title="About" description={about.data.summary}>
+  <PageHeader kicker="About Stop The AI Race" title="Why we march" lede={about.data.summary} photo="jul11-cohen-1" position="30% 35%" />
+
+  <!-- Body: src/content/pages/about.md -->
+  <section class="n-section" aria-label="What we do and why">
+    <div class="n-wrap n-about">
+      <nav class="n-toc" aria-label="On this page">
+        <p class="n-label">On this page</p>
+        {sections.map((h) => <a href={`#${h.slug}`}>{h.text}</a>)}
+        <a href="#timeline">How we got here</a>
+        <a href="#team">Team and coalition</a>
+      </nav>
+      <div class="n-prose"><Content /></div>
+    </div>
+  </section>
+
+  <!-- The ask, restated where the argument ends -->
+  <section class="n-section n-section--raise" aria-labelledby="ask-title">
+    <div class="n-wrap">
+      <div class="n-head">
+        <p class="n-kicker">The ask today</p>
+        <h2 class="n-h2" id="ask-title">Three demands</h2>
+      </div>
+      <ol class="n-demands">
+        {demands.map((d, i) => (
+          <li class="n-demand">
+            <span class="n-demand__num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+            <h3 class="n-demand__title">{d.short}</h3>
+            <p class="n-demand__text">{d.long}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- Timeline: past events -->
+  <section class="n-section" id="timeline" aria-labelledby="timeline-title">
+    <div class="n-wrap">
+      <div class="n-head n-head--split">
+        <p class="n-kicker">Timeline</p>
+        <h2 class="n-h2" id="timeline-title">How we got here</h2>
+        <a class="n-more" href={link('events/')}>What's next <span class="n-arrow" aria-hidden="true">→</span></a>
+      </div>
+      <Timeline events={past} news={news} />
+    </div>
+  </section>
+
+  <!-- Team and coalition: to come -->
+  <section class="n-section n-section--rule" id="team" aria-labelledby="team-title">
+    <div class="n-wrap n-split">
+      <div class="n-head">
+        <p class="n-kicker">Team and coalition</p>
+        <h2 class="n-h2" id="team-title">Who's behind it</h2>
+      </div>
+      <div class="n-panel">
+        <p class="n-label">Coming soon</p>
+        <p class="n-lede n-mt-s">Profiles of the founder, staff and coalition partners go here.{partners && <> On July 11 we marched with {partners} coalition partners.</>}</p>
+        <div class="n-actions n-mt-m">
+          <a class="n-btn n-btn--line" href={link('jobs/')}>Join the team <span class="n-arrow" aria-hidden="true">→</span></a>
+          <a class="n-more" href={link('contact/')}>Partner with us <span class="n-arrow" aria-hidden="true">→</span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Layout>

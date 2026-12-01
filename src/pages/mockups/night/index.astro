@@ -1,0 +1,188 @@
+---
+import { Picture } from 'astro:assets';
+import { render } from 'astro:content';
+import Layout from '../../../directions/night/Layout.astro';
+import EventRow from '../../../directions/night/components/EventRow.astro';
+import NewsCard from '../../../directions/night/components/NewsCard.astro';
+import Photo from '../../../directions/night/components/Photo.astro';
+import SignUp from '../../../directions/night/components/SignUp.astro';
+import { getEvents, getNews, getPress, fmtDate, fmtRange, isOngoing } from '../../../lib/content';
+import { demands } from '../../../data/site';
+import { photo } from '../../../data/photos';
+import { linker } from '../../../lib/url';
+import { creditLine, dayOf, latestFor, nextAction, place, splitStat } from '../../../directions/night/lib';
+
+const link = linker('night');
+const { upcoming, past } = await getEvents();
+const allNews = await getNews();
+const outlets = [...new Set((await getPress()).map((p) => p.data.outlet))];
+
+const hero = photo('jul11-bujalski-1')!;
+const next = nextAction(upcoming, isOngoing);
+
+// Happening now: the ongoing action with a live day count, and the next dated events.
+const ongoing = upcoming.find(isOngoing);
+const ongoingUpdate = latestFor(allNews, ongoing);
+const OngoingNote = ongoing?.body?.trim() ? (await render(ongoing)).Content : null;
+const nextUp = upcoming.filter((e) => !isOngoing(e)).slice(0, 2);
+
+// The ongoing action's latest update is already in the band, so news starts after it.
+const news = allNews.filter((n) => n !== ongoingUpdate).slice(0, 3);
+const record = past.filter((e) => e.data.stat).slice(0, 4);
+
+const mosaic: { key: string; position?: string; sizes: string }[] = [
+  { key: 'jul11-cohen-1', position: '38% 40%', sizes: '(min-width: 768px) 66vw, 100vw' },
+  { key: 'hungerstrike-day5', position: '50% 30%', sizes: '(min-width: 768px) 33vw, 50vw' },
+  { key: 'nov19-cliff-sign', position: '62% 50%', sizes: '(min-width: 768px) 33vw, 50vw' },
+  { key: 'jul11-bujalski-3', sizes: '(min-width: 768px) 33vw, 50vw' },
+  { key: 'jul11-cohen-3', sizes: '(min-width: 768px) 33vw, 100vw' },
+];
+---
+<Layout>
+  <!-- Hero: the photo, the demand, the November 14 line, two ways in. -->
+  <section class="n-hero" aria-labelledby="hero-title">
+    <div class="n-hero__media">
+      <Picture src={hero.src} alt={hero.alt} widths={[640, 960, 1280, 1800]} sizes="100vw" formats={['avif', 'webp']} loading="eager" fetchpriority="high" />
+    </div>
+    <div class="n-hero__scrim" aria-hidden="true"></div>
+    <div class="n-wrap">
+      <p class="n-kicker">Nonviolent pressure on the AI labs</p>
+      <h1 class="n-hero__title" id="hero-title"><span>Stop the</span> <span>AI race<span class="n-red">.</span></span></h1>
+      <p class="n-hero__lede">On <strong>November 14</strong>, about 1,000 of us marched for an AI treaty in 17 cities across six countries. This is just the beginning.</p>
+      <div class="n-hero__foot">
+        <div class="n-actions">
+          <a class="n-btn n-btn--red" href={link('join/')}>Join the movement <span class="n-arrow" aria-hidden="true">→</span></a>
+          {next && (
+            <a class="n-btn n-btn--line" href={link(`events/#${next.id}`)}>
+              Next: {next.data.title}, {fmtDate(next.data.start, { month: 'short', day: 'numeric' })}
+            </a>
+          )}
+        </div>
+        <p class="n-credit n-hero__credit">{creditLine(hero.credit)} · {hero.caption}</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Happening now and next -->
+  {(ongoing || nextUp.length > 0) && (
+    <section class="n-now" aria-label="Happening now and next">
+      <div class="n-wrap n-now__grid">
+        {ongoing && (
+          <div class="n-strike">
+            {ongoing.data.photo && (
+              <Photo name={ongoing.data.photo} ratio="4 / 5" position="40% 40%" widths={[360, 560, 800]} sizes="(min-width: 1000px) 300px, (min-width: 640px) 40vw, 100vw" caption />
+            )}
+            <div>
+              <p class="n-live"><span class="n-live__dot" aria-hidden="true"></span>Happening now</p>
+              <p class="n-count" aria-hidden="true"><span class="n-count__word">Day</span><span class="n-count__num">{dayOf(ongoing)}</span></p>
+              <h2 class="n-strike__title"><span class="n-sr">Day {dayOf(ongoing)} of the </span>{ongoing.data.title}</h2>
+              <div class="n-strike__text">
+                <p>{ongoing.data.summary}</p>
+                {OngoingNote && <OngoingNote />}
+              </div>
+              <p class="n-label n-label--fg n-strike__where">{place(ongoing)} · {fmtRange(ongoing)}</p>
+              {ongoingUpdate && (
+                <a class="n-more" href={link(`news/${ongoingUpdate.id}/`)}>Latest: {ongoingUpdate.data.title} <span class="n-arrow" aria-hidden="true">→</span></a>
+              )}
+            </div>
+          </div>
+        )}
+        {nextUp.length > 0 && (
+          <div class="n-next">
+            <h2 class="n-kicker">Next up</h2>
+            <div class="n-next__list">
+              {nextUp.map((e, i) => <EventRow event={e} compact primary={i === 0} />)}
+            </div>
+            <a class="n-more" href={link('events/')}>All events <span class="n-arrow" aria-hidden="true">→</span></a>
+          </div>
+        )}
+      </div>
+    </section>
+  )}
+
+  <!-- The ask -->
+  <section class="n-section" aria-labelledby="ask-title">
+    <div class="n-wrap">
+      <div class="n-head n-head--split">
+        <p class="n-kicker">The ask</p>
+        <h2 class="n-h2" id="ask-title">What we're asking for</h2>
+        <a class="n-more" href={link('about/')}>Why, and how we get there <span class="n-arrow" aria-hidden="true">→</span></a>
+      </div>
+      <ol class="n-demands">
+        {demands.map((d, i) => (
+          <li class="n-demand">
+            <span class="n-demand__num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+            <h3 class="n-demand__title">{d.short}</h3>
+            <p class="n-demand__text">{d.long}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- Track record -->
+  <section class="n-section n-section--rule" aria-labelledby="record-title">
+    <div class="n-wrap">
+      <div class="n-head n-head--split">
+        <p class="n-kicker">Track record</p>
+        <h2 class="n-h2" id="record-title">We keep showing up</h2>
+        <a class="n-more" href={link('events/#past')}>Every action so far <span class="n-arrow" aria-hidden="true">→</span></a>
+      </div>
+      <ul class="n-stats">
+        {record.map((e) => {
+          const s = splitStat(e.data.stat!);
+          return (
+            <li class="n-stat">
+              <p class="n-stat__value">{s.value}</p>
+              <p class="n-stat__unit">{s.unit}</p>
+              {s.rest.length > 0 && <p class="n-label n-label--fg n-stat__rest">{s.rest.join(' · ')}</p>}
+              <p class="n-stat__event">{e.data.title}<time class="n-label" datetime={e.data.start.toISOString()}>{fmtRange(e)}</time></p>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  </section>
+
+  <!-- Press strip -->
+  <section class="n-band" aria-labelledby="press-title">
+    <div class="n-wrap n-pressband">
+      <h2 class="n-kicker" id="press-title">As covered by</h2>
+      <ul class="n-outlets">{outlets.map((o) => <li>{o}</li>)}</ul>
+      <a class="n-more" href={link('press/')}>Coverage and press kit <span class="n-arrow" aria-hidden="true">→</span></a>
+    </div>
+  </section>
+
+  <!-- Latest news -->
+  <section class="n-section" aria-labelledby="news-title">
+    <div class="n-wrap">
+      <div class="n-head n-head--split">
+        <p class="n-kicker">Latest</p>
+        <h2 class="n-h2" id="news-title">From the movement</h2>
+        <a class="n-more" href={link('news/')}>All news <span class="n-arrow" aria-hidden="true">→</span></a>
+      </div>
+      <div class="n-cards">{news.map((n) => <NewsCard post={n} />)}</div>
+    </div>
+  </section>
+
+  <!-- Photos, credited -->
+  <section class="n-section n-section--rule" aria-labelledby="photos-title">
+    <div class="n-wrap">
+      <div class="n-head n-head--split">
+        <p class="n-kicker">Photos</p>
+        <h2 class="n-h2" id="photos-title">In the street</h2>
+        <a class="n-more" href={link('press/#kit')}>Press photos <span class="n-arrow" aria-hidden="true">→</span></a>
+      </div>
+    </div>
+    <div class="n-bleed">
+      <div class="n-mosaic">
+        {mosaic.map((m) => <Photo name={m.key} overlay position={m.position} sizes={m.sizes} />)}
+      </div>
+    </div>
+  </section>
+
+  <!-- Sign-up -->
+  <section class="n-section n-section--rule" aria-label="Newsletter">
+    <div class="n-wrap"><SignUp id="home-signup" /></div>
+  </section>
+</Layout>

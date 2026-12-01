@@ -1,0 +1,45 @@
+---
+import { Picture } from 'astro:assets';
+import { getCollection, getEntry, render } from 'astro:content';
+import Layout from '../../../../directions/wireframe/Layout.astro';
+import { fmtDate, fmtRange, kindLabel } from '../../../../lib/content';
+import { photo } from '../../../../data/photos';
+import { linker } from '../../../../lib/url';
+
+export async function getStaticPaths() {
+  const news = await getCollection('news', (p) => !p.data.draft);
+  return news.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+const { post } = Astro.props;
+const { Content } = await render(post);
+const img = photo(post.data.photo);
+const event = post.data.event ? await getEntry('events', post.data.event) : undefined;
+const link = linker('wireframe');
+---
+<Layout title={post.data.title} description={post.data.summary}>
+  <article>
+    <section class="wf-section">
+      <div class="wf-section-label">Article header</div>
+      <p class="wf-meta">{kindLabel[post.data.kind]} · {fmtDate(post.data.date)}</p>
+      <h1>{post.data.title}</h1>
+      <p class="wf-prose">{post.data.summary}</p>
+    </section>
+    {img && (
+      <section class="wf-section">
+        <div class="wf-section-label">Lead photo · credited</div>
+        <figure><Picture src={img.src} alt={img.alt} widths={[800, 1400]} sizes="(min-width: 1080px) 1040px, 100vw" formats={['avif', 'webp']} /><figcaption class="wf-credit">{img.caption} · Photo: {img.credit}</figcaption></figure>
+      </section>
+    )}
+    <section class="wf-section">
+      <div class="wf-section-label">Body</div>
+      <div class="wf-prose"><Content /></div>
+    </section>
+    {event && (
+      <section class="wf-section">
+        <div class="wf-section-label">Related event</div>
+        <p><b>{event.data.title}</b> · {fmtRange(event)} · {event.data.venue ?? event.data.city}</p>
+      </section>
+    )}
+    <p style="margin-top:16px"><a href={link('news/')}>← All news</a></p>
+  </article>
+</Layout>

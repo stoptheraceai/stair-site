@@ -1,0 +1,34 @@
+---
+// The next street action, as a closing red band on inner pages. Renders nothing if nothing is scheduled.
+import { getEvents } from '../../lib/content';
+import { linker } from '../../lib/url';
+import { isoDay, nextAction, shortDay } from './lib';
+
+const link = linker('placard');
+const { upcoming } = await getEvents();
+const next = nextAction(upcoming);
+---
+{next && (
+  <section class="pl-band pl-band--tight pl-s-red pl-nextband" aria-labelledby="pl-nextband-title">
+    <div class="pl-wrap pl-nextband__in">
+      <div class="pl-nextband__what">
+        <p class="pl-sticker pl-tilt">Next action</p>
+        <h2 class="pl-h3" id="pl-nextband-title">{next.data.title}</h2>
+        <p class="pl-nextband__when">
+          <time datetime={isoDay(next.data.start)}>{shortDay(next.data.start)}</time>{next.data.time && <> · {next.data.time}</>} · {next.data.online ? 'Online' : (next.data.address ?? next.data.city)}
+        </p>
+      </div>
+      <div class="pl-actions">
+        {next.data.rsvp && <a class="pl-btn pl-btn--black pl-btn--xl" href={next.data.rsvp}>RSVP <span class="pl-arrow" aria-hidden="true">→</span></a>}
+        <a class="pl-link" href={link('events/')}>All events</a>
+      </div>
+    </div>
+  </section>
+)}
+
+<style>
+  .pl-nextband__in { display: grid; gap: 24px; align-items: end; }
+  .pl-nextband__what { display: grid; gap: 12px; justify-items: start; }
+  .pl-nextband__when { font-family: var(--pl-font-poster); font-weight: 700; font-size: var(--pl-size-5); line-height: 1.1; text-transform: uppercase; }
+  @media (min-width: 860px) { .pl-nextband__in { grid-template-columns: 1fr auto; gap: 48px; } }
+</style>

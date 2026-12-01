@@ -1,0 +1,103 @@
+---
+import Layout from '../../../directions/placard/Layout.astro';
+import PageHead from '../../../directions/placard/PageHead.astro';
+import Signup from '../../../directions/placard/Signup.astro';
+import { getEvents, fmtRange } from '../../../lib/content';
+import { socials } from '../../../data/site';
+import { linker } from '../../../lib/url';
+import { nextAction } from '../../../directions/placard/lib';
+
+const link = linker('placard');
+const { upcoming } = await getEvents();
+const next = nextAction(upcoming);
+const signal = socials.find((s) => s.name === 'Signal') ?? socials[0];
+---
+<Layout title="Join" description="Come to the next action, join the group chats, or get the newsletter.">
+  <PageHead tone="red" kicker="Join" title="Join the movement" lede="Three ways in, from five minutes to as much time as you can give." />
+
+  <section class="pl-band pl-s-paper" aria-labelledby="ways-title">
+    <div class="pl-wrap">
+      <h2 class="pl-sr" id="ways-title">Ways in</h2>
+      <ol class="ways">
+        <li class="way pl-s-black">
+          <p class="way__time"><span>5</span> minutes</p>
+          <h3 class="pl-h4">Get the newsletter</h3>
+          <p>The next action, straight to your inbox.</p>
+          <Signup id="join-signup" />
+        </li>
+        <li class="way pl-s-red">
+          <p class="way__time"><span>An</span> afternoon</p>
+          <h3 class="pl-h4">Come to the next action</h3>
+          {next ? (
+            <p class="way__big">{next.data.title}<br />{fmtRange(next)}{next.data.time && ` · ${next.data.time}`}</p>
+          ) : (
+            <p class="way__big">See the calendar.</p>
+          )}
+          <a class="pl-btn pl-btn--black pl-btn--block" href={next?.data.rsvp ?? link('events/')}>RSVP <span class="pl-arrow" aria-hidden="true">→</span></a>
+        </li>
+        <li class="way pl-s-paper way--line">
+          <p class="way__time"><span>On</span>going</p>
+          <h3 class="pl-h4">Organize with us</h3>
+          <p>Help plan and run actions. Start in the Signal group, where announcements and discussion happen.</p>
+          <a class="pl-btn pl-btn--red pl-btn--block" href={signal.url}>Join the Signal group <span aria-hidden="true">↗</span></a>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="pl-band pl-s-black" aria-labelledby="channels-title">
+    <div class="pl-wrap">
+      <div class="pl-sechead">
+        <div>
+          <p class="pl-sticker">Channels</p>
+          <h2 class="pl-h2" id="channels-title">Find us</h2>
+        </div>
+      </div>
+      <ul class="channels">
+        {socials.map((s) => (
+          <li><a href={s.url}><span class="channels__name">{s.name}</span><span class="pl-label pl-muted">{s.handle}</span><span class="channels__go" aria-hidden="true">↗</span></a></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="pl-band pl-band--tight pl-s-board" aria-labelledby="local-title">
+    <div class="pl-wrap">
+      <div class="pl-tocome pl-taped">
+        <p class="pl-sticker pl-sticker--red">To come</p>
+        <h2 class="pl-h4" id="local-title">Start a local group</h2>
+        <p class="pl-text">Cities, an organizer kit, and how the November 14 marches were run.</p>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .ways { display: grid; gap: 24px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); align-items: stretch; counter-reset: way; }
+  .way { display: grid; gap: 14px; align-content: start; padding: clamp(22px, 4vw, 32px); container-type: inline-size; }
+  .way--line { box-shadow: inset 0 0 0 3px var(--pl-black); }
+  .way__time { font-family: var(--pl-font-poster); font-weight: 800; font-size: min(22cqi, 5.5rem); line-height: 0.82; text-transform: uppercase; color: var(--s-accent-text); }
+  .pl-s-red .way__time { color: var(--pl-black); }
+  .way__time span { color: var(--s-fg); }
+  .way__big { font-family: var(--pl-font-poster); font-weight: 700; font-size: var(--pl-size-6); line-height: 1.15; }
+  .way .pl-btn { margin-top: 8px; }
+  .way :global(.pl-signup .pl-btn) { flex: 1 0 100%; margin-top: 0; }
+
+  .channels { border-top: 3px solid var(--pl-paper); }
+  .channels a {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px 16px;
+    align-items: center;
+    padding-block: 18px;
+    border-bottom: 1px solid var(--s-line);
+    text-decoration: none;
+  }
+  .channels__name { font-family: var(--pl-font-poster); font-weight: 800; font-size: var(--pl-size-3); line-height: 0.9; text-transform: uppercase; }
+  .channels__go { grid-row: 1 / 3; grid-column: 2; font-size: 2rem; color: var(--pl-red-hot); }
+  .channels a:hover .channels__name { color: var(--pl-red-hot); }
+  @media (min-width: 760px) {
+    .channels a { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; }
+    .channels__go { grid-row: auto; grid-column: auto; }
+  }
+</style>
