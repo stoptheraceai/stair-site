@@ -1,0 +1,14 @@
+---
+// A marker stroke drawn under or around a word. One per view: it's the red pen, not decoration.
+interface Props {
+  kind?: 'under' | 'circle';
+  draw?: boolean; // animate the stroke on load (skipped under prefers-reduced-motion)
+  class?: string;
+}
+const { kind = 'under', draw = false, class: className } = Astro.props;
+const d = kind === 'under'
+  ? 'M3 13.5C46 7.6 116 5.4 197 8.6'
+  : 'M122 6C62 1.6 9 21 8.4 51.6C7.8 83.6 70 96 121 93C171 90 194.6 69.6 192.2 44C189.8 17.6 141 3.4 80 10.6';
+const vb = kind === 'under' ? '0 0 200 20' : '0 0 200 100';
+---
+<span class:list={['hm-mk', `hm-mk--${kind}`, draw && 'hm-mk--draw', className]}><slot /><svg viewBox={vb} preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d={d} /></svg></span>

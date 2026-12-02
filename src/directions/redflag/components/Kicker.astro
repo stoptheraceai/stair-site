@@ -1,0 +1,14 @@
+---
+// The section opener: a painted grid box holding the section number, then a mono label.
+interface Props {
+  n?: string;
+  as?: 'p' | 'h2' | 'div';
+  id?: string;
+  class?: string;
+}
+const { n, as: Tag = 'p', id, class: cls } = Astro.props;
+---
+<Tag class:list={['rf-kicker', cls]} id={id}>
+  {n && <span class="rf-slot" aria-hidden="true">{n}</span>}
+  <span><slot /></span>
+</Tag>

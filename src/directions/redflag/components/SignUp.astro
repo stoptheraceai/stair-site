@@ -1,0 +1,35 @@
+---
+// Email sign-up on the red flag. Mockup: it doesn't submit anywhere; the inline script in
+// Layout.astro stops the submit and shows the thank-you line.
+interface Props { id?: string }
+const { id = 'join' } = Astro.props;
+---
+<section class="rf-section rf-flag rf-join" id={id} aria-labelledby={`${id}-title`}>
+  <div class="rf-wrap rf-join__grid">
+    <div>
+      <p class="rf-kicker"><span class="rf-slot" aria-hidden="true">GO</span><span>Join the movement</span></p>
+      <h2 class="rf-join__title" id={`${id}-title`} style="margin-top: 1.25rem">Stay informed</h2>
+      <p class="rf-join__lede">Get updates on the movement to stop the AI race.</p>
+    </div>
+    <div>
+      <form class="rf-form" data-rf-signup novalidate>
+        <div class="rf-field">
+          <label for={`${id}-name`}>Name</label>
+          <input id={`${id}-name`} type="text" name="fullname" placeholder="Your name" autocomplete="name" required />
+        </div>
+        <div class="rf-field">
+          <label for={`${id}-zip`}>Zip code</label>
+          <input id={`${id}-zip`} type="text" name="zip" inputmode="numeric" autocomplete="postal-code" required />
+        </div>
+        <div class="rf-field rf-form__email">
+          <label for={`${id}-email`}>Email</label>
+          <input id={`${id}-email`} type="email" name="email" placeholder="you@example.com" autocomplete="email" required />
+        </div>
+        <input class="rf-hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
+        <button class="rf-btn rf-btn--flag" type="submit">Sign up <span class="rf-arrow" aria-hidden="true">→</span></button>
+      </form>
+      <p class="rf-form__thanks" data-rf-thanks role="status" hidden>Thanks for signing up! (Mockup: nothing was sent.)</p>
+      <p class="rf-form__note">Mockup form: it doesn't send anything yet.</p>
+    </div>
+  </div>
+</section>

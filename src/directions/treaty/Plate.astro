@@ -1,0 +1,27 @@
+---
+// A photograph as a plate: matted, numbered, captioned and credited. Natural color, never washed.
+import { Picture } from 'astro:assets';
+import type { Photo } from '../../data/photos';
+import { roman } from './lib';
+
+interface Props {
+  photo: Photo;
+  n?: number;
+  sizes?: string;
+  widths?: number[];
+  eager?: boolean;
+  class?: string;
+}
+const { photo, n, sizes = '(min-width: 60em) 640px, 86vw', widths = [480, 720, 1080, 1400], eager = false, class: cls } = Astro.props;
+const credit = /^courtesy/i.test(photo.credit) ? photo.credit : `Photograph: ${photo.credit}`;
+---
+<figure class:list={['tr-plate', cls]}>
+  <div class="tr-plate__mat">
+    <Picture src={photo.src} alt={photo.alt} widths={widths} sizes={sizes} formats={['avif', 'webp']} loading={eager ? 'eager' : 'lazy'} />
+  </div>
+  <figcaption>
+    <span class="tr-plate__no">{n ? `Pl. ${roman(n)}` : 'Pl.'}</span>
+    <span class="tr-plate__cap">{photo.caption}</span>
+    <span class="tr-plate__credit">{credit}</span>
+  </figcaption>
+</figure>

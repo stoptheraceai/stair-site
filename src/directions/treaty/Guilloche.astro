@@ -1,0 +1,40 @@
+---
+// Guilloche: the engraved, interwoven line pattern of certificates, passports and bonds.
+// One curve per ring or band, repeated by rotation or offset, so the markup stays small.
+import { bandWave, rosetteRing } from './lib';
+
+interface Props {
+  kind?: 'rosette' | 'band';
+  class?: string;
+}
+const { kind = 'rosette', class: cls } = Astro.props;
+const uid = `tg-${Math.random().toString(36).slice(2, 8)}`;
+
+const rings = [
+  { R: 452, A: 38, N: 26, K: 9 },
+  { R: 352, A: 44, N: 20, K: 12 },
+  { R: 236, A: 30, N: 15, K: 10 },
+  { R: 132, A: 18, N: 10, K: 8 },
+];
+const waves = [
+  { A: 12, L: 64, K: 6 },
+  { A: 9, L: 40, K: 4 },
+];
+---
+{kind === 'rosette' ? (
+  <svg class:list={['tr-guilloche', cls]} viewBox="0 0 1000 1000" aria-hidden="true" focusable="false">
+    <defs>{rings.map((r, i) => <path id={`${uid}-${i}`} d={rosetteRing(500, 500, r.R, r.A, r.N)} fill="none" stroke="currentColor" stroke-width="0.8" vector-effect="non-scaling-stroke" />)}</defs>
+    {rings.map((r, i) =>
+      Array.from({ length: r.K }, (_, k) => (
+        <use href={`#${uid}-${i}`} transform={`rotate(${((360 / r.N) * k) / r.K} 500 500)`} />
+      )),
+    )}
+  </svg>
+) : (
+  <svg class:list={['tr-guilloche', cls]} viewBox="0 0 1200 28" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+    <defs>{waves.map((w, i) => <path id={`${uid}-${i}`} d={bandWave(1200, 14, w.A, w.L)} fill="none" stroke="currentColor" stroke-width="0.8" vector-effect="non-scaling-stroke" />)}</defs>
+    {waves.map((w, i) =>
+      Array.from({ length: w.K }, (_, k) => <use href={`#${uid}-${i}`} transform={`translate(${((w.L / w.K) * k).toFixed(2)} 0)`} />),
+    )}
+  </svg>
+)}

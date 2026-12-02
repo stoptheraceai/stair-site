@@ -1,0 +1,40 @@
+---
+// Top bar: the bracket mark and the name, four links and the Join seal.
+// "over" sits on the hero (night ink, transparent); "bar" is the paper header of inner pages.
+import Bracket from './logo/bracket.svg';
+import Seal from './Seal.astro';
+import { site } from '../../data/site';
+import { linker } from '../../lib/url';
+
+interface Props {
+  tone?: 'over' | 'bar';
+  current?: 'home' | 'events' | 'brand';
+}
+const { tone = 'bar', current } = Astro.props;
+const link = linker('treaty');
+const items = [
+  { label: 'Events', href: link('events/'), key: 'events' },
+  { label: 'Press', href: link('#press') },
+  { label: 'Jobs', href: link('#jobs') },
+  { label: 'Media kit', href: link('#plates') },
+];
+---
+<header class:list={['tr-nav', tone === 'over' ? 'tr-nav--over tr-on-night' : 'tr-nav--bar']} style={tone === 'over' ? 'background: transparent' : undefined}>
+  <nav class="tr-wrap tr-nav__inner" aria-label="Main">
+    <a class="tr-brand" href={link()} aria-current={current === 'home' ? 'page' : undefined}>
+      <Bracket aria-hidden="true" />
+      <span class="tr-brand__name">{site.name}</span>
+    </a>
+    <div class="tr-nav__links">
+      {items.map((i) => <a class="tr-nav__link" href={i.href} aria-current={i.key && i.key === current ? 'page' : undefined}>{i.label}</a>)}
+    </div>
+    <a class="tr-btn tr-btn--wax tr-btn--sm" href={link('#sign')}><Seal />Join</a>
+    <details class="tr-nav__menu">
+      <summary aria-label="Menu">Menu</summary>
+      <div class="tr-nav__panel">
+        {items.map((i, n) => <a href={i.href}><span>{String(n + 1).padStart(2, '0')}</span>{i.label}</a>)}
+        <a class="tr-nav__join" href={link('#sign')}><span>05</span>Join</a>
+      </div>
+    </details>
+  </nav>
+</header>

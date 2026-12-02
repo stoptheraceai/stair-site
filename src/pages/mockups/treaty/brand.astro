@@ -1,0 +1,428 @@
+---
+// Treaty, brand board: the territory's idea, principles, palette, type, marks, motifs,
+// photo treatment, voice, why it leaves the genre, and its risks.
+import Layout from '../../../directions/treaty/Layout.astro';
+import Guilloche from '../../../directions/treaty/Guilloche.astro';
+import Seal from '../../../directions/treaty/Seal.astro';
+import SealButton from '../../../directions/treaty/SealButton.astro';
+import EventBlock from '../../../directions/treaty/EventBlock.astro';
+import DayCount from '../../../directions/treaty/DayCount.astro';
+import Plate from '../../../directions/treaty/Plate.astro';
+import SealMark from '../../../directions/treaty/logo/seal.svg';
+import BracketMark from '../../../directions/treaty/logo/bracket.svg';
+import TitleMark from '../../../directions/treaty/logo/title.svg';
+import SignatureMark from '../../../directions/treaty/logo/signature.svg';
+import '../../../directions/treaty/brand.css';
+import { getEvents, fmtDate, isOngoing } from '../../../lib/content';
+import { demands, site } from '../../../data/site';
+import { photo } from '../../../data/photos';
+import { linker, url } from '../../../lib/url';
+import { contrast, recitals } from '../../../directions/treaty/lib';
+
+const link = linker('treaty');
+const { upcoming } = await getEvents();
+const live = upcoming.find(isOngoing);
+const call = upcoming.find((e) => e.data.kind === 'call');
+const rally = upcoming.find((e) => e.data.kind === 'rally');
+const recital = recitals(link('events/'))[2];
+
+const contents = [
+  ['a', 'The idea'], ['b', 'Principles'], ['c', 'Palette'], ['d', 'Type'], ['e', 'Marks'],
+  ['f', 'Motifs'], ['g', 'Photographs'], ['h', 'Voice'], ['i', 'Why it isn’t generic'], ['j', 'Risks'],
+];
+
+const swatches = [
+  { name: 'Treaty ink', v: '--tr-ink', hex: '#1d2b4f', role: 'Type, rules and the marks on paper. The registry’s ink blue, kept.', dark: true },
+  { name: 'Night ink', v: '--tr-night', hex: '#131c35', role: 'The title page (hero), the recitals, the sign-up and footer.', dark: true },
+  { name: 'Vellum', v: '--tr-paper', hex: '#f3efe6', role: 'The page. Kept from the registry.' },
+  { name: 'Vellum shade', v: '--tr-vellum', hex: '#e7e0d0', role: 'Annexes and panels: press, questions, mats around photographs.' },
+  { name: 'Sealing wax', v: '--tr-wax', hex: '#b3261e', role: 'Seals and the urgent line only: Join, RSVP, Sign, In progress, clause numbers.', dark: true },
+  { name: 'Pressed wax', v: '--tr-wax-deep', hex: '#8f1d17', role: 'Hover and pressed states of the seal.', dark: true },
+  { name: 'Wax on night', v: '--tr-wax-light', hex: '#f2907f', role: 'Urgent text and the day count on night ink, where sealing wax is too dark.' },
+  { name: 'Graphite', v: '--tr-graphite', hex: '#8a8577', role: 'Rules and large type on paper; small print on night. Kept from the registry.', dark: true },
+  { name: 'Lead', v: '--tr-lead', hex: '#5d594f', role: 'Captions, notes and placeholders on paper, where graphite fails.', dark: true },
+  { name: 'Mist', v: '--tr-mist', hex: '#b9bfd0', role: 'Secondary text on night ink.' },
+];
+const hex = Object.fromEntries(swatches.map((s) => [s.v, s.hex]));
+const pairs: [string, string, string][] = [
+  ['--tr-ink', '--tr-paper', 'Body text and headings'],
+  ['--tr-ink', '--tr-vellum', 'Text on annexes'],
+  ['--tr-lead', '--tr-paper', 'Captions, notes'],
+  ['--tr-lead', '--tr-vellum', 'Captions on annexes'],
+  ['--tr-wax', '--tr-paper', 'Clause numbers, urgent text'],
+  ['--tr-wax', '--tr-vellum', 'Clause numbers on annexes'],
+  ['--tr-paper', '--tr-wax', 'Labels on seals and buttons'],
+  ['--tr-paper', '--tr-night', 'Text on the title page'],
+  ['--tr-paper', '--tr-ink', 'Text on ink fields'],
+  ['--tr-mist', '--tr-night', 'Secondary text on night'],
+  ['--tr-wax-light', '--tr-night', 'Urgent text on night'],
+  ['--tr-graphite', '--tr-night', 'Small print on night'],
+  ['--tr-graphite', '--tr-paper', 'Rules and large type only'],
+  ['--tr-wax', '--tr-night', 'Never for text'],
+];
+const nameOf = (v: string) => swatches.find((s) => s.v === v)!.name;
+const verdict = (r: number) => (r >= 4.5 ? 'AA' : r >= 3 ? 'AA large only' : 'Fails');
+
+const fonts = [
+  { pkg: '@fontsource-variable/eb-garamond', family: 'EB Garamond', by: 'Georg Duffner and Octavio Pardo', use: 'Weights 400–800 variable, roman and italic (latin subsets load on demand)' },
+  { pkg: '@fontsource/courier-prime', family: 'Courier Prime', by: 'Alan Dague-Greene for Quote-Unquote Apps', use: '400 only' },
+  { pkg: '@fontsource/mrs-saint-delafield', family: 'Mrs Saint Delafield', by: 'Alejandro Paul, Sudtipos', use: '400 only, for the visitor’s own name' },
+];
+
+const marks = [
+  {
+    id: 'seal', name: 'The Seal', file: 'logo/seal.svg', C: SealMark, wide: false,
+    meaning: 'A wax seal closes an agreement. Stop The AI Race and STAIR around the rim; in the centre, the pause in brackets. Round, but stamped: an irregular wax edge, lettering, and no slash, so it reads as a seal and never as a prohibition sign.',
+    use: 'The stamp: CTAs, favicon, social avatar, stickers.',
+  },
+  {
+    id: 'bracket', name: 'The Bracket', file: 'logo/bracket.svg', C: BracketMark, wide: false,
+    meaning: 'In a draft treaty, square brackets hold text that is not yet agreed. Two pause bars in brackets: the pause is the clause still to be agreed. Not round, and legible at 16 px.',
+    use: 'Recommended primary mark, with the name set beside it in EB Garamond.',
+  },
+  {
+    id: 'title', name: 'The Title', file: 'logo/title.svg', C: TitleMark, wide: true,
+    meaning: 'The name set as the title of an instrument, between thick-and-thin rules, with a small seal pressed on the lower rule.',
+    use: 'Footers, banners, print, the end of a video.',
+  },
+  {
+    id: 'signature', name: 'The Signature line', file: 'logo/signature.svg', C: SignatureMark, wide: true,
+    meaning: 'The name written on a signature line, STAIR typed beneath, closed with a seal. The movement has signed; the line asks you to.',
+    use: 'Sign-offs: email footers, the last frame of a video, letters to the labs.',
+  },
+];
+
+const platePhotos = ['jul11-cohen-3', 'nov19-coxon', 'hungerstrike-day5'].map((k) => photo(k)!);
+const poster = url('/walking_poster.jpg');
+---
+<Layout title="Treaty: brand board" description="Treaty, a brand territory for Stop The AI Race: the site as the treaty it demands." current="brand" floating={false}>
+  <!-- Cover -->
+  <header class="tr-on-night bb-cover">
+    <Guilloche class="bb-cover__rosette" />
+    <div class="tr-wrap bb-cover__grid">
+      <div class="bb-cover__text">
+        <p class="tr-kicker"><b>Brand territory</b> Draft for review · {site.short}</p>
+        <h1 class="bb-cover__title">Treaty</h1>
+        <p class="bb-cover__lede">The treaty is the demand, so the brand is the treaty.</p>
+        <nav class="bb-contents" aria-label="Contents">
+          <ol>{contents.map(([k, label]) => <li><a href={`#${k}`}><span>({k})</span>{label}</a></li>)}</ol>
+        </nav>
+      </div>
+      <div class="bb-cover__seal"><SealMark aria-hidden="true" /></div>
+    </div>
+  </header>
+
+  <!-- (a) The idea -->
+  <section class="bb-sec" id="a" aria-labelledby="a-h">
+    <div class="tr-wrap tr-doc">
+      <div class="tr-doc__margin"><p class="bb-letter">(a)</p><h2 class="tr-h3" id="a-h">The idea</h2></div>
+      <div class="tr-doc__body bb-body">
+        <p class="bb-big">STAIR’s demand is an international AI treaty. Treaty makes the site that treaty, in draft and open for signature: each demand is a numbered article, the history is its preamble, every action is signed with a place and a date, and the only red is sealing wax.</p>
+        <p class="tr-read">It is the calm, institutional end of the range, the counterpoint to race control and handmade signs. The movement presents itself as the text it wants signed, and asks you to add your name to it.</p>
+        <div class="bb-five">
+          <p class="tr-kicker">The five-second logic</p>
+          <p class="bb-five__line"><span>Articles, signature lines, a wax seal</span><span aria-hidden="true">→</span><span>It’s a treaty being signed</span><span aria-hidden="true">→</span><span>They want a treaty, and I can sign</span></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- (b) Principles -->
+  <section class="bb-sec tr-on-vellum" id="b" aria-labelledby="b-h">
+    <div class="tr-wrap tr-doc">
+      <div class="tr-doc__margin"><p class="bb-letter">(b)</p><h2 class="tr-h3" id="b-h">Principles</h2></div>
+      <ol class="tr-doc__body bb-principles">
+        <li><p class="tr-artno">Article 1</p><h3>The demand is the document.</h3><p>Content takes the shape of a treaty: articles, recitals, annexes, signatures. The structure carries the message, so ornament never has to.</p></li>
+        <li><p class="tr-artno">Article 2</p><h3>Wax means act.</h3><p>Red appears only as sealing wax: on Join, RSVP and Sign, and on whatever is happening now. If everything were red, nothing would be urgent.</p></li>
+        <li><p class="tr-artno">Article 3</p><h3>Every action is signed.</h3><p>Events carry their place and date on a signature line; photographs carry a plate number and the photographer’s name. Nothing undated, nothing uncredited.</p></li>
+        <li><p class="tr-artno">Article 4</p><h3>Calm type, urgent facts.</h3><p>The voice is measured; the numbers are not. The day count, the next date and the next action always sit near the top.</p></li>
+        <li><p class="tr-artno">Article 5</p><h3>Only the real words.</h3><p>Articles quote the demands and the FAQ as written. No invented clauses, signatories, counts or quotes, ever.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- (c) Palette -->
+  <section class="bb-sec" id="c" aria-labelledby="c-h">
+    <div class="tr-wrap tr-doc">
+      <div class="tr-doc__margin">
+        <p class="bb-letter">(c)</p><h2 class="tr-h3" id="c-h">Palette</h2>
+        <p class="tr-note">The registry’s four colors stay. Six are added for roles they could not fill: a deeper night ink, a panel shade, a pressed and a light wax, and two text grays that pass AA. All of it departs from <code>@stair/brand</code>; the brand red #d62828 becomes sealing wax.</p>
+      </div>
+      <div class="tr-doc__body">
+        <ul class="bb-swatches">
+          {swatches.map((s) => (
+            <li class="bb-swatch">
+              <span class="bb-swatch__chip" style={`background: var(${s.v}); color: var(${s.dark ? '--tr-paper' : '--tr-ink'})`}><span>Aa</span></span>
+              <span class="bb-swatch__name">{s.name}</span>
+              <span class="tr-mono">{s.hex} · {s.v}</span>
+              <span class="bb-swatch__role">{s.role}</span>
+            </li>
+          ))}
+        </ul>
+        <h3 class="bb-sub">Text on background, WCAG 2.1</h3>
+        <table class="bb-table">
+          <thead><tr><th scope="col">Sample</th><th scope="col">Text / background</th><th scope="col">Ratio</th><th scope="col">Result</th><th scope="col">Used for</th></tr></thead>
+          <tbody>
+            {pairs.map(([fg, bg, use]) => {
+              const r = contrast(hex[fg], hex[bg]);
+              return (
+                <tr>
+                  <td><span class="bb-pair" style={`color: var(${fg}); background: var(${bg})`}>Article 1</span></td>
+                  <td>{nameOf(fg)} on {nameOf(bg)}</td>
+                  <td class="tr-mono">{r.toFixed(2)}:1</td>
+                  <td><span class:list={['bb-verdict', r >= 4.5 ? 'is-pass' : r >= 3 ? 'is-large' : 'is-fail']}>{verdict(r)}</span></td>
+                  <td>{use}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- (d) Type -->
+  <section class="bb-sec tr-on-vellum" id="d" aria-labelledby="d-h">
+    <div class="tr-wrap tr-doc">
+      <div class="tr-doc__margin">
+        <p class="bb-letter">(d)</p><h2 class="tr-h3" id="d-h">Type</h2>
+        <p class="tr-note">A book face for everything that is read, a typewriter for what is typed into the margins, and one hand for your own name.</p>
+      </div>
+      <div class="tr-doc__body bb-type">
+        <div class="bb-spec">
+          <p class="bb-spec__role tr-mono">Display · EB Garamond 500 · up to 156 px · tracking −3%</p>
+          <p class="bb-spec__display">Stop <em>The</em> AI Race</p>
+        </div>
+        <div class="bb-spec">
+          <p class="bb-spec__role tr-mono">Headings · EB Garamond 500 · 56 / 28 px</p>
+          <p class="tr-h2">What we are asking for, in three articles.</p>
+        </div>
+        <div class="bb-spec">
+          <p class="bb-spec__role tr-mono">Text · EB Garamond 400 and italic · 18–20 px / 1.5</p>
+          <p class="tr-read">{demands[0].long} {demands[2].long}</p>
+          <p class="tr-read"><em>Recalling</em> that about 400 people, including 12 coalition partners, marched on OpenAI, Anthropic and Google DeepMind;</p>
+        </div>
+        <div class="bb-spec">
+          <p class="bb-spec__role tr-mono">Spaced capitals · EB Garamond 600 · +14% tracking</p>
+          <p class="bb-spec__caps">Feature stories · The San Francisco Standard</p>
+        </div>
+        <div class="bb-spec">
+          <p class="bb-spec__role tr-mono">Clause numbers and dates · Courier Prime 400 · 13 px · +6%</p>
+          <p class="bb-spec__mono">Article 1 · San Francisco · Dec 17, 2026 · 5pm</p>
+        </div>
+        <div class="bb-spec">
+          <p class="bb-spec__role tr-mono">Signature · Mrs Saint Delafield 400 · only the visitor’s own name, as they type it</p>
+          <p class="bb-spec__hand">Your name</p>
+        </div>
+        <table class="bb-table bb-table--fonts">
+          <thead><tr><th scope="col">Family</th><th scope="col">Package</th><th scope="col">Imported</th><th scope="col">License</th></tr></thead>
+          <tbody>
+            {fonts.map((f) => (
+              <tr><td>{f.family}<br /><span class="bb-muted">{f.by}</span></td><td class="tr-mono">{f.pkg}@5.3.0</td><td>{f.use}</td><td>SIL Open Font License 1.1</td></tr>
+            ))}
+          </tbody>
+        </table>
+        <p class="tr-note">EB Garamond’s fontsource build has no small-caps or old-style-figure features, so labels are set as spaced capitals, not true small caps. All three are self-hosted; no font CDN.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- (e) Marks -->
+  <section class="bb-sec" id="e" aria-labelledby="e-h">
+    <div class="tr-wrap">
+      <header class="bb-sechead">
+        <p class="bb-letter">(e)</p><h2 class="tr-h3" id="e-h">Marks</h2>
+        <p class="tr-note">Four sketches, two of them not round. Type is outlined in the SVGs (EB Garamond), and the two colors are variables, so every mark recolors with <code>--treaty-logo-ink</code> and <code>--treaty-logo-wax</code>.</p>
+      </header>
+      <div class="bb-marks">
+        {marks.map((m, i) => { const C = m.C; return (
+          <article class:list={['bb-mark', m.wide && 'is-wide']}>
+            <header class="bb-mark__head">
+              <p class="tr-artno">Sketch {i + 1} · {m.file}</p>
+              <h3 class="bb-mark__name">{m.name}</h3>
+              <p class="bb-mark__meaning">{m.meaning}</p>
+              <p class="bb-mark__use tr-mono">{m.use}</p>
+            </header>
+            <div class="bb-mark__tiles">
+              <div class="bb-tile bb-tile--light"><C aria-hidden="true" class="bb-tile__big" /><span class="bb-tile__label tr-mono">On vellum</span></div>
+              <div class="bb-tile bb-tile--dark tr-on-night"><C aria-hidden="true" class="bb-tile__big" /><span class="bb-tile__label tr-mono">On night ink</span></div>
+            </div>
+            <div class="bb-mark__small">
+              <div class="bb-chip bb-chip--light"><C aria-hidden="true" class="bb-chip__svg" /><span class="tr-mono">32 px</span></div>
+              <div class="bb-chip bb-chip--dark tr-on-night"><C aria-hidden="true" class="bb-chip__svg" /><span class="tr-mono">32 px</span></div>
+              <div class="bb-chip bb-chip--light bb-mono-ink"><C aria-hidden="true" class="bb-chip__svg bb-chip__svg--md" /><span class="tr-mono">One color, ink</span></div>
+              <div class="bb-chip bb-chip--dark tr-on-night bb-mono-paper"><C aria-hidden="true" class="bb-chip__svg bb-chip__svg--md" /><span class="tr-mono">One color, vellum</span></div>
+              <div class="bb-chip bb-chip--light bb-mono-wax"><C aria-hidden="true" class="bb-chip__svg bb-chip__svg--md" /><span class="tr-mono">One color, wax</span></div>
+            </div>
+          </article>
+        ); })}
+      </div>
+      <div class="bb-lockup">
+        <p class="tr-kicker">Recommended lockup</p>
+        <div class="bb-lockup__row">
+          <div class="bb-lockup__light"><span class="tr-brand"><BracketMark aria-hidden="true" /><span class="tr-brand__name">{site.name}</span></span></div>
+          <div class="bb-lockup__dark tr-on-night"><span class="tr-brand"><BracketMark aria-hidden="true" /><span class="tr-brand__name">{site.name}</span></span></div>
+          <div class="bb-lockup__light"><a class="tr-btn tr-btn--wax" href={link('#sign')}><Seal />Join the movement</a></div>
+        </div>
+        <p class="tr-note">The Bracket with the name set beside it, the Seal on every call to act. The Title closes the page.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- (f) Motifs -->
+  <section class="bb-sec tr-on-vellum" id="f" aria-labelledby="f-h">
+    <div class="tr-wrap">
+      <header class="bb-sechead">
+        <p class="bb-letter">(f)</p><h2 class="tr-h3" id="f-h">Motifs</h2>
+        <p class="tr-note">Five devices borrowed from treaty drafting. Each one does a job on the page.</p>
+      </header>
+      <div class="bb-motifs">
+        <article class="bb-motif">
+          <p class="tr-artno">Motif 1</p>
+          <h3>Articles, and their brackets</h3>
+          <p class="bb-motif__job">The demands as numbered clauses, worded exactly as in the ask. Square brackets mark text not yet agreed.</p>
+          <div class="bb-sample tr-on-paper">
+            <p class="tr-artno">Article 1</p>
+            <p class="tr-article__title"><span class="tr-bracket">[</span>{demands[0].short}<span class="tr-bracket">]</span></p>
+            <p class="tr-article__text">{demands[0].long}</p>
+          </div>
+        </article>
+        <article class="bb-motif">
+          <p class="tr-artno">Motif 2</p>
+          <h3>Recitals</h3>
+          <p class="bb-motif__job">History as a treaty preamble: a typed date, an italic verb, the facts as recorded.</p>
+          <div class="bb-sample tr-on-night">
+            <div class="tr-recital is-now bb-recital">
+              <p class="tr-recital__date">{recital.date}</p>
+              <p class="tr-recital__text"><em>{recital.verb}</em> <Fragment set:html={recital.html} /></p>
+            </div>
+          </div>
+        </article>
+        <article class="bb-motif bb-motif--wide">
+          <p class="tr-artno">Motif 3</p>
+          <h3>Signature lines, with place and date</h3>
+          <p class="bb-motif__job">Every action sits on a line with its place and date typed beneath. Upcoming lines are empty, with the RSVP seal at the end. An action in progress has its day count written on the line in wax.</p>
+          <div class="bb-sample tr-on-paper bb-sample--events">
+            {live && <EventBlock event={live} />}
+            {call && <EventBlock event={call} />}
+          </div>
+        </article>
+        <article class="bb-motif">
+          <p class="tr-artno">Motif 4</p>
+          <h3>Marginal notes</h3>
+          <p class="bb-motif__job">A ruled margin in faint wax, with italic notes and a dagger. Notes explain the device, so the device never has to.</p>
+          <div class="bb-sample tr-on-paper">
+            <div class="bb-margin-demo">
+              <p class="tr-note">In a draft treaty, square brackets mark text that is not yet agreed.</p>
+              <p class="tr-read"><span class="tr-bracket">[</span>{demands[1].short}<span class="tr-bracket">]</span>. {demands[1].long}</p>
+            </div>
+          </div>
+        </article>
+        <article class="bb-motif">
+          <p class="tr-artno">Motif 5</p>
+          <h3>The seal on every call to act</h3>
+          <p class="bb-motif__job">Red only where you act. Rectangular buttons carry a small seal; the sign-up and the floating Join are seals.</p>
+          <div class="bb-sample tr-on-paper bb-seals">
+            <a class="tr-btn tr-btn--wax" href={link('#sign')}><Seal />Join the movement</a>
+            {rally?.data.rsvp && <a class="tr-btn tr-btn--wax tr-btn--sm" href={rally.data.rsvp} rel="noopener"><Seal />RSVP</a>}
+            <SealButton href={link('#sign')} label="Sign" />
+          </div>
+        </article>
+        <article class="bb-motif bb-motif--wide">
+          <p class="tr-artno">Supporting textures</p>
+          <h3>Ruled lines, laid paper, guilloche</h3>
+          <p class="bb-motif__job">The thick-and-thin rule opens each part. Faint laid lines texture the paper. Guilloche, the engraved pattern of passports and certificates, sits behind the title and around the sign-up. All CSS or SVG, no images.</p>
+          <div class="bb-textures">
+            <div class="bb-texture tr-on-paper"><div class="tr-rule"></div><span class="tr-mono">Thick-and-thin rule</span></div>
+            <div class="bb-texture tr-laid"><span class="tr-mono">Laid paper</span></div>
+            <div class="bb-texture tr-on-night bb-texture--rosette"><Guilloche /><span class="tr-mono">Rosette</span></div>
+            <div class="bb-texture tr-on-paper"><Guilloche kind="band" class="bb-band" /><span class="tr-mono">Band</span></div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- (g) Photographs -->
+  <section class="bb-sec" id="g" aria-labelledby="g-h">
+    <div class="tr-wrap">
+      <header class="bb-sechead">
+        <p class="bb-letter">(g)</p><h2 class="tr-h3" id="g-h">Photographs</h2>
+        <p class="tr-note">Plates, not posters. Natural color, never washed in the accent. Matted on vellum shade with a hairline, numbered in Courier, captioned in italic, credited in spaced capitals.</p>
+      </header>
+      <div class="bb-plates">
+        {platePhotos.map((p, i) => <Plate photo={p} n={i + 1} sizes="(min-width: 60em) 380px, 86vw" widths={[400, 760, 1100]} />)}
+      </div>
+      <div class="bb-heroshot">
+        <div class="bb-heroshot__img" style={`--tr-poster: url('${poster}')`} role="img" aria-label="The hero treatment applied to the walking video's poster frame"><span>Stop <em>The</em> AI Race</span></div>
+        <div>
+          <p class="tr-artno">The one exception</p>
+          <h3 class="tr-h3">The title page</h3>
+          <p class="tr-read">The walking video runs in grayscale under a night-ink veil, so type and the guilloche can sit on it. It is the only tinted image on the site, and it is a moving one: the document is drafted over the march.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- (h) Voice -->
+  <section class="bb-sec tr-on-vellum" id="h" aria-labelledby="h-h">
+    <div class="tr-wrap tr-doc">
+      <div class="tr-doc__margin">
+        <p class="bb-letter">(h)</p><h2 class="tr-h3" id="h-h">Voice</h2>
+        <p class="tr-note">Plain words up front, treaty words as framing. Every fact below is from the site’s content.</p>
+      </div>
+      <ol class="tr-doc__body bb-voice">
+        <li><p class="tr-artno">Hero</p><p class="bb-voice__line">On November 14, 1,000 of us marched in six countries for an AI Treaty. This is just the beginning.</p></li>
+        <li><p class="tr-artno">The ask</p><p class="bb-voice__line">What we are asking for, in three articles. <span class="tr-bracket">[</span>{demands[2].short}<span class="tr-bracket">]</span></p></li>
+        {live && <li><p class="tr-artno">Urgent</p><p class="bb-voice__line"><span class="tr-live"><DayCount event={live} /></span> outside Anthropic. Visitors are welcome during the day.</p></li>}
+        <li><p class="tr-artno">History</p><p class="bb-voice__line"><em>Noting</em> that about 1,000 people marched for an AI Treaty in 17 cities across 6 countries,</p></li>
+        <li><p class="tr-artno">Press</p><p class="bb-voice__line">Entered into the record.</p></li>
+        <li>
+          <p class="tr-artno">Calls to act</p>
+          <p class="bb-voice__ctas">
+            <span class="bb-cta">Join the movement</span>
+            <span class="bb-cta">Add your name</span>
+            {rally && <span class="bb-cta">RSVP: {rally.data.title}, {fmtDate(rally.data.start, { month: 'short', day: 'numeric' })}{rally.data.time && `, ${rally.data.time}`}</span>}
+            {call && <span class="bb-cta">{call.data.title}, {fmtDate(call.data.start, { month: 'short', day: 'numeric' })}: first-timers welcome</span>}
+          </p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- (i) Why it isn't generic -->
+  <section class="bb-sec" id="i" aria-labelledby="i-h">
+    <div class="tr-wrap tr-doc">
+      <div class="tr-doc__margin"><p class="bb-letter">(i)</p><h2 class="tr-h3" id="i-h">Why it isn’t generic</h2></div>
+      <div class="tr-doc__body">
+        <table class="bb-table bb-table--genre">
+          <thead><tr><th scope="col">The genre</th><th scope="col">Treaty</th></tr></thead>
+          <tbody>
+            <tr><td>Black background, one hot accent</td><td>Vellum is the page and ink blue is the type. Night ink is kept for the title page, the preamble and the signing. Red is sealing wax, rationed to calls to act and to what is happening now.</td></tr>
+            <tr><td>Condensed uppercase sans headlines</td><td>Mixed-case EB Garamond, a book face, with italic for recitals and notes. Capitals only small and spaced; dates typed in Courier Prime.</td></tr>
+            <tr><td>A round prohibition-sign logo</td><td>A seal with an irregular wax edge and lettering, and a non-round bracket mark. No ring-and-slash anywhere, and the slash is never used as an ornament.</td></tr>
+            <tr><td>Protest photos washed in the accent</td><td>Natural color, matted and numbered as plates, with the photographer’s name on every one.</td></tr>
+            <tr><td>Shouting as the register</td><td>The structure of the treaty STAIR is asking for: articles, recitals, annexes, signature lines. The form carries the demand, and the urgency comes from facts (a day count, a date), not volume.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- (j) Risks -->
+  <section class="bb-sec tr-on-night" id="j" aria-labelledby="j-h">
+    <div class="tr-wrap tr-doc">
+      <div class="tr-doc__margin"><p class="bb-letter">(j)</p><h2 class="tr-h3" id="j-h">Risks and weaknesses</h2></div>
+      <ol class="tr-doc__body bb-risks">
+        <li><h3>Too calm.</h3><p>It can read as a think tank, a law firm or an NGO report. Urgency rests on the wax day count, the In progress line and the next date; if they go stale or get cut, the page falls asleep.</p></li>
+        <li><h3>Navy, cream and red can read as American.</h3><p>Awkward for a movement marching in six countries for an international treaty. Keep red rare, and never set red and navy side by side in stripes.</p></li>
+        <li><h3>Treaty words can confuse.</h3><p>Recitals, annexes and “in witness whereof” are framing; every one sits beside a plain heading. Test with newcomers before keeping any of them.</p></li>
+        <li><h3>The marks have soft spots.</h3><p>At small sizes the pause bars can read as a media pause button, and the bracket as “[II]”. The Title and Signature marks are too wide for anything small.</p></li>
+        <li><h3>Garamond on screens.</h3><p>A small x-height means body text must stay at 18 px or more, and the fontsource build has no true small caps.</p></li>
+        <li><h3>A neighbor of Broadsheet.</h3><p>At a glance both are serif on cream. The difference is structure (a document, not a newspaper) and the seal, so the structure has to stay visible.</p></li>
+        <li><h3>Small gimmicks.</h3><p>The script font for your name and the typewriter mono can tip into cute or retro. Both are easy to drop.</p></li>
+        <li><h3>Photos lose heat.</h3><p>Without a color wash, the crowd’s energy depends on strong photography.</p></li>
+      </ol>
+    </div>
+  </section>
+</Layout>

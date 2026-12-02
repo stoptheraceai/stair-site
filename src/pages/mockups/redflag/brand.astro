@@ -1,0 +1,501 @@
+---
+// Red Flag brand board: the idea, principles, palette, type, logo sketches, motifs, photo
+// treatment, voice, why it isn't generic, and its risks. Live components, real content.
+import '../../../directions/redflag/brand.css';
+import Layout from '../../../directions/redflag/Layout.astro';
+import Logo from '../../../directions/redflag/components/Logo.astro';
+import type { LogoName } from '../../../directions/redflag/logos';
+import Kicker from '../../../directions/redflag/components/Kicker.astro';
+import EventRow from '../../../directions/redflag/components/EventRow.astro';
+import DayCounter from '../../../directions/redflag/components/DayCounter.astro';
+import Photo from '../../../directions/redflag/components/Photo.astro';
+import { getEvents, fmtDate, fmtRange, isOngoing } from '../../../lib/content';
+import { linker } from '../../../lib/url';
+import { ID, contrast, grade, palette, pos } from '../../../directions/redflag/lib';
+
+const link = linker(ID);
+const { upcoming } = await getEvents();
+const ongoing = upcoming.find(isOngoing);
+const dated = upcoming.filter((e) => !isOngoing(e));
+const next = dated[0];
+
+const sections = [
+  ['a', 'idea', 'The idea'],
+  ['b', 'principles', 'Principles'],
+  ['c', 'palette', 'Palette'],
+  ['d', 'type', 'Type'],
+  ['e', 'logo', 'Logo'],
+  ['f', 'motifs', 'Motifs'],
+  ['g', 'photo', 'Photos'],
+  ['h', 'voice', 'Voice'],
+  ['i', 'generic', 'Not generic'],
+  ['j', 'risks', 'Risks'],
+] as const;
+
+// ---- palette and contrast ----
+const sw = (name: string) => palette.find((p) => p.name === name)!;
+const white = { name: 'White', hex: '#FFFFFF', varName: '--rf-on-red', role: '' };
+const col = (name: string) => (name === 'White' ? white : sw(name));
+const chipInk = (hex: string) => (contrast(hex, '#F4F4F1') >= contrast(hex, '#1C1D1F') ? 'var(--rf-white)' : 'var(--rf-asphalt)');
+const pairs: [string, string, string][] = [
+  ['Signal white', 'Asphalt', 'Body text and headlines'],
+  ['Gravel', 'Asphalt', 'Secondary text and labels'],
+  ['Lamp red', 'Asphalt', 'Red text on dark'],
+  ['Caution yellow', 'Asphalt', 'Focus ring, “now” marker'],
+  ['Flag red', 'Asphalt', 'Flag fields and large type only'],
+  ['Signal white', 'Tarmac', 'Text on raised rows'],
+  ['Gravel', 'Tarmac', 'Secondary text on raised rows'],
+  ['Lamp red', 'Pit wall', 'LED numerals'],
+  ['White', 'Flag red', 'Button labels, status bar'],
+  ['Signal white', 'Flag red', 'Large type on flag fields'],
+  ['Asphalt', 'Signal white', 'Text on paper sections'],
+  ['Kerb', 'Signal white', 'Secondary text on paper'],
+  ['Flag red', 'Signal white', 'Red text and links on paper'],
+  ['Asphalt', 'Caution yellow', '“Happening now” chip'],
+  ['Caution yellow', 'Flag red', 'Focus ring on red (needs 3:1)'],
+  ['Caution yellow', 'Signal white', 'Never'],
+];
+const rows = pairs.map(([fg, bg, use]) => {
+  const ratio = contrast(col(fg).hex, col(bg).hex);
+  return { fg: col(fg), bg: col(bg), use, ratio, grade: grade(ratio) };
+});
+
+// ---- logo sketches ----
+const logos: { name: LogoName; title: string; file: string; meaning: string; pick?: boolean }[] = [
+  {
+    name: 'flag-at-the-line',
+    title: 'A · Flag at the line',
+    file: 'flag-at-the-line.svg',
+    meaning: 'A red flag on a pole, planted on the stop line: the race stops here. The line is what makes it ours rather than a generic flag icon.',
+    pick: true,
+  },
+  {
+    name: 'stop-block',
+    title: 'B · Stop block',
+    file: 'stop-block.svg',
+    meaning: 'The flag seen head-on as a solid block on a stick: a signal panel, a stop paddle and a protest placard at once, like the stop sign Elliot holds outside Anthropic.',
+  },
+  {
+    name: 'five-lamps',
+    title: 'C · Five lamps, held',
+    file: 'five-lamps.svg',
+    meaning: 'A race-control light panel with every lamp lit. At a start the lights go out and the race goes; ours stay on. Square lamps, because the identity has no circles.',
+  },
+  {
+    name: 'stair-flag-wordmark',
+    title: 'D · STAIR, flagged',
+    file: 'stair-flag-wordmark.svg',
+    meaning: 'Our initials drawn like road paint, one stroke weight throughout. The I is the flagpole and flies the flag over the R. For the footer, banners and merch.',
+  },
+];
+
+// ---- voice: every line is built from a content file ----
+const voice = [
+  { kind: 'Headline', html: 'About 1,000 of us marched for an AI treaty. 17 cities, 6 countries.', src: 'events/2026-11-14-march-for-an-ai-treaty.md' },
+  { kind: 'Headline', html: '', live: true, src: 'events/2026-11-23-hunger-strike.md (day computed from start)' },
+  { kind: 'Headline', html: 'Over 200 people outside Anthropic. One demand: ban recursive self-improvement.', src: 'events/2026-11-19-ban-rsi-rally.md' },
+  { kind: 'Headline', html: 'Eight weeks at OpenAI’s entrance. Then Altman and Amodei called for pacing, and we stopped.', src: 'events/2026-07-22-occupy-openai.md' },
+  { kind: 'CTA', html: 'Rally at Anthropic, December 17, 5pm. Bring a sign, bring a friend.', src: 'events/2026-12-17-anthropic-rally.md' },
+  { kind: 'CTA', html: 'Mass call, December 8. Hear what’s next and find your role.', src: 'events/2026-12-08-mass-call.md' },
+];
+---
+<Layout title="Red Flag · brand board" description="Brand territory: race control for the AI race. A red flag stops the race." float={false} localJoin={false}>
+  <!-- Masthead -->
+  <section class="rf-pagehead rf-lanes" aria-labelledby="page-title" data-rf-top>
+    <div class="rf-wrap">
+      <Kicker n="RF">Brand territory · grows out of Night March</Kicker>
+      <h1 class="rf-h1 rf-pagehead__title" id="page-title">Red Flag</h1>
+      <p class="rf-lede rf-pagehead__lede">Race control for the AI race. A brand board for judging the territory by eye: every swatch, mark and component below is live, and every number comes from the site’s content.</p>
+      <nav class="bb-toc" aria-label="Brand board sections">
+        {sections.map(([l, id, label]) => <a href={`#${id}`}><b>{l.toUpperCase()}</b>{label}</a>)}
+      </nav>
+      <p class="rf-actions" style="margin-top: 2rem">
+        <a class="rf-btn rf-btn--flag" href={link()}>See the home page <span class="rf-arrow" aria-hidden="true">→</span></a>
+        <a class="rf-more" href={link('events/')}>See the events page <span class="rf-arrow" aria-hidden="true">→</span></a>
+      </p>
+    </div>
+  </section>
+
+  <!-- (a) The idea -->
+  <section class="rf-section" id="idea" aria-labelledby="idea-title">
+    <div class="rf-wrap">
+      <div class="rf-head">
+        <Kicker n="A">The idea</Kicker>
+        <h2 class="rf-h2" id="idea-title">A red flag stops the race. We are the red flag.</h2>
+      </div>
+      <div class="bb-grid-2">
+        <p class="bb-big">In motor racing, officials stop a race by waving a red flag. Every car slows, <em>nobody gains a place</em>, and nothing restarts until the track is safe.</p>
+        <div class="rf-prose">
+          <p>That is the conditional pause in one picture: STAIR first marched to ask each lab CEO to commit to pause if every other major lab does the same. Everyone stops at once, so no one loses by stopping.</p>
+          <p>Stop The AI Race is that flag, held up to the AI labs. The identity borrows race control’s kit, the flags, lamps, timing boards and painted lines, and never the cars.</p>
+        </div>
+      </div>
+
+      <h3 class="bb-sub">The five-second logic</h3>
+      <ol class="bb-logic">
+        <li class="bb-logic__step">
+          <div class="bb-logic__art" aria-hidden="true"><div class="bb-lanes-art"><span style="left: 14%; top: 8%"></span><span style="left: 44%; top: 41%"></span><span style="left: 70%; top: 74%"></span></div></div>
+          <div><h3>The labs are racing</h3><p>Three lanes, nobody slowing down.</p></div>
+        </li>
+        <li class="bb-logic__step">
+          <div class="bb-logic__art" aria-hidden="true"><Logo name="flag-at-the-line" /></div>
+          <div><h3>Out comes the red flag</h3><p>The one signal everyone already knows.</p></div>
+        </li>
+        <li class="bb-logic__step">
+          <div class="bb-logic__art" aria-hidden="true"><div class="bb-stopline-cars"><span></span><span></span><span></span></div><div class="bb-stopline"></div></div>
+          <div><h3>Everyone stops, together</h3><p>Same line, same moment, no one gains.</p></div>
+        </li>
+      </ol>
+
+      <h3 class="bb-sub">Why only STAIR can own it</h3>
+      <ul class="bb-own">
+        <li><h4>The race is in our name</h4><p>“Stop The AI Race.” A red flag is the one signal in the world that means exactly that, and it is procedural and nonviolent by definition.</p></li>
+        <li><h4>Our people already carry it</h4><p>Elliot Callender’s hunger strike started with a stop sign on a stick and a chalkboard reading “Hunger Strike Day 1.” They become the stop block and the day counter.</p></li>
+        <li><h4>We march on painted lanes</h4><p>The walking video on the homepage is a march down a lane-marked street. Lane lines and stop lines are already in our footage.</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- (b) Principles -->
+  <section class="rf-section rf-paper" id="principles" aria-labelledby="principles-title">
+    <div class="rf-wrap">
+      <div class="rf-head">
+        <Kicker n="B">Principles</Kicker>
+        <h2 class="rf-h2" id="principles-title">Five rules for race control</h2>
+      </div>
+      <ol class="bb-principles">
+        <li><span class="rf-slot" aria-hidden="true">01</span><h3>Stop, don’t speed</h3><p>Everything sits still and upright. No italics, speed lines, motion blur, carbon fibre, tyre marks, cars or checkered flags. The checkered flag means the race finished; ours means it stopped.</p></li>
+        <li><span class="rf-slot" aria-hidden="true">02</span><h3>Race control, not the race</h3><p>We borrow the officials’ kit: flags, lamps, timing boards, bulletins and painted lines. Never drivers, teams, sponsors, podiums or trophies, and no racing series’ marks.</p></li>
+        <li><span class="rf-slot" aria-hidden="true">03</span><h3>Red is a field, not a glow</h3><p>Flag red appears as solid blocks that stop the eye: the status bar, the buttons, the sign-up. Never a tint over people, never neon, never a gradient.</p></li>
+        <li><span class="rf-slot" aria-hidden="true">04</span><h3>Every number is real</h3><p>Tabular figures, all from the content files. If we don’t have the number, the cell stays empty. The day counter is computed from the start date, never typed.</p></li>
+        <li><span class="rf-slot" aria-hidden="true">05</span><h3>People in true color</h3><p>Photos stay as they were taken. The system frames them with a documentary caption on a red stop line; it never paints over the people in them.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- (c) Palette -->
+  <section class="rf-section" id="palette" aria-labelledby="palette-title">
+    <div class="rf-wrap">
+      <div class="rf-head rf-head--split">
+        <Kicker n="C">Palette</Kicker>
+        <h2 class="rf-h2" id="palette-title">Asphalt, paint and one flag</h2>
+        <p class="bb-note">All new: none of these are @stair/brand tokens.</p>
+      </div>
+      <ul class="bb-swatches" role="list">
+        {palette.map((s) => (
+          <li class="bb-swatch">
+            <div class="bb-swatch__chip" style={`background: var(${s.varName}); color: ${chipInk(s.hex)}`}><span>{s.hex}</span><span>{s.varName.replace('--rf-', '')}</span></div>
+            <div class="bb-swatch__body">
+              <p class="bb-swatch__name">{s.name}</p>
+              <p class="bb-swatch__meta">{s.hex} · var({s.varName})</p>
+              <p class="bb-swatch__role">{s.role}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <p class="bb-note" style="margin-top: 1.25rem">Why #D42A06 and not the registry’s #E10600: that hex is commonly listed as Formula 1’s brand red, and today’s #D62828 is the genre’s red. #D42A06 is a warmer signal red that still carries white text at AA.</p>
+
+      <h3 class="bb-sub">Which pairs pass WCAG AA</h3>
+      <div class="bb-table-wrap">
+        <table class="bb-table">
+          <thead><tr><th scope="col">Sample</th><th scope="col">Text on ground</th><th scope="col">Ratio</th><th scope="col">Grade</th><th scope="col">Use</th></tr></thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr>
+                <td><span class="bb-pair" style={`background: var(${r.bg.varName}); color: var(${r.fg.varName})`}>Aa · 1,000</span></td>
+                <th scope="row">{r.fg.name} on {r.bg.name}</th>
+                <td class="num">{r.ratio.toFixed(2)}:1</td>
+                <td><span class:list={['bb-grade', r.grade === 'Fail' && 'bb-grade--fail']}>{r.grade}</span></td>
+                <td>{r.use}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="bb-note" style="margin-top: 1rem">AA needs 4.5:1 for body text and 3:1 for large text (24px, or 19px bold) and for focus rings and other UI. Ratios are computed from the hex values when the page builds.</p>
+    </div>
+  </section>
+
+  <!-- (d) Type -->
+  <section class="rf-section rf-paper" id="type" aria-labelledby="type-title">
+    <div class="rf-wrap">
+      <div class="rf-head">
+        <Kicker n="D">Type</Kicker>
+        <h2 class="rf-h2" id="type-title">Wide, legible, tabular</h2>
+      </div>
+      <div class="bb-type">
+        <div class="bb-type__row">
+          <div class="bb-type__meta">
+            <h3>Display</h3>
+            <dl>
+              <dt>Face</dt><dd>Archivo, width 125%, weight 760–800</dd>
+              <dt>Package</dt><dd>@fontsource-variable/archivo</dd>
+              <dt>License</dt><dd>SIL OFL 1.1</dd>
+              <dt>Case</dt><dd>Sentence case, always</dd>
+            </dl>
+          </div>
+          <div>
+            <p class="bb-spec-display">Stop The AI Race</p>
+            <p class="bb-spec-display">Rally at Anthropic, December 17</p>
+            <p class="bb-spec-compare" aria-label="Archivo at three widths"><span>Width 100%</span><span>Width 112%</span><span>Width 125%</span></p>
+          </div>
+        </div>
+        <div class="bb-type__row">
+          <div class="bb-type__meta">
+            <h3>Text</h3>
+            <dl>
+              <dt>Face</dt><dd>Atkinson Hyperlegible Next, 400 and 700</dd>
+              <dt>Package</dt><dd>@fontsource-variable/atkinson-hyperlegible-next</dd>
+              <dt>License</dt><dd>SIL OFL 1.1</dd>
+              <dt>Why</dt><dd>Drawn by the Braille Institute for low-vision readers: signage logic, read once and under stress</dd>
+            </dl>
+          </div>
+          <div>
+            <p class="bb-spec-text">{ongoing?.data.summary ?? 'Elliot Callender has been on hunger strike outside Anthropic since November 23, asking Anthropic to stop recursive self-improvement and warn its users.'}</p>
+            <p class="bb-spec-text">Body 16–18px, line height 1.6, measure 60–65 characters. Distinct I, l and 1; open counters on 3, 6, 8 and 9.</p>
+          </div>
+        </div>
+        <div class="bb-type__row">
+          <div class="bb-type__meta">
+            <h3>Data and labels</h3>
+            <dl>
+              <dt>Face</dt><dd>Atkinson Hyperlegible Mono, 500 and 700</dd>
+              <dt>Package</dt><dd>@fontsource-variable/atkinson-hyperlegible-mono</dd>
+              <dt>License</dt><dd>SIL OFL 1.1</dd>
+              <dt>Use</dt><dd>Dates, positions, results, labels. Capitals only here, small and tracked</dd>
+            </dl>
+          </div>
+          <div>
+            <pre class="bb-spec-mono">{dated.map((e, i) => `${pos(i)}  ${fmtDate(e.data.start, { weekday: 'short' }).toUpperCase()} ${fmtDate(e.data.start, { day: '2-digit', month: 'short' }).toUpperCase()}  ${e.data.title}\n`).join('')}<b>{'RESULT  ~1,000 people · 17 cities · 6 countries'}</b></pre>
+          </div>
+        </div>
+        <div class="bb-type__row">
+          <div class="bb-type__meta">
+            <h3>LED numerals</h3>
+            <dl>
+              <dt>Face</dt><dd>Doto, weight 800, square dots</dd>
+              <dt>Package</dt><dd>@fontsource-variable/doto</dd>
+              <dt>License</dt><dd>SIL OFL 1.1</dd>
+              <dt>Use</dt><dd>Counters only, 32px and up. Never for words longer than “Day”</dd>
+            </dl>
+          </div>
+          <div class="bb-spec-led">
+            {ongoing && <DayCounter event={ongoing} size="md" />}
+            <p class="bb-spec-led__set" aria-label="Doto numerals zero to nine">0123456789</p>
+          </div>
+        </div>
+      </div>
+      <h3 class="bb-sub">Scale</h3>
+      <div class="bb-table-wrap">
+        <table class="bb-table bb-scale">
+          <thead><tr><th scope="col">Role</th><th scope="col">Size</th><th scope="col">Face</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Hero</th><td class="num">40 → 140px (10.4vw)</td><td>Archivo 800 · 125% · line 0.92</td></tr>
+            <tr><th scope="row">Page title (h1)</th><td class="num">36 → 88px</td><td>Archivo 760 · 125% · line 1.04</td></tr>
+            <tr><th scope="row">Section (h2)</th><td class="num">28 → 56px</td><td>Archivo 760 · 125%</td></tr>
+            <tr><th scope="row">Item (h3)</th><td class="num">18 → 22px</td><td>Archivo 760 · 112%</td></tr>
+            <tr><th scope="row">Lede / body</th><td class="num">18–22 / 16–18px</td><td>Atkinson Hyperlegible Next 400</td></tr>
+            <tr><th scope="row">Label</th><td class="num">12px · +0.08em · caps</td><td>Atkinson Hyperlegible Mono 600</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- (e) Logo -->
+  <section class="rf-section" id="logo" aria-labelledby="logo-title">
+    <div class="rf-wrap">
+      <div class="rf-head rf-head--split">
+        <Kicker n="E">Logo sketches</Kicker>
+        <h2 class="rf-h2" id="logo-title">A flag, not a ring</h2>
+        <p class="bb-note">SVG files in src/directions/redflag/logo/</p>
+      </div>
+      <div class="bb-logos">
+        {logos.map((l) => (
+          <article class="bb-logo" aria-labelledby={`logo-${l.name}`}>
+            <div class="bb-logo__big">
+              <div class="bb-tile bb-tile--dark"><Logo name={l.name} label={`${l.title} on asphalt`} /></div>
+              <div class="bb-tile bb-tile--light"><Logo name={l.name} label={`${l.title} on signal white`} /></div>
+            </div>
+            <div class="bb-logo__small">
+              <div class="bb-tile bb-tile--dark"><Logo name={l.name} /><small>32px dark</small></div>
+              <div class="bb-tile bb-tile--light"><Logo name={l.name} /><small>32px light</small></div>
+              <div class="bb-tile bb-tile--red"><Logo name={l.name} /><small>One color</small></div>
+              <div class="bb-tile bb-tile--ink"><Logo name={l.name} /><small>One color</small></div>
+            </div>
+            <div class="bb-logo__info">
+              <h3 id={`logo-${l.name}`}>{l.title} {l.pick && <span class="rf-chip">Pick</span>}</h3>
+              <p>{l.meaning}</p>
+              <p><code>logo/{l.file}</code></p>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- (f) Motifs -->
+  <section class="rf-section rf-pitlane" id="motifs" aria-labelledby="motifs-title">
+    <div class="rf-wrap">
+      <div class="rf-head">
+        <Kicker n="F">Motifs</Kicker>
+        <h2 class="rf-h2" id="motifs-title">Five devices that carry the system</h2>
+      </div>
+      <div class="bb-motifs">
+        <div class="bb-motif">
+          <div><h3><span class="rf-slot" aria-hidden="true">01</span>The flag panel</h3><p>A solid red block on a pole. Every primary button is a small flag; the sign-up is a whole one. The pole is a 6px bar in the ground’s ink.</p></div>
+          <div class="bb-demo bb-demo--row">
+            <a class="rf-btn rf-btn--flag" href={link('#join')}>Join the movement <span class="rf-arrow" aria-hidden="true">→</span></a>
+            <div class="bb-flagblock" aria-hidden="true">Stop.</div>
+          </div>
+        </div>
+        <div class="bb-motif">
+          <div><h3><span class="rf-slot" aria-hidden="true">02</span>The status bar</h3><p>How a timing screen announces a red flag: a full-width red bar with what’s happening now and next. It closes the hero.</p></div>
+          <div class="bb-demo">
+            <div class="rf-status bb-mini-status">
+              <div class="rf-status__inner">
+                <p class="rf-status__item rf-status__flag"><Logo name="flag-at-the-line" />Red flag</p>
+                {ongoing && <p class="rf-status__item"><span class="rf-status__k">Now · <span data-rf-day-text={ongoing.data.start.toISOString()}>{fmtRange(ongoing)}</span></span><span class="rf-status__v">{ongoing.data.title}</span></p>}
+                {next && <p class="rf-status__item"><span class="rf-status__k">Next · {fmtDate(next.data.start, { month: 'short', day: 'numeric' })}</span><span class="rf-status__v">{next.data.title}</span></p>}
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="bb-motif">
+          <div><h3><span class="rf-slot" aria-hidden="true">03</span>The timing tower</h3><p>Events as a timing list: position, date, action, and a right-hand column for the RSVP or, once it’s done, the result. A colored strip is the row’s flag: red for in person, white for online, yellow for now.</p></div>
+          <div class="bb-demo">
+            <ol class="rf-tower">{upcoming.slice(0, 2).map((e, i) => <EventRow event={e} n={pos(i)} />)}</ol>
+          </div>
+        </div>
+        <div class="bb-motif">
+          <div><h3><span class="rf-slot" aria-hidden="true">04</span>Lamps and counters</h3><p>Race-control hardware on a pit-wall panel. The LED counter is the chalkboard’s “Day 1,” computed live; without JavaScript it reads the start date. Five square lamps carry the timeline and stay lit.</p></div>
+          <div class="bb-demo bb-demo--row">
+            {ongoing && <DayCounter event={ongoing} size="sm" />}
+            <div class="bb-lamps" aria-hidden="true"><span style="background: var(--rf-caution)"></span><span></span><span></span><span></span><span></span></div>
+          </div>
+        </div>
+        <div class="bb-motif">
+          <div><h3><span class="rf-slot" aria-hidden="true">05</span>Painted marks</h3><p>Road paint in signal white: the grid box that numbers each section, dashed lane lines down the page edges, and the solid stop line that opens the footer.</p></div>
+          <div class="bb-demo bb-marks">
+            <p class="rf-kicker"><span class="rf-slot" aria-hidden="true">03</span><span>Grid box + label</span></p>
+            <div class="bb-marks__lanes" aria-hidden="true"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- (g) Photo treatment -->
+  <section class="rf-section rf-paper" id="photo" aria-labelledby="photo-title">
+    <div class="rf-wrap">
+      <div class="rf-head">
+        <Kicker n="G">Photo treatment</Kicker>
+        <h2 class="rf-h2" id="photo-title">True color, captioned like a record</h2>
+      </div>
+      <div class="bb-photos">
+        <Photo name="hungerstrike-day5" ratio="4 / 5" position="50% 35%" widths={[400, 640, 900]} sizes="(min-width: 900px) 25vw, 100vw" />
+        <Photo name="jul11-bujalski-2" ratio="3 / 2" widths={[480, 800, 1200]} sizes="(min-width: 900px) 37vw, 100vw" />
+        <Photo name="nov19-banrsi-signs" ratio="3 / 2" widths={[480, 800, 1200]} sizes="(min-width: 900px) 37vw, 100vw" />
+      </div>
+      <ul class="bb-rules">
+        <li>Keep the photographer’s color. A light touch only: saturation 94%, contrast 103%.</li>
+        <li>Every photo sits on a red stop line with a mono caption: place, date, then the credit, always.</li>
+        <li>Crop to 3:2 or 4:5. Faces and signs stay inside the frame; never crop a sign’s words.</li>
+        <li>Dark scrims only where type sits on a photo, and always asphalt, never red.</li>
+      </ul>
+      <div class="bb-grid-2" style="margin-top: 2.5rem; align-items: center">
+        <div class="bb-dont">
+          <span class="bb-dont__x">Not this</span>
+          <Photo name="nov19-crowd" ratio="3 / 2" widths={[480, 800]} sizes="(min-width: 900px) 45vw, 100vw" />
+        </div>
+        <ul class="bb-rules" style="grid-template-columns: 1fr; margin-top: 0">
+          <li class="no">No red wash, duotone or tint over people. That is the genre’s move, and it turns a crowd of individuals into a graphic.</li>
+          <li class="no">No grain, glitch or scan-line filters on photos. Texture belongs to the asphalt ground, not to people.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- (h) Voice -->
+  <section class="rf-section" id="voice" aria-labelledby="voice-title">
+    <div class="rf-wrap">
+      <div class="rf-head">
+        <Kicker n="H">Voice</Kicker>
+        <h2 class="rf-h2" id="voice-title">Calm, because it’s official</h2>
+      </div>
+      <div class="bb-voice">
+        {voice.map((v) => (
+          <blockquote class:list={['bb-line', v.kind === 'CTA' && 'bb-line--cta']}>
+            {v.live && ongoing ? (
+              <q>Outside Anthropic. <span data-rf-day-text={ongoing.data.start.toISOString()}>{fmtRange(ongoing)}</span>.</q>
+            ) : (
+              <q>{v.html}</q>
+            )}
+            <footer><span>{v.kind}</span><span>Source: src/content/{v.src}</span></footer>
+          </blockquote>
+        ))}
+      </div>
+      <div class="bb-dodont">
+        <div>
+          <h3 class="rf-h3">Say</h3>
+          <ul class="bb-rules" style="grid-template-columns: 1fr">
+            <li>What happened, where, when and how many, in that order.</li>
+            <li>Short status words in labels: Red flag, Now, Next, Results.</li>
+            <li>People by name when they’re the story: Elliot, not “a striker.”</li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="rf-h3">Don’t say</h3>
+          <ul class="bb-rules" style="grid-template-columns: 1fr">
+            <li class="no">Racing slang in human stories: pole position, lights out, pit stop, lap of honour.</li>
+            <li class="no">Milestone cheers on the hunger strike. The counter counts; it never celebrates.</li>
+            <li class="no">Speed words for ourselves: we don’t “accelerate” or “race ahead.”</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- (i) Why it isn't generic -->
+  <section class="rf-section rf-paper" id="generic" aria-labelledby="generic-title">
+    <div class="rf-wrap">
+      <div class="rf-head">
+        <Kicker n="I">Why it isn’t generic</Kicker>
+        <h2 class="rf-h2" id="generic-title">Out of the genre, on purpose</h2>
+      </div>
+      <div class="bb-table-wrap">
+        <table class="bb-table bb-vs">
+          <thead><tr><th scope="col">The genre does</th><th scope="col">Red Flag does</th></tr></thead>
+          <tbody>
+            <tr><td>Black ground, one hot accent</td><td><strong>Two grounds and a flag.</strong>Asphalt charcoal and signal-white paper alternate down the page; red arrives as solid fields; yellow only means “now” or “you are here.”</td></tr>
+            <tr><td>Condensed uppercase headlines</td><td><strong>Wide, sentence case.</strong>Archivo at 125% width reads calm and official. Capitals live only in small mono labels, the way a timing screen uses them.</td></tr>
+            <tr><td>A round prohibition sign</td><td><strong>A rectangular flag, and no circles anywhere.</strong>Lamps, LED dots, chips, bullets and buttons are all square.</td></tr>
+            <tr><td>Protest photos washed in the accent</td><td><strong>True color with a documentary caption.</strong>Place, date and photographer on a red stop line, like a press record.</td></tr>
+            <tr><td>Slogans as the main voice</td><td><strong>Data as the main voice.</strong>Timing towers, results columns and a day counter put dates and numbers first, and every one is sourced.</td></tr>
+            <tr><td>An idea any campaign could use</td><td><strong>An idea only we can use.</strong>The race is in our name, and stopping a race has its own universal, nonviolent signal.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- (j) Risks -->
+  <section class="rf-section" id="risks" aria-labelledby="risks-title">
+    <div class="rf-wrap">
+      <div class="rf-head">
+        <Kicker n="J">Risks and weaknesses</Kicker>
+        <h2 class="rf-h2" id="risks-title">Where this could go wrong</h2>
+      </div>
+      <ol class="bb-risks">
+        <li><div><h3>It could read as a motorsport fan brand</h3><p>Wide type, red and timing graphics are close to race broadcast graphics. The guardrails are strict: no italics, speed lines, cars, checkered flags or series marks, and racing words only in labels. If a page starts to feel fun, it has drifted.</p></div></li>
+        <li><div><h3>A lone red flag is also a political symbol</h3><p>A plain red flag on a pole has long been a flag of labour and socialist movements, and STAIR has marched in six countries. Sketch A’s stop line, the timing context and sketches B and D reduce that reading; it needs testing with people outside the movement.</p></div></li>
+        <li><div><h3>Five red lights point at a start</h3><p>At a race start the five lights go out and the cars go. Holding them on is our twist, but some will read “about to start.” Sketch C is the weakest mark for this reason; keep the lamps to the timeline.</p></div></li>
+        <li><div><h3>The metaphor is a sport; the stakes aren’t</h3><p>A hunger strike is a person’s health. Counting its days on an LED panel can feel like a scoreboard if the copy around it isn’t careful. Keep the counter factual and the words human.</p></div></li>
+        <li><div><h3>A flag is also the “report” icon</h3><p>At 16–32px a flag on a pole looks like the report-content glyph in every app. The stop line helps; sketch B or D may be the better favicon.</p></div></li>
+        <li><div><h3>Wide type is expensive on phones</h3><p>At 125% width, headlines wrap fast at 375px. Copy has to stay short, and long event titles drop to 112% width.</p></div></li>
+        <li><div><h3>The red is tuned to the edge</h3><p>White on #D42A06 passes AA at 5.1:1 (4.6:1 with signal white). Lighten it and buttons fail; and red text on asphalt fails, so dark grounds use lamp red for text.</p></div></li>
+        <li><div><h3>Dot-matrix can look like a novelty</h3><p>Doto is charming at counter sizes and gimmicky anywhere else. It stays on numerals of 32px and up.</p></div></li>
+      </ol>
+    </div>
+  </section>
+</Layout>

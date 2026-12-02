@@ -1,0 +1,21 @@
+---
+// The hunger strike's sandwich board, redrawn. The day count is computed in the browser (Layout's inline script)
+// from the event's start date; without JS the board shows the fmtRange text ("Since Nov 23").
+import { fmtRange, type Event } from '../../lib/content';
+import { isoDay } from './lib';
+
+interface Props {
+  event: Event;
+  demand?: string; // the last line, as chalked on the real board
+  class?: string;
+}
+const { event: e, demand = 'Ban RSI', class: className } = Astro.props;
+---
+<div class:list={['hm-chalk', className]} data-day-since={isoDay(e.data.start)}>
+  <p class="hm-chalk__line hm-chalk__kicker hm-chalk__chalky">Hunger strike</p>
+  <p class="hm-chalk__count">
+    <span class="hm-chalk__line hm-chalk__day hm-chalk__chalky">Day <span data-day-n></span></span>
+    <span class="hm-chalk__since">{fmtRange(e)}</span>
+  </p>
+  <p class="hm-chalk__line hm-chalk__demand hm-chalk__chalky">{demand}</p>
+</div>

@@ -1,0 +1,520 @@
+---
+// Brand board for the Made by Hand territory: idea, principles, palette, type, logo, motifs, photos, voice, and honesty.
+import Layout from '../../../directions/handmade/Layout.astro';
+import Wordmark from '../../../directions/handmade/Wordmark.astro';
+import Mark from '../../../directions/handmade/Mark.astro';
+import Marker from '../../../directions/handmade/Marker.astro';
+import Chalkboard from '../../../directions/handmade/Chalkboard.astro';
+import Photo from '../../../directions/handmade/Photo.astro';
+import { getEvents } from '../../../lib/content';
+import { photo } from '../../../data/photos';
+import { linker } from '../../../lib/url';
+import { contrast, palette as P, splitOngoing } from '../../../directions/handmade/lib';
+
+const link = linker('handmade');
+const { upcoming, past } = await getEvents();
+const { now } = splitOngoing(upcoming);
+const strike = now ?? past.find((e) => e.data.kind === 'hunger-strike');
+
+const toc = [
+  ['idea', 'The idea'], ['principles', 'Principles'], ['palette', 'Palette'], ['type', 'Type'], ['logo', 'Logo'],
+  ['motifs', 'Motifs'], ['photos', 'Photo treatment'], ['voice', 'Voice'], ['why', "Why it isn't generic"], ['risks', 'Risks'],
+];
+const letter = (id: string) => String.fromCharCode(97 + toc.findIndex(([k]) => k === id));
+
+const swatches = [
+  { name: 'Poster board', hex: P.board, v: '--hm-board', role: 'The page ground. What most STAIR signs are actually made of.', tex: 'grain' },
+  { name: 'Fresh sign', hex: P.paper, v: '--hm-paper', role: 'Cards, the hero sign, the sign-up sheet, form fields.', tex: 'grain' },
+  { name: 'Marker black', hex: P.ink, v: '--hm-ink', role: 'Text, rules, gaffer tape, the footer and the photo wall.' },
+  { name: 'Sign paint', hex: P.red, v: '--hm-red', role: 'Actions, and one marker stroke per view. Sampled from the painted signs.' },
+  { name: 'Cardboard', hex: P.kraft, v: '--hm-kraft', role: 'Fields behind things: the press wall, the sign-up. Ink text only.', tex: 'fiber' },
+  { name: 'Masking tape', hex: P.tape, v: '--hm-tape', role: 'Labels, and the tape that holds photos and clippings.', tex: 'tape' },
+  { name: 'Graphite', hex: P.graphite, v: '--hm-graphite', role: 'Secondary text on board and paper. Never on cardboard.' },
+  { name: 'Chalkboard', hex: P.chalkboard, v: '--hm-chalkboard', role: 'The hunger strike, and nothing else. Chalk #efece3, chalk yellow #e9d27c.', tex: 'chalk' },
+];
+
+type Pair = { fg: string; fgName: string; bg: string; bgName: string; use: string };
+const pairs: Pair[] = [
+  { fg: P.ink, fgName: 'Marker black', bg: P.board, bgName: 'Poster board', use: 'Everything' },
+  { fg: P.ink, fgName: 'Marker black', bg: P.paper, bgName: 'Fresh sign', use: 'Cards, forms' },
+  { fg: P.graphite, fgName: 'Graphite', bg: P.board, bgName: 'Poster board', use: 'Meta, credits' },
+  { fg: P.red, fgName: 'Sign paint', bg: P.board, bgName: 'Poster board', use: 'Labels, links' },
+  { fg: P.paper, fgName: 'Fresh sign', bg: P.red, bgName: 'Sign paint', use: 'Buttons' },
+  { fg: P.ink, fgName: 'Marker black', bg: P.kraft, bgName: 'Cardboard', use: 'Press wall, sign-up' },
+  { fg: P.ink, fgName: 'Marker black', bg: P.tape, bgName: 'Masking tape', use: 'Tape labels' },
+  { fg: P.board, fgName: 'Poster board', bg: P.ink, bgName: 'Marker black', use: 'Footer, photo wall' },
+  { fg: P.boardDim, fgName: 'Board, dimmed', bg: P.ink, bgName: 'Marker black', use: 'Credits on black' },
+  { fg: P.chalk, fgName: 'Chalk', bg: P.chalkboard, bgName: 'Chalkboard', use: 'Day count' },
+  { fg: P.chalkYellow, fgName: 'Chalk yellow', bg: P.chalkboard, bgName: 'Chalkboard', use: 'The demand' },
+  { fg: P.red, fgName: 'Sign paint', bg: P.ink, bgName: 'Marker black', use: 'Wordmark, big quotes only' },
+  { fg: P.graphite, fgName: 'Graphite', bg: P.kraft, bgName: 'Cardboard', use: 'Avoid' },
+  { fg: P.red, fgName: 'Sign paint', bg: P.kraft, bgName: 'Cardboard', use: 'Never' },
+  { fg: P.paper, fgName: 'Fresh sign', bg: P.kraft, bgName: 'Cardboard', use: 'Never' },
+].map((p) => p);
+const verdict = (r: number) => (r >= 4.5 ? { k: 'pass', t: 'AA, any size' } : r >= 3 ? { k: 'large', t: 'AA large only' } : { k: 'fail', t: 'Fails' });
+const todayRed = contrast(P.todayRed, P.board);
+const newRed = contrast(P.red, P.board);
+
+const marks = [
+  { id: 'hand' as const, name: 'Traced hand', file: 'logo/hand.svg', lead: true,
+    means: 'A member traces their own hand with a marker and colors it in. Stop, and made by hand, in one gesture; anyone can make one.' },
+  { id: 'tape' as const, name: 'Tape S', file: 'logo/tape.svg',
+    means: 'The S of Stop in strips of black tape on a white board, built the way the giant BAN RSI letters were for Anthropic’s IPO day.' },
+  { id: 'sign' as const, name: 'The sign', file: 'logo/sign.svg',
+    means: 'A hand-cut board on a stick, lettered like the cliff sign: black lines, then the red one. The one thing every STAIR action has had.' },
+  { id: 'octagon' as const, name: 'Drawn stop', file: 'logo/octagon.svg',
+    means: 'The stop sign anyone can draw in two seconds, the line overrunning its start. The ask, in the one shape everyone already obeys.' },
+];
+
+const cliff = photo('nov19-cliff-sign')!;
+const day5 = photo('hungerstrike-day5')!;
+const banrsi = photo('nov19-banrsi-signs')!;
+const together = photo('jul11-bujalski-3')!;
+---
+<Layout title="Brand board · Made by Hand" description="Made by Hand: a brand territory for Stop The AI Race built from the movement's own handmade signs." floatingJoin={false}>
+  <!-- HEAD -->
+  <section class="hm-s-board bb-head" aria-labelledby="page-title">
+    <div class="hm-wrap hm-grid">
+      <div class="hm-span-8">
+        <p class="hm-tape">Brand board · Territory</p>
+        <h1 class="hm-h1 hm-rough bb-head__title" id="page-title">Made by <Marker>Hand</Marker></h1>
+        <p class="hm-lede bb-head__lede">A brand territory for Stop The AI Race, grown out of the Placard direction and leaving its condensed capitals and red duotone behind. See it working on the <a class="hm-link" href={link()}>home page</a> and the <a class="hm-link" href={link('events/')}>events page</a>.</p>
+      </div>
+      <nav class="hm-span-4 bb-toc" aria-label="On this page">
+        <ol>
+          {toc.map(([id, label], i) => <li><a href={`#${id}`}><span class="bb-toc__k">{String.fromCharCode(97 + i)}</span>{label}</a></li>)}
+        </ol>
+      </nav>
+    </div>
+  </section>
+
+  <!-- (a) IDEA -->
+  <section class="hm-band hm-s-board bb-sec" id="idea" aria-labelledby="idea-title">
+    <div class="hm-wrap hm-grid">
+      <div class="hm-span-5 bb-sec__head">
+        <p class="hm-tape">{letter('idea')} · The idea</p>
+        <h2 class="hm-h2" id="idea-title">The human-made answer to an AI race</h2>
+        <div class="hm-prose bb-idea">
+          <p>The labs are racing to build the most capable machine there is. STAIR's answer is the least automated thing there is: people who made their own signs and stood outside the labs holding them.</p>
+          <p>So the brand is built from those signs, the poster board, the marker, the sign paint, the tape and the hunger strike's chalkboard, and set on a strict grid, so the handmade reads as resolve rather than craft.</p>
+        </div>
+      </div>
+      <div class="hm-span-7">
+        <div class="hm-sign hm-sign--lift bb-five">
+          <p class="hm-label hm-muted">The five-second version</p>
+          <p class="bb-five__line hm-hand hm-rough">An AI race, answered by people with <span class="hm-red">cardboard and markers.</span></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- (b) PRINCIPLES -->
+  <section class="hm-band hm-s-paper bb-sec" id="principles" aria-labelledby="principles-title">
+    <div class="hm-wrap">
+      <div class="hm-head">
+        <p class="hm-tape">{letter('principles')} · Principles</p>
+        <h2 class="hm-h2" id="principles-title">Five rules that keep it serious</h2>
+      </div>
+      <ol class="bb-principles">
+        <li><h3 class="hm-h3">Made, not generated.</h3><p>Every graphic device traces back to something a member made: a painted sign, a tape letter, the chalkboard. If nobody made it at a protest, it isn't in the system.</p></li>
+        <li><h3 class="hm-h3">The hand speaks once.</h3><p>One marker face, only for words that would be on a sign: the name, a page title, a quoted slogan, the day count. At most one hand moment per screen. Everything else is Atkinson Hyperlegible.</p></li>
+        <li><h3 class="hm-h3">A strict grid holds the handmade.</h3><p>Twelve columns, flush edges, ruled lists. Only tape and the hero sign are allowed to tilt, and by a degree or two. No doodles, no stickers, no scrapbook.</p></li>
+        <li><h3 class="hm-h3">Real photos, real color.</h3><p>No duotones, no color washes. Crop to the sign, hold it up with tape, credit the photographer every time.</p></li>
+        <li><h3 class="hm-h3">Red is paint, not decoration.</h3><p>Sign-paint red marks the action and one fact per view. The hunger strike gets the chalkboard and plain facts, never a flourish.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- (c) PALETTE -->
+  <section class="hm-band hm-s-board bb-sec" id="palette" aria-labelledby="palette-title">
+    <div class="hm-wrap">
+      <div class="hm-head">
+        <p class="hm-tape">{letter('palette')} · Palette</p>
+        <h2 class="hm-h2" id="palette-title">Materials, not colors</h2>
+        <p class="hm-lede">Each color is named for the thing it was sampled from. Board and paper lead, because most STAIR signs are white poster board; cardboard is the back of the sign.</p>
+      </div>
+      <ul class="bb-swatches">
+        {swatches.map((s) => (
+          <li class="bb-swatch">
+            <span class:list={['bb-swatch__chip', s.tex && `bb-tex-${s.tex}`]} style={`--c:var(${s.v})`}>
+              {s.tex === 'chalk' && <span class="bb-swatch__chalk hm-hand" aria-hidden="true">Day 9</span>}
+            </span>
+            <span class="bb-swatch__name">{s.name}</span>
+            <code class="bb-swatch__hex">{s.hex} · {s.v}</code>
+            <span class="bb-swatch__role">{s.role}</span>
+          </li>
+        ))}
+      </ul>
+      <div class="bb-note">
+        <p><b>Changed from the registry card.</b> Today's red #d62828 is {todayRed.toFixed(2)}:1 on poster board, just under AA for body text. Sign paint #c4261d is {newRed.toFixed(2)}:1, and paper text on it is {contrast(P.paper, P.red).toFixed(2)}:1, so the same red works for links, labels and button fills. The ground moves from #f6f1e7 to #f4efe4 (page) and #fffdf8 (signs).</p>
+      </div>
+
+      <h3 class="hm-h3 bb-sub">Which text and background pairs pass WCAG AA</h3>
+      <div class="bb-table-wrap">
+        <table class="bb-table">
+          <thead><tr><th scope="col">Sample</th><th scope="col">Text on background</th><th scope="col">Ratio</th><th scope="col">Verdict</th><th scope="col">Used for</th></tr></thead>
+          <tbody>
+            {pairs.map((p) => {
+              const r = contrast(p.fg, p.bg);
+              const v = verdict(r);
+              return (
+                <tr class={`is-${v.k}`}>
+                  <td><span class="bb-aa" style={`color:${p.fg};background:${p.bg}`}>Aa</span></td>
+                  <td>{p.fgName} on {p.bgName}</td>
+                  <td class="bb-num">{r.toFixed(2)}:1</td>
+                  <td><span class={`bb-verdict bb-verdict--${v.k}`}>{v.t}</span></td>
+                  <td class="hm-muted">{p.use}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      <p class="hm-small hm-muted bb-after">Ratios are computed from the token values at build time. The paper grain and cardboard fiber darken the ground a little, which costs contrast; measured on the rendered textures, at their darkest 5% of pixels, sign paint on board is 4.72:1, graphite on board 5.87:1 and ink on cardboard 6.29:1, all still AA. AA large means 24px and up, or 19px bold.</p>
+    </div>
+  </section>
+
+  <!-- (d) TYPE -->
+  <section class="hm-band hm-s-paper bb-sec" id="type" aria-labelledby="type-title">
+    <div class="hm-wrap">
+      <div class="hm-head">
+        <p class="hm-tape">{letter('type')} · Type</p>
+        <h2 class="hm-h2" id="type-title">One hand, one sober face</h2>
+      </div>
+      <div class="hm-grid bb-fonts">
+        <article class="hm-span-6 bb-font">
+          <p class="bb-font__big hm-hand">Aa Rr</p>
+          <h3 class="hm-h3">Permanent Marker <span class="bb-tag">Stand-in</span></h3>
+          <p>The hand. © 2010 Font Diner, Inc. <b>Apache License 2.0.</b> Self-hosted from <code>@fontsource/permanent-marker</code>, weight 400 only.</p>
+          <p class="hm-small hm-muted">Holds the place of a member's real lettering, which replaces it. Used for the wordmark, page titles, quoted signs and the chalk day count; never below 28px.</p>
+        </article>
+        <article class="hm-span-6 bb-font">
+          <p class="bb-font__big" style="font-weight:800">Aa Rr</p>
+          <h3 class="hm-h3">Atkinson Hyperlegible Next</h3>
+          <p>The voice. The Atkinson Hyperlegible Next Project Authors, for the Braille Institute. <b>SIL Open Font License 1.1.</b> Self-hosted from <code>@fontsource-variable/atkinson-hyperlegible-next</code>, one variable file, weights 400 to 800.</p>
+          <p class="hm-small hm-muted">Drawn for low-vision readers, so letters stay distinct on textured grounds. Its zero carries a slash, which is part of that legibility.</p>
+        </article>
+      </div>
+
+      <div class="bb-roles">
+        <div class="bb-role"><p class="bb-role__meta"><b>Wordmark, hero</b>Marker 400 · 52–140px · 0.9</p><p class="bb-role__spec" style="font-size:clamp(2.75rem,7vw,5rem)"><Wordmark rough /></p></div>
+        <div class="bb-role"><p class="bb-role__meta"><b>Page title</b>Marker 400 · 48–108px · 0.95</p><p class="bb-role__spec hm-hand hm-rough" style="font-size:clamp(2.5rem,6vw,4rem)">Show up.</p></div>
+        <div class="bb-role"><p class="bb-role__meta"><b>Quoted sign</b>Marker 400 · 32–60px · 1.02</p><p class="bb-role__spec hm-quote hm-rough">“In a race off a cliff, <span class="hm-red">no one wins.</span>”</p></div>
+        <div class="bb-role"><p class="bb-role__meta"><b>Headline</b>Atkinson 800 · 32–52px · −2.2%</p><p class="bb-role__spec hm-h2">What the press is saying</p></div>
+        <div class="bb-role"><p class="bb-role__meta"><b>Subhead</b>Atkinson 700 · 20–24px</p><p class="bb-role__spec hm-h3">Hunger strike at Anthropic</p></div>
+        <div class="bb-role"><p class="bb-role__meta"><b>Lede</b>Atkinson 400 · 19–22px · 1.5</p><p class="bb-role__spec hm-lede">On November 14, 1,000 of us marched in six countries for an AI Treaty. This is just the beginning.</p></div>
+        <div class="bb-role"><p class="bb-role__meta"><b>Body</b>Atkinson 400 · 17px · 1.6</p><p class="bb-role__spec" style="max-width:40rem">No new training runs of larger or more general frontier models. Current models stay available. Narrow AI applications are fine.</p></div>
+        <div class="bb-role"><p class="bb-role__meta"><b>Label, on tape</b>Atkinson 700 caps · 12.5px · +9%</p><p class="bb-role__spec"><span class="hm-tape">Happening now</span> <span class="hm-tape hm-tape--black hm-tape--r">Feature stories</span></p></div>
+        <div class="bb-role"><p class="bb-role__meta"><b>Figures</b>Atkinson 800 · 28–34px</p><p class="bb-role__spec" style="font:800 2rem/1 var(--hm-sans);letter-spacing:-.015em">~400 · 200+ · Dec 17</p></div>
+      </div>
+
+      <aside class="bb-swap hm-sign" aria-labelledby="swap-title">
+        <span class="hm-piece hm-piece--tl" aria-hidden="true"></span>
+        <span class="hm-piece hm-piece--tr" aria-hidden="true"></span>
+        <p class="hm-tape hm-tape--black">To do by hand</p>
+        <h3 class="hm-h3" id="swap-title">The real wordmark is lettered by a member, not typeset</h3>
+        <ol class="bb-steps">
+          <li>A member letters <i>Stop the AI race</i> with a chisel marker on white board, black for “Stop the”, sign-paint red for “AI race”. Ten tries, two lockups: one line and stacked.</li>
+          <li>Scan at 600 dpi, black and red on white. A flat phone scan in daylight works.</li>
+          <li>Vectorize (potrace, or Illustrator's Image Trace), keep the wobble, clean only the specks.</li>
+          <li>Save as <code>src/directions/handmade/logo/wordmark-lettered.svg</code>, with <code>fill="currentColor"</code> for black and <code>style="fill: var(--mk-red, #c4261d)"</code> for red.</li>
+          <li>That's it. <code>Wordmark.astro</code> looks for that file and uses it everywhere the stand-in appears: nav, hero, footer, this page.</li>
+        </ol>
+      </aside>
+    </div>
+  </section>
+
+  <!-- (e) LOGO -->
+  <section class="hm-band hm-s-board bb-sec" id="logo" aria-labelledby="logo-title">
+    <div class="hm-wrap">
+      <div class="hm-head">
+        <p class="hm-tape">{letter('logo')} · Logo</p>
+        <h2 class="hm-h2" id="logo-title">A lettered name, and four sketched marks</h2>
+        <p class="hm-lede">No ring, no slash. Each mark is something a person could make at a protest table in a minute, and each is drawn in SVG so it recolors from tokens.</p>
+      </div>
+
+      <h3 class="hm-h3 bb-sub">Wordmark <span class="bb-tag">Stand-in type</span></h3>
+      <div class="hm-grid bb-wms">
+        <div class="hm-span-7 bb-wm bb-wm--light"><Wordmark rough class="bb-wm__line" /><p class="bb-cap">Line · on poster board · roughened</p></div>
+        <div class="hm-span-5 bb-wm bb-wm--dark hm-s-ink"><Wordmark layout="stacked" rough class="bb-wm__stack" /><p class="bb-cap">Stacked · on marker black</p></div>
+        <div class="hm-span-7 bb-wm bb-wm--light"><Wordmark class="bb-wm__line" /><p class="bb-cap">Without the roughening filter: plainly a font. This is why it has to be lettered.</p></div>
+        <div class="hm-span-5 bb-wm bb-wm--light bb-wm--lockup"><span class="bb-lockup"><Mark name="hand" size={56} /><Wordmark /></span><p class="bb-cap">Lockup with the lead mark, as in the nav</p></div>
+      </div>
+
+      <h3 class="hm-h3 bb-sub">Marks</h3>
+      <div class="bb-marks">
+        {marks.map((m) => (
+          <article class="bb-markcard" aria-labelledby={`mk-${m.id}`}>
+            <div class="bb-markcard__big"><Mark name={m.id} size={200} label={m.name} /></div>
+            <div class="bb-markcard__row" role="list">
+              <div class="bb-tile" role="listitem"><Mark name={m.id} size={32} /><span>32px, light</span></div>
+              <div class="bb-tile bb-tile--dark" role="listitem"><Mark name={m.id} size={32} tone="dark" /><span>32px, dark</span></div>
+              <div class="bb-tile bb-tile--dark" role="listitem"><Mark name={m.id} size={72} tone="dark" /><span>On dark</span></div>
+              <div class="bb-tile" role="listitem"><Mark name={m.id} size={72} tone="mono" /><span>One color</span></div>
+              <div class="bb-tile bb-tile--dark bb-tile--mono-dark" role="listitem"><Mark name={m.id} size={72} tone="mono" /><span>One color, reversed</span></div>
+            </div>
+            <h4 class="bb-markcard__name" id={`mk-${m.id}`}>{m.name}{m.lead && <span class="bb-tag bb-tag--red">Lead</span>}</h4>
+            <p>{m.means}</p>
+            <p class="hm-small hm-muted"><code>src/directions/handmade/{m.file}</code></p>
+          </article>
+        ))}
+      </div>
+      <p class="hm-small hm-muted bb-after">Recommendation: the traced hand, made from a real member's hand, traced and scanned. It reads in five seconds and nobody else in the genre has it. The tape S is the runner-up, and the sturdier favicon.</p>
+    </div>
+  </section>
+
+  <!-- (f) MOTIFS -->
+  <section class="hm-band hm-s-paper bb-sec" id="motifs" aria-labelledby="motifs-title">
+    <div class="hm-wrap">
+      <div class="hm-head">
+        <p class="hm-tape">{letter('motifs')} · Motifs</p>
+        <h2 class="hm-h2" id="motifs-title">Five devices, each with one job</h2>
+      </div>
+      <div class="bb-motifs">
+        <article class="bb-motif">
+          <div class="bb-motif__demo bb-demo-kraft"><div class="hm-sign bb-demo-sign"><p class="hm-hand" style="font-size:2rem;line-height:1">Bring a sign.</p><p class="hm-small" style="margin-top:.5rem">A fresh board glued on cardboard.</p></div></div>
+          <h3 class="hm-h3">1. The sign</h3>
+          <p>Paper on a cardboard backing that shows at the edge, like the boards the marchers made. It holds the one thing on a screen that must be read: the hero title, the sign-up sheet, the contact card.</p>
+        </article>
+        <article class="bb-motif">
+          <div class="bb-motif__demo bb-demo-board bb-demo-tape">
+            <span class="hm-tape">Get involved</span>
+            <span class="hm-tape hm-tape--black hm-tape--r">Feature stories</span>
+            <Photo photo={together} widths={[300, 500]} sizes="220px" ratio="3 / 2" position="50% 30%" class="bb-demo-photo" />
+          </div>
+          <h3 class="hm-h3">2. Tape</h3>
+          <p>Masking tape for labels and for holding photos and clippings; black gaffer tape, from the BAN RSI letters, for labels on cardboard. Text on tape is always typeset, never handwritten.</p>
+        </article>
+        <article class="bb-motif">
+          <div class="bb-motif__demo bb-demo-board">
+            <p class="bb-demo-mk">About <Marker kind="circle">1,000</Marker> people in <Marker>17 cities</Marker></p>
+          </div>
+          <h3 class="hm-h3">3. Marker mark-up</h3>
+          <p>A sign-paint underline or a loose circle around a fact: a date, a number. One per view, drawn once on load, still under reduced motion. The timeline's rule is the same pen.</p>
+        </article>
+        <article class="bb-motif">
+          <div class="bb-motif__demo bb-demo-board bb-demo-chalk">{strike && <Chalkboard event={strike} />}</div>
+          <h3 class="hm-h3">4. The chalkboard</h3>
+          <p>Redrawn from the sandwich board outside Anthropic. Reserved for the hunger strike's day count, computed in the browser from the start date. Nothing else is ever chalk.</p>
+        </article>
+        <article class="bb-motif">
+          <div class="bb-motif__demo bb-demo-ink hm-s-ink"><div><p class="hm-quote hm-rough" style="font-size:2rem">“Let's <span class="hm-red">stop</span> frontier <span class="hm-red">AI</span> together.”</p><p class="hm-quote-cite">Painted sign, San Francisco, July 11, 2026</p></div></div>
+          <h3 class="hm-h3">5. Quoted signs</h3>
+          <p>Real slogans from real signs, transcribed in the hand and always attributed to where they were held. The street writes the headlines; the site quotes them.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- (g) PHOTOS -->
+  <section class="hm-band hm-s-board bb-sec" id="photos" aria-labelledby="photos-title">
+    <div class="hm-wrap">
+      <div class="hm-head">
+        <p class="hm-tape">{letter('photos')} · Photo treatment</p>
+        <h2 class="hm-h2" id="photos-title">Crop to the sign, tape it up, credit it</h2>
+      </div>
+      <div class="hm-grid bb-photos">
+        <div class="hm-span-4"><Photo photo={cliff} widths={[400, 700, 1000]} sizes="(min-width: 960px) 400px, 90vw" ratio="4 / 5" position="86% 50%" caption /><p class="bb-cap">Cropped in to the hand-painted sign. Full color.</p></div>
+        <div class="hm-span-4"><Photo photo={day5} widths={[400, 700, 1000]} sizes="(min-width: 960px) 400px, 90vw" ratio="4 / 5" position="50% 70%" tape="top" caption /><p class="bb-cap">Cropped to the chalkboard and the paper-plate day counts.</p></div>
+        <div class="hm-span-4"><Photo photo={banrsi} widths={[400, 700, 1000]} sizes="(min-width: 960px) 400px, 90vw" ratio="4 / 5" position="52% 30%" caption /><p class="bb-cap">The tape letters, the source of the tape S mark.</p></div>
+      </div>
+      <ul class="bb-rules">
+        <li><b>Full color, always.</b> No duotone, no tint, no grain added. The photos are evidence.</li>
+        <li><b>Crop to the handmade thing.</b> The sign, the chalkboard, the letters; faces where the sign is held.</li>
+        <li><b>Hold with tape, not frames.</b> Two corners, or one strip at the top. No borders, no Polaroids, no tilt.</li>
+        <li><b>Credit under every photo,</b> in Atkinson, before anything else is said about it.</li>
+        <li><b>One overlay, one place:</b> a 20 to 58% ink veil over the hero video so the sign stands out.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- (h) VOICE -->
+  <section class="hm-band hm-s-paper bb-sec" id="voice" aria-labelledby="voice-title">
+    <div class="hm-wrap">
+      <div class="hm-head">
+        <p class="hm-tape">{letter('voice')} · Voice</p>
+        <h2 class="hm-h2" id="voice-title">Plain, counted, first person plural</h2>
+        <p class="hm-lede">Numbers as they were counted (“about”, “over”), names as they are, no puns and no exclamation marks. The marker carries the feeling, so the words don't have to.</p>
+      </div>
+      <div class="bb-voice">
+        <div class="bb-line"><p class="bb-line__kind hm-label">Headline</p><p class="hm-h3">On hunger strike outside Anthropic since November 23.</p><p class="bb-line__src">Hunger strike, ongoing</p></div>
+        <div class="bb-line"><p class="bb-line__kind hm-label">Headline</p><p class="hm-h3">About 1,000 people. 17 cities. 6 countries. One treaty.</p><p class="bb-line__src">March for an AI Treaty, Nov 14</p></div>
+        <div class="bb-line"><p class="bb-line__kind hm-label">Headline</p><p class="hm-h3">Eight weeks at OpenAI's front door.</p><p class="bb-line__src">Occupy OpenAI, Jul 22 – Sep 14</p></div>
+        <div class="bb-line"><p class="bb-line__kind hm-label">Headline</p><p class="hm-h3">Over 200 people, one demand: ban recursive self-improvement.</p><p class="bb-line__src">Ban RSI rally, Nov 19</p></div>
+        <div class="bb-line"><p class="bb-line__kind hm-label">Call to action</p><p class="hm-h3">Bring a sign. Bring a friend.</p><span class="hm-btn">RSVP for December 17 <span aria-hidden="true">→</span></span><p class="bb-line__src">Rally at Anthropic, 5pm, 500 Howard St</p></div>
+        <div class="bb-line"><p class="bb-line__kind hm-label">Call to action</p><p class="hm-h3">Hear what's next and find your role.</p><span class="hm-btn hm-btn--ink">Join the mass call, December 8 <span aria-hidden="true">→</span></span><p class="bb-line__src">Mass call, online, first-timers welcome</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- (i) WHY IT ISN'T GENERIC -->
+  <section class="hm-band hm-s-board bb-sec" id="why" aria-labelledby="why-title">
+    <div class="hm-wrap">
+      <div class="hm-head">
+        <p class="hm-tape">{letter('why')} · Why it isn't generic</p>
+        <h2 class="hm-h2" id="why-title">Out of the genre, choice by choice</h2>
+      </div>
+      <div class="bb-table-wrap">
+        <table class="bb-table bb-why">
+          <thead><tr><th scope="col">The genre</th><th scope="col">Made by Hand</th></tr></thead>
+          <tbody>
+            <tr><td>Black background, one hot accent</td><td>Poster board and cardboard grounds. Black only for the footer and the photo wall; the red is sign paint, used like a pen.</td></tr>
+            <tr><td>Condensed uppercase sans headlines</td><td>Marker lettering in sentence case for one moment per screen; everything else in Atkinson Hyperlegible, a humanist face drawn for low-vision readers.</td></tr>
+            <tr><td>A round prohibition sign</td><td>A traced hand, tape letters, a hand-cut sign, a drawn stop sign. No rings, no slashes anywhere in the system.</td></tr>
+            <tr><td>Protest photos washed in the accent</td><td>Full color, cropped to the signs, taped up, every photographer named.</td></tr>
+            <tr><td>Generic grain and glitch for urgency</td><td>Only materials STAIR used: the BAN RSI tape letters, the cliff sign's black-then-red lettering, the hunger strike's chalkboard.</td></tr>
+            <tr><td>Alarm as tone</td><td>Resolve as tone: counted numbers, named people, a day count that goes up by one every morning.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- (j) RISKS -->
+  <section class="hm-band hm-s-paper bb-sec" id="risks" aria-labelledby="risks-title">
+    <div class="hm-wrap hm-grid">
+      <div class="hm-span-4">
+        <p class="hm-tape">{letter('risks')} · Risks</p>
+        <h2 class="hm-h2" id="risks-title" style="margin-top:1rem">Where it can go wrong</h2>
+      </div>
+      <ol class="hm-span-8 bb-risks">
+        <li><b>The stand-in font is the biggest risk.</b> Permanent Marker is on café chalkboards and party flyers. Until a member letters the wordmark, the brand's central gesture is a free font pretending. It is also the cheapest thing to fix.</li>
+        <li><b>Twee drift.</b> Tape, cardboard and marker are a step from a craft shop or a coffee bar. It only holds if the rules hold: one hand moment per screen, nothing tilted but tape, no doodles, stickers or emoji.</li>
+        <li><b>Cardboard is a contrast trap.</b> Only ink passes on it (7.45:1). Graphite, red and paper all fail. Easy to break in a hurry.</li>
+        <li><b>The hero still needs a dark veil</b> to calm the video, the one moment the page touches the black-and-red genre.</li>
+        <li><b>Small sizes.</b> The traced hand thins out at 16px and the sign's three lines turn to stripes. The tape S and drawn stop hold up best; the winner needs a favicon cut.</li>
+        <li><b>Atkinson's slashed zero</b> makes “1,000” look technical at display sizes. It is part of the face's legibility; keep it, or pick another face for big figures.</li>
+        <li><b>Seriousness.</b> A playful material set next to a hunger strike. The chalkboard must stay factual (the day, the demand) and never be decorated.</li>
+        <li><b>Filters cost.</b> The roughen and chalk filters rasterize text and are slow on old phones; keep them to a few large headings.</li>
+        <li><b>“Cardboard” oversells it.</b> Most of the real signs are white poster board; this palette follows the signs, but the territory's name promises more kraft than it delivers.</li>
+      </ol>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .bb-head { padding-block: clamp(3rem, 8vw, 6rem) clamp(2.5rem, 6vw, 4rem); border-bottom: 2px solid var(--hm-ink); }
+  .bb-head__title { margin-top: 1.25rem; }
+  .bb-head__title :global(.hm-mk) { --mk-w: 6px; }
+  .bb-head__lede { margin-top: 1.5rem; }
+  .bb-toc { align-self: end; }
+  .bb-toc ol { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 1.25rem; border-top: 2px solid var(--hm-ink); }
+  .bb-toc li { border-bottom: 1px solid var(--s-line); }
+  .bb-toc a { display: flex; align-items: center; gap: .6rem; min-height: 44px; font-weight: 700; font-size: .9375rem; text-decoration: none; }
+  .bb-toc a:hover { text-decoration: underline; text-decoration-color: var(--hm-red); text-decoration-thickness: 2px; text-underline-offset: .2em; }
+  .bb-toc__k { display: inline-grid; place-items: center; width: 1.5rem; height: 1.5rem; background: var(--hm-ink); color: var(--hm-paper); font-size: .75rem; text-transform: uppercase; }
+
+  .bb-sec { border-bottom: 1px solid var(--s-line); }
+  .bb-sec__head { display: grid; gap: 1rem; align-content: start; justify-items: start; }
+  .bb-sub { margin: clamp(2.5rem, 5vw, 3.5rem) 0 1.25rem; display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; }
+  .bb-after { margin-top: 1.25rem; max-width: 48rem; }
+  .bb-cap { margin-top: .6rem; font-size: .8125rem; color: var(--s-muted); }
+  .bb-tag { display: inline-block; padding: .25em .55em; border: 2px solid currentColor; font: 700 .6875rem/1 var(--hm-sans); letter-spacing: .08em; text-transform: uppercase; vertical-align: middle; }
+  .bb-tag--red { color: var(--hm-red); margin-left: .6rem; }
+
+  .bb-idea { margin-top: .5rem; }
+  .bb-five { padding: clamp(1.75rem, 5vw, 3.5rem); transform: rotate(-1deg); margin: 1rem 12px 12px 0; }
+  .bb-five__line { margin-top: 1rem; font-size: clamp(2.25rem, 5.4vw, 4.25rem); line-height: 1.02; text-wrap: balance; }
+
+  .bb-principles { list-style: none; display: grid; gap: var(--hm-gap); counter-reset: p; }
+  @media (min-width: 760px) { .bb-principles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 1100px) { .bb-principles { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+  .bb-principles li { counter-increment: p; display: grid; gap: .6rem; align-content: start; padding-top: 1rem; border-top: 3px solid var(--hm-ink); }
+  .bb-principles li::before { content: '0' counter(p); font: 800 .875rem/1 var(--hm-sans); color: var(--hm-red); letter-spacing: .06em; }
+
+  .bb-swatches { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 2rem var(--hm-gap); }
+  .bb-swatch { display: grid; gap: .3rem; align-content: start; }
+  .bb-swatch__chip { position: relative; display: grid; place-items: center; height: 120px; margin-bottom: .5rem; background-color: var(--c); box-shadow: inset 0 0 0 1px rgb(26 26 26 / .14); }
+  .bb-tex-grain { background-image: var(--hm-tex-grain); background-blend-mode: multiply; }
+  .bb-tex-fiber { background-image: var(--hm-tex-fiber); background-blend-mode: multiply; }
+  .bb-tex-tape { clip-path: var(--hm-torn); transform: rotate(-1deg); height: 64px; margin-block: 28px calc(28px + .5rem); background-image: repeating-linear-gradient(98deg, rgb(255 255 255 / .14) 0 2px, transparent 2px 6px); box-shadow: none; }
+  .bb-tex-chalk { background-image: var(--hm-tex-chalk); background-blend-mode: screen; border: 8px solid var(--hm-wood); box-shadow: none; }
+  .bb-swatch__chalk { color: var(--hm-chalk); font-size: 2.25rem; }
+  .bb-swatch__name { font-weight: 800; font-size: 1.125rem; }
+  .bb-swatch__hex { font: 600 .8125rem/1.3 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--s-muted); }
+  .bb-swatch__role { font-size: .9375rem; }
+  .bb-note { margin-top: 2.5rem; padding: 1.25rem 1.5rem; border-left: 4px solid var(--hm-red); background: var(--hm-paper); max-width: 52rem; }
+
+  .bb-table-wrap { overflow-x: auto; border-top: 3px solid var(--hm-ink); }
+  .bb-table { width: 100%; border-collapse: collapse; font-size: .9375rem; min-width: 560px; }
+  .bb-table th { text-align: left; padding: .7rem .75rem .7rem 0; font: 700 var(--hm-size-label)/1.2 var(--hm-sans); letter-spacing: .08em; text-transform: uppercase; border-bottom: 2px solid var(--hm-ink); }
+  .bb-table td { padding: .65rem .75rem .65rem 0; border-bottom: 1px solid var(--s-line); vertical-align: middle; }
+  .bb-num { font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .bb-aa { display: inline-grid; place-items: center; width: 3rem; height: 2.25rem; font-weight: 700; font-size: 1.125rem; box-shadow: inset 0 0 0 1px rgb(26 26 26 / .15); }
+  .bb-verdict { display: inline-block; padding: .3em .6em; font: 700 .75rem/1 var(--hm-sans); letter-spacing: .04em; white-space: nowrap; }
+  .bb-verdict--pass { background: var(--hm-ink); color: var(--hm-paper); }
+  .bb-verdict--large { border: 2px solid var(--hm-ink); }
+  .bb-verdict--fail { color: var(--hm-red); border: 2px dashed var(--hm-red); }
+  .bb-why td:first-child { width: 32%; color: var(--s-muted); font-weight: 700; }
+
+  .bb-fonts { margin-bottom: clamp(2rem, 4vw, 3rem); }
+  .bb-font { display: grid; gap: .6rem; align-content: start; padding-top: 1.25rem; border-top: 3px solid var(--hm-ink); }
+  .bb-font__big { font-size: clamp(4.5rem, 10vw, 7.5rem); line-height: 1; }
+  .bb-font code, .bb-swap code { font: 600 .875em/1.3 ui-monospace, SFMono-Regular, Menlo, monospace; overflow-wrap: anywhere; }
+  .bb-roles { border-top: 3px solid var(--hm-ink); }
+  .bb-role { display: grid; gap: .6rem 2rem; padding: 1.5rem 0; border-bottom: 1px solid var(--s-line); }
+  @media (min-width: 860px) { .bb-role { grid-template-columns: 15rem minmax(0, 1fr); align-items: center; } }
+  .bb-role__meta { display: grid; gap: .2rem; font-size: .8125rem; color: var(--s-muted); }
+  .bb-role__meta b { color: var(--s-fg); font-size: .9375rem; }
+  .bb-role__spec { min-width: 0; }
+  .bb-swap { margin-top: clamp(3rem, 6vw, 4.5rem); padding: clamp(1.5rem, 4vw, 2.75rem); display: grid; gap: 1rem; justify-items: start; max-width: 52rem; }
+  .bb-steps { padding-left: 1.4rem; display: grid; gap: .6rem; }
+
+  .bb-wms { align-items: stretch; }
+  .bb-wm { display: grid; align-content: space-between; gap: 1.5rem; min-height: 200px; padding: clamp(1.5rem, 4vw, 2.5rem); }
+  .bb-wm--light { background: var(--hm-paper); box-shadow: inset 0 0 0 1px rgb(26 26 26 / .1); }
+  .bb-wm :global(.bb-wm__line) { font-size: clamp(2.25rem, 5.5vw, 4.25rem); }
+  .bb-wm :global(.bb-wm__stack) { font-size: clamp(2.75rem, 6vw, 4.5rem); }
+  .bb-wm--dark .bb-cap { color: var(--hm-board-dim); }
+  .bb-lockup { display: inline-flex; align-items: center; gap: .75rem; font-size: clamp(1.75rem, 3.4vw, 2.5rem); }
+
+  .bb-marks { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(2rem, 4vw, 3rem) var(--hm-gap); }
+  .bb-markcard code { font: 600 .8125rem/1.3 ui-monospace, SFMono-Regular, Menlo, monospace; overflow-wrap: anywhere; }
+  @media (min-width: 860px) { .bb-marks { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .bb-markcard { display: grid; gap: .75rem; align-content: start; min-width: 0; }
+  .bb-markcard__big { display: grid; place-items: center; padding: 2rem; background: var(--hm-paper); box-shadow: inset 0 0 0 1px rgb(26 26 26 / .1); }
+  .bb-markcard__big :global(.hm-mark) { width: min(200px, 60vw); height: min(200px, 60vw); }
+  .bb-markcard__row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+  .bb-tile { display: grid; justify-items: center; align-content: center; gap: .5rem; min-height: 120px; padding: .75rem .25rem; background: var(--hm-paper); box-shadow: inset 0 0 0 1px rgb(26 26 26 / .1); color: var(--hm-ink); text-align: center; }
+  .bb-tile span:last-child { font-size: .6875rem; line-height: 1.2; color: var(--hm-graphite); }
+  .bb-tile--dark { background: var(--hm-ink); color: var(--hm-board); }
+  .bb-tile--dark span:last-child { color: var(--hm-board-dim); }
+  .bb-tile :global(.hm-mark) { color: inherit; }
+  @media (max-width: 559px) { .bb-tile :global(.hm-mark[style*='72px']) { width: 44px; height: 44px; } }
+  .bb-markcard__name { font: 800 1.375rem/1.2 var(--hm-sans); display: flex; align-items: center; }
+
+  .bb-motifs { display: grid; gap: clamp(2rem, 4vw, 3rem) var(--hm-gap); }
+  @media (min-width: 760px) { .bb-motifs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 1100px) { .bb-motifs { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .bb-motif { display: grid; gap: .75rem; align-content: start; }
+  .bb-motif__demo { display: grid; place-items: center; min-height: 260px; padding: 2rem 1.5rem; overflow: hidden; }
+  .bb-demo-kraft { background: var(--hm-kraft) var(--hm-tex-fiber); background-blend-mode: multiply; }
+  .bb-demo-board { background: var(--hm-board) var(--hm-tex-grain); background-blend-mode: multiply; box-shadow: inset 0 0 0 1px rgb(26 26 26 / .1); }
+  .bb-demo-ink { background: var(--hm-ink); text-align: left; place-items: center start; }
+  .bb-demo-sign { padding: 1.5rem 1.75rem; transform: rotate(-1.5deg); }
+  .bb-demo-tape { gap: 1rem; grid-template-columns: 1fr; justify-items: start; }
+  .bb-demo-tape :global(.bb-demo-photo) { width: 220px; margin: .5rem auto 0; }
+  .bb-demo-mk { font: 800 1.75rem/1.5 var(--hm-sans); text-align: center; text-wrap: balance; }
+  .bb-demo-chalk { padding: 1.25rem; }
+  .bb-demo-chalk :global(.hm-chalk) { width: 100%; font-size: .55em; }
+  .bb-demo-chalk :global(.hm-chalk__day) { font-size: 4.5rem; }
+  .bb-demo-chalk :global(.hm-chalk__kicker) { font-size: 1.5rem; }
+  .bb-demo-chalk :global(.hm-chalk__demand) { font-size: 1.75rem; }
+
+  .bb-photos { align-items: start; }
+  .bb-rules { list-style: none; display: grid; gap: .25rem 2rem; margin-top: clamp(2rem, 4vw, 3rem); border-top: 3px solid var(--hm-ink); }
+  @media (min-width: 760px) { .bb-rules { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .bb-rules li { padding: .9rem 0; border-bottom: 1px solid var(--s-line); }
+
+  .bb-voice { display: grid; gap: var(--hm-gap); }
+  @media (min-width: 760px) { .bb-voice { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 1100px) { .bb-voice { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .bb-line { display: grid; gap: .8rem; align-content: start; justify-items: start; padding: 1.25rem 0 1.5rem; border-top: 3px solid var(--hm-ink); }
+  .bb-line__kind { color: var(--hm-red); }
+  .bb-line__src { font-size: .8125rem; color: var(--s-muted); }
+  .bb-line .hm-btn { pointer-events: none; }
+
+  .bb-risks { padding-left: 1.4rem; display: grid; gap: 1rem; }
+  .bb-risks li { padding-left: .25rem; }
+  .bb-risks li::marker { font-weight: 800; color: var(--hm-red); }
+</style>

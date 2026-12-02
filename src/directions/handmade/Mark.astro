@@ -1,0 +1,29 @@
+---
+// One of the four logo sketches, inlined so it can be recolored with --mk-* variables.
+// The SVG files in ./logo/ are the source; edit those, not this.
+import hand from './logo/hand.svg?raw';
+import sign from './logo/sign.svg?raw';
+import tape from './logo/tape.svg?raw';
+import octagon from './logo/octagon.svg?raw';
+
+const marks = { hand, sign, tape, octagon };
+type MarkName = keyof typeof marks;
+
+interface Props {
+  name?: MarkName;
+  size?: number;            // px
+  label?: string;           // accessible name; omit when a visible name sits next to it
+  tone?: 'color' | 'dark' | 'mono';
+  class?: string;
+}
+const { name = 'hand', size, label, tone = 'color', class: className } = Astro.props;
+const small = size !== undefined && size <= 40;
+---
+<span
+  class:list={['hm-mark', small && 'hm-mark--small', tone === 'mono' && 'hm-mark--mono', tone === 'dark' && 'hm-mark--dark', className]}
+  style={size ? `--mk-size:${size}px` : undefined}
+  role={label ? 'img' : undefined}
+  aria-label={label}
+  aria-hidden={label ? undefined : 'true'}
+  set:html={marks[name]}
+/>

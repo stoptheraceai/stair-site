@@ -1,0 +1,16 @@
+---
+// LED day counter for an ongoing action. Without JS it shows the static range ("Since Nov 23");
+// the inline script in Layout.astro fills in the day number, counting the start day as day 1 (SF time).
+import { fmtRange, type Event } from '../../../lib/content';
+
+interface Props {
+  event: Event;
+  size?: 'sm' | 'md' | 'lg';
+  class?: string;
+}
+const { event, size = 'md', class: cls } = Astro.props;
+---
+<p class:list={['rf-led', `rf-led--${size}`, cls]} data-rf-since={event.data.start.toISOString()}>
+  <span class="rf-led__word" hidden>Day</span><span class="rf-led__num" data-rf-day hidden></span>
+  <span class="rf-led__since">{fmtRange(event)}</span>
+</p>

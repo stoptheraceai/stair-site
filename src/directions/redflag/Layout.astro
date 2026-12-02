@@ -1,0 +1,238 @@
+---
+// Red Flag: race control for the AI race. Asphalt ground, signal-white paint, one red flag.
+// Fonts: self-hosted @fontsource variable files (OFL-1.1). Only the axes we use are imported.
+import '@fontsource-variable/archivo/wdth.css'; // display: weight + width axes (we use 125% width)
+import '@fontsource-variable/atkinson-hyperlegible-next/wght.css'; // text
+import '@fontsource-variable/atkinson-hyperlegible-mono/wght.css'; // labels, data, timing
+import '@fontsource-variable/doto/wght.css'; // LED numerals only
+import './redflag.css';
+import Head from '../../components/Head.astro';
+import Logo from './components/Logo.astro';
+import { site, socials } from '../../data/site';
+import { linker, url } from '../../lib/url';
+import { ID } from './lib';
+
+interface Props {
+  title?: string;
+  description?: string;
+  float?: boolean; // the floating Join button
+  localJoin?: boolean; // the page has its own #join sign-up, so Join links stay on the page
+}
+const { title, description, float = true, localJoin = true } = Astro.props;
+const link = linker(ID);
+const joinHref = localJoin ? '#join' : link('#join');
+const here = Astro.url.pathname;
+const year = new Date().getFullYear();
+
+const navItems = [
+  { label: 'Events', href: link('events/'), current: here.startsWith(link('events/')) },
+  { label: 'Press', href: link('#press') },
+  { label: 'Jobs', href: link('#jobs') },
+  { label: 'Media kit', href: link('#media-kit') },
+];
+const pages = [
+  { label: 'Home', href: link() },
+  { label: 'Events', href: link('events/') },
+  { label: 'Brand board', href: link('brand/') },
+];
+---
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+  <Head title={title} description={description} />
+  <meta name="theme-color" content="#1c1d1f" />
+  <script is:inline>document.documentElement.classList.replace('no-js', 'js');</script>
+</head>
+<body>
+  <a class="rf-skip" href="#main">Skip to content</a>
+
+  <aside class="rf-proto" aria-label="About this mockup">
+    <div class="rf-wrap rf-proto__inner">
+      <p><span class="rf-proto__dot" aria-hidden="true"></span>Brand territory · <strong>Red Flag</strong></p>
+      <p class="rf-proto__links">
+        {pages.map((p) => <a href={p.href} aria-current={here === p.href ? 'page' : undefined}>{p.label}</a>)}
+        <a href={url('/mockups/')}>All directions</a>
+      </p>
+    </div>
+  </aside>
+
+  <header class="rf-header">
+    <div class="rf-wrap rf-header__inner">
+      <a class="rf-brand" href={link()}>
+        <Logo name="flag-at-the-line" />
+        <span class="rf-brand__name">Stop The AI Race</span>
+      </a>
+      <nav class="rf-nav" aria-label="Main">
+        <ul>
+          {navItems.map((n) => <li><a href={n.href} aria-current={n.current ? 'page' : undefined}>{n.label}</a></li>)}
+        </ul>
+        <a class="rf-btn rf-btn--flag rf-btn--sm" href={joinHref}>Join</a>
+      </nav>
+      <details class="rf-menu">
+        <summary><span class="rf-menu__icon" aria-hidden="true"><span></span><span></span><span></span></span>Menu</summary>
+        <nav class="rf-menu__panel" aria-label="Main (mobile)">
+          <ul class="rf-menu__list">
+            {navItems.map((n) => <li><a href={n.href} aria-current={n.current ? 'page' : undefined}>{n.label}<span aria-hidden="true">→</span></a></li>)}
+          </ul>
+          <a class="rf-btn rf-btn--flag" href={joinHref}>Join the movement <span class="rf-arrow" aria-hidden="true">→</span></a>
+        </nav>
+      </details>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <slot />
+  </main>
+
+  <footer class="rf-footer">
+    <div class="rf-wrap">
+      <div class="rf-footer__top">
+        <div>
+          <a href={link()} aria-label="Stop The AI Race, home"><Logo name="stair-flag-wordmark" class="rf-footer__word" /></a>
+          <p class="rf-footer__tagline">{site.tagline}</p>
+          <a class="rf-footer__email" href={`mailto:${site.email}`}>{site.email}</a>
+        </div>
+        <nav aria-labelledby="rf-foot-site">
+          <h2 class="rf-label" id="rf-foot-site">Site</h2>
+          <ul class="rf-footer__list">
+            <li><a href={link()}>Home</a></li>
+            {navItems.map((n) => <li><a href={n.href}>{n.label}</a></li>)}
+            <li><a href={joinHref}>Join</a></li>
+          </ul>
+        </nav>
+        <div>
+          <h2 class="rf-label">Follow</h2>
+          <ul class="rf-footer__list">{socials.map((s) => <li><a href={s.url}>{s.name}</a></li>)}</ul>
+        </div>
+      </div>
+      <div class="rf-footer__base">
+        <p>© {year} {site.name} ({site.short})</p>
+        <p>Mockup · <a href={link('brand/')}>Red Flag brand board</a> · <a href={url('/mockups/')}>all directions</a></p>
+      </div>
+    </div>
+  </footer>
+
+  {float && (
+    <div class="rf-float" data-rf-float>
+      <a class="rf-btn rf-btn--flag" href={joinHref}>Join <span class="rf-arrow" aria-hidden="true">→</span></a>
+    </div>
+  )}
+
+  <script is:inline>
+    (() => {
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // Day counters: day N of an ongoing action, counting the start day as day 1, in San Francisco time.
+      const sfDay = (d) => Date.parse(`${d.toLocaleDateString('en-CA', { timeZone: 'America/Los_Angeles' })}T00:00:00Z`);
+      document.querySelectorAll('[data-rf-since]').forEach((el) => {
+        const start = new Date(el.dataset.rfSince);
+        if (Number.isNaN(start.valueOf())) return;
+        const n = Math.max(1, Math.floor((sfDay(new Date()) - sfDay(start)) / 86400000) + 1);
+        el.querySelectorAll('[data-rf-day]').forEach((num) => { num.textContent = String(n); num.hidden = false; });
+        el.querySelectorAll('.rf-led__word').forEach((w) => { w.hidden = false; });
+      });
+      document.querySelectorAll('[data-rf-day-text]').forEach((el) => {
+        const start = new Date(el.dataset.rfDayText);
+        if (Number.isNaN(start.valueOf())) return;
+        const n = Math.max(1, Math.floor((sfDay(new Date()) - sfDay(start)) / 86400000) + 1);
+        el.textContent = `Day ${n}`;
+      });
+
+      // Hero video: plays only when motion is welcome; a button pauses it.
+      const video = document.querySelector('[data-rf-video]');
+      const toggle = document.querySelector('[data-rf-video-toggle]');
+      if (video) {
+        const sync = () => {
+          if (!toggle) return;
+          toggle.setAttribute('aria-pressed', String(video.paused));
+          toggle.querySelector('span').textContent = video.paused ? 'Play video' : 'Pause video';
+        };
+        if (!reduce) {
+          video.preload = 'auto';
+          video.play().catch(() => {});
+        }
+        if (toggle) {
+          toggle.hidden = false;
+          toggle.addEventListener('click', () => { video.paused ? video.play().catch(() => {}) : video.pause(); });
+          video.addEventListener('play', sync);
+          video.addEventListener('pause', sync);
+          sync();
+        }
+      }
+
+      // Horizontal tracks: prev/next buttons, hidden when there's nothing to scroll.
+      document.querySelectorAll('[data-rf-scroller]').forEach((box) => {
+        const track = box.querySelector('.rf-track');
+        const nav = box.querySelector('.rf-arrows');
+        if (!track || !nav) return;
+        const [prev, next] = nav.querySelectorAll('button');
+        const step = () => {
+          const item = track.firstElementChild;
+          return item ? item.getBoundingClientRect().width + 16 : track.clientWidth;
+        };
+        const sync = () => {
+          const max = track.scrollWidth - track.clientWidth;
+          nav.hidden = max < 4;
+          prev.disabled = track.scrollLeft < 4;
+          next.disabled = track.scrollLeft > max - 4;
+        };
+        prev.addEventListener('click', () => track.scrollBy({ left: -step(), behavior: reduce ? 'auto' : 'smooth' }));
+        next.addEventListener('click', () => track.scrollBy({ left: step(), behavior: reduce ? 'auto' : 'smooth' }));
+        track.addEventListener('scroll', sync, { passive: true });
+        addEventListener('resize', sync);
+        sync();
+      });
+
+      // Lamps light one by one when the gantry comes into view, and stay lit.
+      const gantries = document.querySelectorAll('.rf-gantry');
+      if ('IntersectionObserver' in window && !reduce) {
+        const io = new IntersectionObserver((entries) => entries.forEach((en) => {
+          if (en.isIntersecting) { en.target.classList.add('is-on'); io.unobserve(en.target); }
+        }), { threshold: 0.35 });
+        gantries.forEach((g) => io.observe(g));
+      } else {
+        gantries.forEach((g) => g.classList.add('is-on'));
+      }
+
+      // Floating Join: shows once the hero (or page head) is gone, hides from the sign-up onwards.
+      const float = document.querySelector('[data-rf-float]');
+      if (float) {
+        const top = document.querySelector('[data-rf-top]');
+        const end = document.getElementById('join');
+        let pastTop = !top, atEnd = false;
+        const sync = () => float.classList.toggle('is-shown', pastTop && !atEnd);
+        if ('IntersectionObserver' in window) {
+          const io = new IntersectionObserver((entries) => {
+            entries.forEach((en) => {
+              if (en.target === top) pastTop = !en.isIntersecting;
+              if (en.target === end) atEnd = en.isIntersecting || en.boundingClientRect.top < 0;
+            });
+            sync();
+          }, { threshold: 0 });
+          if (top) io.observe(top);
+          if (end) io.observe(end);
+        }
+        sync();
+      }
+
+      // Mockup sign-up: never submits.
+      document.querySelectorAll('[data-rf-signup]').forEach((form) => {
+        form.addEventListener('submit', (e) => {
+          e.preventDefault();
+          if (!form.checkValidity()) { form.reportValidity(); return; }
+          const thanks = form.parentElement.querySelector('[data-rf-thanks]');
+          if (thanks) thanks.hidden = false;
+          form.reset();
+        });
+      });
+
+      // Close the mobile menu on Escape or after following an in-page link.
+      const menu = document.querySelector('.rf-menu');
+      if (menu) {
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu.open) { menu.open = false; menu.querySelector('summary').focus(); } });
+        menu.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => { menu.open = false; }));
+      }
+    })();
+  </script>
+</body>
+</html>

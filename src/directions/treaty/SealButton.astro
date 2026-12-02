@@ -1,0 +1,18 @@
+---
+// A round wax seal that carries one word: "Sign" in the sign-up, "Join" floating. A link if href is set.
+import { SEAL_BLOB } from './shapes';
+
+interface Props {
+  href?: string;
+  label: string;
+  class?: string | (string | false | undefined)[];
+  type?: 'submit' | 'button';
+  id?: string;
+}
+const { href, label, class: cls, type = 'submit', id } = Astro.props;
+const Tag = href ? 'a' : 'button';
+---
+<Tag class:list={['tr-sealbtn', cls]} href={href} type={href ? undefined : type} id={id}>
+  <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path fill="currentColor" d={SEAL_BLOB} /></svg>
+  <span>{label}</span>
+</Tag>

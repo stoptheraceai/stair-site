@@ -1,0 +1,279 @@
+---
+import { render } from 'astro:content';
+import Layout from '../../../directions/handmade/Layout.astro';
+import Wordmark from '../../../directions/handmade/Wordmark.astro';
+import Marker from '../../../directions/handmade/Marker.astro';
+import EventRow from '../../../directions/handmade/EventRow.astro';
+import Chalkboard from '../../../directions/handmade/Chalkboard.astro';
+import PressCard from '../../../directions/handmade/PressCard.astro';
+import Photo from '../../../directions/handmade/Photo.astro';
+import Signup from '../../../directions/handmade/Signup.astro';
+import { getEvents, getPress, getJobs } from '../../../lib/content';
+import { site, socials } from '../../../data/site';
+import { photo, type PhotoKey } from '../../../data/photos';
+import { linker, url } from '../../../lib/url';
+import { splitOngoing, where } from '../../../directions/handmade/lib';
+
+const link = linker('handmade');
+const { upcoming } = await getEvents();
+const { now, next } = splitOngoing(upcoming);
+const NowBody = now ? (await render(now)).Content : undefined;
+
+const press = await getPress();
+const pressRows = [
+  { key: 'feature', label: 'Feature stories' },
+  { key: 'mention', label: 'Appears in' },
+  { key: 'international', label: 'International' },
+].map((r) => ({ ...r, items: press.filter((p) => p.data.section === r.key) })).filter((r) => r.items.length);
+
+const jobs = await getJobs();
+const signal = socials.find((s) => s.name === 'Signal');
+const follow = socials.filter((s) => ['Instagram', 'TikTok', 'Discord', 'Luma'].includes(s.name));
+
+const stripKeys: PhotoKey[] = [
+  'nov19-cliff-sign', 'jul11-bujalski-1', 'jul11-cohen-3', 'nov19-banrsi-signs', 'hungerstrike-day5', 'jul11-bujalski-3',
+  'jul11-cohen-1', 'nov19-crowd', 'jul11-bujalski-2', 'hungerstrike-day1', 'jul11-cohen-2', 'march-banner-walk', 'nov19-coxon', 'jul11-bujalski-4',
+];
+const strip = stripKeys.map((k) => photo(k)!);
+const poster = url('/walking_poster.jpg');
+---
+<Layout description={site.tagline}>
+  <!-- 1. HERO: the march on video, the name on a sign held up in front of it -->
+  <section class="hm-hero" data-hero style={`--hero-poster:url('${poster}')`} aria-labelledby="hero-title">
+    <video class="hm-hero__video" data-hero-video muted loop playsinline preload="metadata" poster={poster} aria-hidden="true">
+      <source src="https://stoptherace.ai/walking_video.mp4" type="video/mp4" />
+    </video>
+    <div class="hm-hero__veil" aria-hidden="true"></div>
+    <div class="hm-wrap hm-hero__in">
+      <div class="hm-hero__sign hm-sign hm-sign--lift">
+        <h1 class="hm-hero__title" id="hero-title"><Wordmark layout="stacked" rough underline draw /></h1>
+        <p class="hm-hero__sub">On November 14, 1,000 of us marched in six countries for an AI Treaty. This is just the beginning.</p>
+        <div class="hm-hero__actions">
+          <a class="hm-btn hm-btn--lg" href="#join">Join the movement <span class="hm-arrow" aria-hidden="true">→</span></a>
+          <a class="hm-link" href="#events" style="font-weight:700">See upcoming events</a>
+        </div>
+      </div>
+    </div>
+    <button class="hm-tape hm-hero__toggle" type="button" data-hero-toggle hidden>Pause video</button>
+  </section>
+
+  <!-- 2. UPCOMING EVENTS, with the hunger strike on its chalkboard, and hiring -->
+  <section class="hm-band hm-s-board" id="events" aria-labelledby="events-title">
+    <div class="hm-wrap">
+      <div class="hm-head hm-head--split">
+        <p class="hm-tape">Get involved</p>
+        <h2 class="hm-h2" id="events-title">Upcoming events</h2>
+        <a class="hm-link" style="font-weight:700" href={link('events/')}>All events, past and upcoming <span class="hm-arrow" aria-hidden="true">→</span></a>
+      </div>
+      <div class="hm-grid hm-events">
+        {now && (
+          <article class="hm-span-5 hm-now" aria-labelledby="now-title">
+            <Chalkboard event={now} />
+            <div class="hm-now__text">
+              <p class="hm-label hm-red">Happening now</p>
+              <h3 class="hm-h3" id="now-title">{now.data.title}</h3>
+              <p>{now.data.summary}</p>
+              {NowBody && <div class="hm-prose"><NowBody /></div>}
+              <p class="hm-small hm-muted">{where(now)}</p>
+            </div>
+          </article>
+        )}
+        <div class:list={[now ? 'hm-span-7' : 'hm-span-12']}>
+          <div class="hm-evs">{next.map((e) => <EventRow event={e} />)}</div>
+          <p class="hm-cal"><a class="hm-link" href={site.calendar}>Never miss an action: follow the calendar on Luma <span aria-hidden="true">↗</span></a></p>
+          <div class="hm-hiring" id="hiring">
+            <h3 class="hm-tape hm-tape--black">We're hiring ({jobs.length} roles)</h3>
+            <ul>
+              {jobs.map((j) => (
+                <li><a href={j.data.url}><b>{j.data.title}</b> <span class="hm-muted">{j.data.location_label}</span> <span class="hm-arrow" aria-hidden="true">→</span></a></li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. PRESS: clippings taped to a cardboard wall, in three rows -->
+  <section class="hm-band hm-s-kraft" id="press" aria-labelledby="press-title">
+    <div class="hm-wrap">
+      <div class="hm-head">
+        <p class="hm-tape hm-tape--black">Media coverage</p>
+        <h2 class="hm-h2" id="press-title">What the press is saying</h2>
+      </div>
+      {pressRows.map((r) => (
+        <div class="hm-press-row">
+          <div class="hm-press-row__head"><h3 class="hm-tape hm-tape--r">{r.label}</h3></div>
+          <div class="hm-clips" style={`--n:${Math.min(r.items.length, 4)}`}>
+            {r.items.map((p) => <PressCard item={p} />)}
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <!-- 4. HOW WE GOT HERE: five moments on one marker line -->
+  <section class="hm-band hm-s-board" id="story" aria-labelledby="story-title">
+    <div class="hm-wrap">
+      <div class="hm-head">
+        <p class="hm-tape">The record</p>
+        <h2 class="hm-h2" id="story-title">How we got here</h2>
+      </div>
+      <ol class="hm-tl">
+        <li>
+          <p class="hm-tl__date">Feb 2026</p>
+          <p class="hm-tl__text">Anthropic <a class="hm-link" href="https://www.lesswrong.com/posts/HzKuzrKfaDJvQqmjh/responsible-scaling-policy-v3">drops its commitment</a> to pause development if its own AI became too dangerous.</p>
+        </li>
+        <li>
+          <p class="hm-tl__date">Mar 21, 2026</p>
+          <p class="hm-tl__text">We march on Anthropic, OpenAI and xAI for a conditional pause. Covered by the <a class="hm-link" href="https://www.nytimes.com/2026/04/10/briefing/claude-mythos-preview.html">NYT</a>, <a class="hm-link" href="https://www.washingtonpost.com/technology/2026/04/18/ai-doom-influencers-safety/">Washington Post</a> and <a class="hm-link" href="https://www.theatlantic.com/technology/2026/04/ai-industry-self-improving-bots/686686/">The Atlantic</a>.</p>
+        </li>
+        <li>
+          <p class="hm-tl__date">Jul 11, 2026</p>
+          <p class="hm-tl__text">About 400 people, including <a class="hm-link" href="https://theprotest.ai">12 coalition partners</a>, marched on OpenAI, Anthropic and Google DeepMind, the <a class="hm-link" href="https://www.instagram.com/p/Day9MyiES_m">largest AI protest in US history</a>.</p>
+        </li>
+        <li>
+          <p class="hm-tl__date">Jul 22 – Sep 14, 2026</p>
+          <p class="hm-tl__text">We <a class="hm-link" href={link('events/')}>occupied OpenAI</a>, asking Sam Altman to call for an AI Treaty. After Altman and Dario called for a pacing on Sep 12, we stopped our protest.</p>
+        </li>
+        <li class="hm-tl__now">
+          <p class="hm-tl__date"><Marker kind="circle">Nov 14, 2026</Marker></p>
+          <p class="hm-tl__text">About 1,000 people <a class="hm-link" href="https://x.com/MichaelTrazzi/status/2122422033359528411">marched for an AI Treaty</a> in 17 cities across 6 countries.</p>
+        </li>
+      </ol>
+      <div class="hm-tl-cta">
+        <p class="hm-lede">The next chapter is written by whoever shows up.</p>
+        <a class="hm-btn hm-btn--lg" href="#join">Join the movement <span class="hm-arrow" aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. PHOTOS: one real sign quoted, then the strip, every photo credited -->
+  <section class="hm-band hm-s-ink hm-photos" id="photos" aria-labelledby="photos-title">
+    <div class="hm-wrap hm-grid hm-photos__head">
+      <blockquote class="hm-span-7">
+        <p class="hm-quote hm-rough">“In a race off a cliff, <span class="hm-red">no one wins.</span>”</p>
+        <footer class="hm-quote-cite">Hand-painted sign outside Anthropic, November 19, 2026</footer>
+      </blockquote>
+      <div class="hm-span-5 hm-photos__intro">
+        <p class="hm-tape">Media kit</p>
+        <h2 class="hm-h2" id="photos-title">Photos from the street</h2>
+        <p class="hm-muted">Please credit the photographer when using these photos.</p>
+        <div class="hm-photos__actions">
+          <a class="hm-btn hm-btn--ghost" href={site.mediaKit}>Download all photos <span aria-hidden="true">↓</span></a>
+          <div class="hm-strip-nav" data-strip-nav hidden>
+            <button type="button" data-dir="-1" aria-label="Scroll photos left">←</button>
+            <button type="button" data-dir="1" aria-label="Scroll photos right">→</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="hm-strip" data-strip tabindex="0" role="region" aria-label="Photos from STAIR actions, scrolls sideways">
+      {strip.map((p, i) => (
+        <Photo photo={p} widths={[360, 640, 960]} sizes="(min-width: 960px) 660px, 90vw" tape={i % 3 === 1 ? 'top' : 'corners'} caption />
+      ))}
+    </div>
+  </section>
+
+  <!-- 6. FAQ, and how to reach us -->
+  <section class="hm-band hm-s-board" id="faq" aria-labelledby="faq-title">
+    <div class="hm-wrap hm-grid">
+      <div class="hm-span-7 hm-faq">
+        <div class="hm-head">
+          <p class="hm-tape">Questions</p>
+          <h2 class="hm-h2" id="faq-title">What people ask us</h2>
+        </div>
+        <details>
+          <summary>What about China?</summary>
+          <div class="hm-faq__a hm-prose">
+            <p>China would also need to pause. Any agreement only works if it includes all major AI labs globally. The MIRI Technical Governance Team published a <a href="https://techgov.intelligence.org/research/an-international-agreement-to-prevent-the-premature-creation-of-artificial-superintelligence">detailed proposal</a> for an international agreement centered on a coalition led by the US and China, with verification mechanisms including AI chip tracking. Public commitments from Western lab CEOs are a first step toward the kind of international coordination that makes this possible.</p>
+          </div>
+        </details>
+        <details>
+          <summary>What would a pause look like in practice?</summary>
+          <div class="hm-faq__a hm-prose">
+            <p>No new training runs of larger or more general frontier models. The teams currently working on improving the capabilities of these models would move to narrow AI applications or alignment research instead. Current models stay available. Narrow AI applications are fine. The principle is more important than the specific definition of "frontier," but for a detailed technical proposal, see <a href="https://arxiv.org/abs/2511.10783">MIRI's international agreement paper</a>, which operationalizes limits through compute thresholds (FLOP caps) and restricts research that advances toward superintelligence while preserving access to current AI.</p>
+          </div>
+        </details>
+      </div>
+      <aside class="hm-span-5 hm-faq__side" aria-label="Contact">
+        <div class="hm-contact hm-sign">
+          <span class="hm-piece hm-piece--top" aria-hidden="true"></span>
+          <dl>
+            <dt class="hm-label hm-muted">Have questions?</dt>
+            <dd>Reach us at <a class="hm-link" href={`mailto:${site.email}`}>{site.email}</a></dd>
+            <dt class="hm-label hm-muted">Want to help organize?</dt>
+            <dd>Join our <a class="hm-link" href={signal?.url}>Signal group</a></dd>
+            <dt class="hm-label hm-muted">Follow us</dt>
+            <dd>
+              <ul class="hm-socials">{follow.map((s) => <li><a href={s.url}>{s.name}</a></li>)}</ul>
+            </dd>
+          </dl>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- 7. SIGN-UP SHEET -->
+  <section class="hm-band hm-s-kraft" id="join" aria-label="Sign up for updates">
+    <div class="hm-wrap">
+      <Signup />
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .hm-events { align-items: start; }
+  .hm-now { display: grid; gap: 1.5rem; }
+  .hm-now__text { display: grid; gap: .6rem; }
+  .hm-cal { margin-top: 1.25rem; font-weight: 700; }
+  .hm-hiring { margin-top: 2.5rem; }
+  .hm-hiring ul { list-style: none; margin-top: 1rem; border-top: 2px solid var(--hm-ink); }
+  .hm-hiring li { border-bottom: 1px solid var(--s-line); }
+  .hm-hiring a { display: flex; flex-wrap: wrap; align-items: baseline; gap: .15rem .75rem; min-height: 52px; padding: .8rem 0; text-decoration: none; }
+  .hm-hiring a b { font-weight: 700; }
+  .hm-hiring a:hover b { text-decoration: underline; text-decoration-color: var(--hm-red); text-decoration-thickness: 2px; text-underline-offset: .2em; }
+  .hm-hiring .hm-arrow { margin-left: auto; }
+  .hm-tl-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 2rem; margin-top: clamp(2.5rem, 5vw, 3.5rem); padding-top: 2rem; border-top: 1px solid var(--s-line); }
+  .hm-photos__head { align-items: end; margin-bottom: clamp(1.5rem, 3vw, 2.5rem); }
+  .hm-photos__intro { display: grid; gap: .9rem; justify-items: start; }
+  .hm-photos__actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; width: 100%; margin-top: .5rem; }
+  .hm-photos .hm-strip { --s-focus: var(--hm-board); }
+  .hm-photos .hm-btn--ghost { color: var(--hm-board); }
+  .hm-faq__side { align-self: start; }
+  @media (min-width: 960px) { .hm-faq__side { margin-top: 7.5rem; } }
+</style>
+
+<script>
+  // Hero video: plays only when motion is welcome, and can always be paused or played.
+  const v = document.querySelector<HTMLVideoElement>('[data-hero-video]');
+  const b = document.querySelector<HTMLButtonElement>('[data-hero-toggle]');
+  if (v && b) {
+    const label = () => { b.textContent = v.paused ? 'Play video' : 'Pause video'; };
+    v.addEventListener('play', label);
+    v.addEventListener('pause', label);
+    b.hidden = false;
+    label();
+    b.addEventListener('click', () => (v.paused ? v.play().catch(() => {}) : v.pause()));
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) v.play().catch(() => {});
+  }
+
+  // Photo strip: arrow buttons for mouse users; touch and keyboard scroll natively.
+  const strip = document.querySelector<HTMLElement>('[data-strip]');
+  const nav = document.querySelector<HTMLElement>('[data-strip-nav]');
+  if (strip && nav) {
+    const [prev, next] = nav.querySelectorAll('button');
+    const sync = () => {
+      const max = strip.scrollWidth - strip.clientWidth;
+      prev.disabled = strip.scrollLeft < 4;
+      next.disabled = strip.scrollLeft > max - 4;
+    };
+    nav.hidden = false;
+    nav.querySelectorAll<HTMLButtonElement>('button').forEach((btn) =>
+      btn.addEventListener('click', () => strip.scrollBy({ left: Number(btn.dataset.dir) * strip.clientWidth * 0.8, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })),
+    );
+    strip.addEventListener('scroll', sync, { passive: true });
+    window.addEventListener('resize', sync);
+    sync();
+  }
+</script>

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <!-- Tape S: the first letter of Stop, built from strips of black tape on a white board, like the BAN RSI letters of November 19. -->
+  <path style="fill: var(--mk-edge, #c8a46e)" d="M13 11.5L94 10.6L94.8 95.2L13.6 96Z"/>
+  <path style="fill: var(--mk-board, #fffdf8); stroke: var(--mk-line, none); stroke-width: var(--mk-stroke, 4.2)" stroke-linejoin="round" d="M8 7.2L89.4 6.4L90.2 91L8.6 91.8Z"/>
+  <g style="fill: var(--mk-onboard, #1a1a1a)">
+    <path d="M23 18.8L76 16.6L77.4 19.2L75.9 21.9L77.3 24.6L76.2 27.8L23.4 30.2L22 27.5L23.6 24.8L22.1 22Z"/>
+    <path d="M64.6 18.4L67.4 17.2L70.2 18.6L73 17.3L75.9 18.4L76.2 32.6L73.4 33.9L70.6 32.5L67.8 33.8L65 32.6Z"/>
+    <path d="M23.4 18.4L26.1 17.2L28.9 18.7L31.7 17.4L34.6 18.6L35.3 52.8L32.6 54.1L29.8 52.6L27 54L24.2 52.8Z"/>
+    <path d="M23.4 45.8L76.4 44.6L77.8 47.3L76.2 50L77.7 52.7L76.6 55.6L23.1 56.8L21.7 54.1L23.3 51.4L21.8 48.6Z"/>
+    <path d="M65 44.4L67.8 43.2L70.5 44.7L73.3 43.4L76.1 44.6L75.6 83L72.9 84.3L70.1 82.8L67.3 84.2L64.6 83Z"/>
+    <path d="M23.8 67.2L26.6 66L29.3 67.4L32.1 66.1L34.9 67.3L35 82.6L32.2 83.9L29.4 82.4L26.6 83.8L23.9 82.6Z"/>
+    <path d="M22.8 72.8L76.8 71.4L78.2 74.1L76.6 76.8L78.1 79.5L77 82.4L23.2 83.8L21.7 81.1L23.3 78.4L21.8 75.6Z"/>
+  </g>
+</svg>

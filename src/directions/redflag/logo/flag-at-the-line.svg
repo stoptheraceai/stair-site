@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <title>Stop The AI Race: flag at the line</title>
+  <!-- Red Flag, sketch A. A red flag on a pole, planted on the stop line. Ink and flag colors are CSS variables with fallbacks. -->
+  <rect x="13" y="5" width="5" height="49" style="fill: var(--logo-ink, #1C1D1F)"/>
+  <rect x="18" y="7" width="36" height="24" style="fill: var(--logo-flag, #D42A06)"/>
+  <rect x="4" y="54" width="56" height="5" style="fill: var(--logo-ink, #1C1D1F)"/>
+</svg>

@@ -1,0 +1,35 @@
+---
+// A credited photo. Full color, never tinted; cropped to the sign; held up with tape, not frames.
+import { Picture } from 'astro:assets';
+import type { Photo } from '../../data/photos';
+import { creditLine } from './lib';
+
+interface Props {
+  photo: Photo;
+  widths: number[];
+  sizes: string;
+  ratio?: string;           // CSS aspect-ratio for the frame, e.g. "4 / 5"; omit to keep the photo's own
+  position?: string;        // object-position, to crop to the sign
+  tape?: 'corners' | 'top' | 'none';
+  caption?: boolean;        // include the caption before the credit
+  eager?: boolean;
+  class?: string;
+}
+const { photo, widths, sizes, ratio, position, tape = 'corners', caption = false, eager = false, class: className } = Astro.props;
+---
+<figure class:list={['hm-photo', !ratio && 'hm-photo--fit', className]}>
+  <div class="hm-photo__frame" style={ratio ? `aspect-ratio:${ratio}` : undefined}>
+    {tape === 'corners' && <><span class="hm-piece hm-piece--tl" aria-hidden="true" /><span class="hm-piece hm-piece--tr" aria-hidden="true" /></>}
+    {tape === 'top' && <span class="hm-piece hm-piece--top" aria-hidden="true" />}
+    <Picture
+      src={photo.src}
+      alt={photo.alt}
+      widths={widths}
+      sizes={sizes}
+      formats={['avif', 'webp']}
+      loading={eager ? 'eager' : 'lazy'}
+      style={position ? `object-position:${position}` : undefined}
+    />
+  </div>
+  <figcaption class="hm-credit">{caption && photo.caption && <><b>{photo.caption}</b> · </>}{creditLine(photo.credit)}</figcaption>
+</figure>

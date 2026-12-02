@@ -1,0 +1,19 @@
+---
+// The sign-up sheet. Mockup: the form doesn't send; a small script says so instead.
+interface Props { id?: string; title?: string; lede?: string }
+const { id = 'join', title = 'Stay informed', lede = 'Get updates on the movement to stop the AI race.' } = Astro.props;
+---
+<div class="hm-signup hm-sign hm-sign--lift">
+  <span class="hm-piece hm-piece--tl" aria-hidden="true"></span>
+  <span class="hm-piece hm-piece--tr" aria-hidden="true"></span>
+  <p class="hm-tape">Sign-up sheet</p>
+  <h2 class="hm-h2" id={`${id}-title`} style="margin-top:1rem">{title}</h2>
+  <p class="hm-lede hm-muted" style="margin-top:.6rem">{lede}</p>
+  <form class="hm-form" data-mock-form aria-labelledby={`${id}-title`}>
+    <div class="hm-field"><label for={`${id}-name`}>Name</label><input id={`${id}-name`} name="fullname" autocomplete="name" required /></div>
+    <div class="hm-field"><label for={`${id}-zip`}>Zip code</label><input id={`${id}-zip`} name="zip" autocomplete="postal-code" inputmode="numeric" required /></div>
+    <div class="hm-field"><label for={`${id}-email`}>Email</label><input id={`${id}-email`} name="email" type="email" autocomplete="email" required /></div>
+    <button class="hm-btn hm-btn--lg" type="submit">Sign up</button>
+    <p class="hm-form__note" role="status" aria-live="polite"></p>
+  </form>
+</div>

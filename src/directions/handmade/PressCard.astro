@@ -1,0 +1,16 @@
+---
+// A press clipping taped to the wall: thumbnail, outlet, date, headline.
+import { fmtPressDate, type PressItem } from '../../lib/content';
+import { url } from '../../lib/url';
+
+interface Props { item: PressItem }
+const { item: p } = Astro.props;
+---
+<a class="hm-clip" href={p.data.url} rel="noopener">
+  <span class="hm-piece hm-piece--top" aria-hidden="true"></span>
+  <span class="hm-clip__thumb"><img src={url(`/press/${p.id}.webp`)} alt="" width="1200" height="600" loading="lazy" decoding="async" /></span>
+  <span class="hm-clip__body">
+    <span class="hm-clip__meta"><b>{p.data.outlet}</b><time datetime={p.data.date}>{fmtPressDate(p.data.date)}</time></span>
+    <span class="hm-clip__title" lang={p.data.lang}>{p.data.title}</span>
+  </span>
+</a>

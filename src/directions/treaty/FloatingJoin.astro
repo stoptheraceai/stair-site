@@ -1,0 +1,15 @@
+---
+// The floating Join seal. On a page with a hero it starts hidden and appears once the hero has scrolled
+// away; it steps aside while the sign-up or footer is on screen (script in Layout.astro).
+// Without JS it is always shown.
+import SealButton from './SealButton.astro';
+import { linker } from '../../lib/url';
+
+interface Props {
+  startHidden?: boolean;
+}
+const { startHidden = false } = Astro.props;
+const link = linker('treaty');
+---
+<SealButton href={link('#sign')} label="Join" class:list={['tr-float', startHidden && 'is-hidden']} id="tr-float" />
+<noscript><style>.tr-float.is-hidden { opacity: 1; visibility: visible; transform: none; pointer-events: auto; }</style></noscript>

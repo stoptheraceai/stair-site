@@ -1,0 +1,244 @@
+---
+// Red Flag home: the old stoptherace.ai homepage, section for section, under race control.
+import Layout from '../../../directions/redflag/Layout.astro';
+import Logo from '../../../directions/redflag/components/Logo.astro';
+import Kicker from '../../../directions/redflag/components/Kicker.astro';
+import EventRow from '../../../directions/redflag/components/EventRow.astro';
+import Photo from '../../../directions/redflag/components/Photo.astro';
+import SignUp from '../../../directions/redflag/components/SignUp.astro';
+import { getEvents, getJobs, getPress, fmtDate, fmtPressDate, fmtRange, isOngoing } from '../../../lib/content';
+import { site, socials } from '../../../data/site';
+import { linker, url } from '../../../lib/url';
+import { ID, langLabel, pos, pressAlt, pressSections } from '../../../directions/redflag/lib';
+
+const link = linker(ID);
+const { upcoming } = await getEvents();
+const jobs = await getJobs();
+const press = await getPress();
+
+const ongoing = upcoming.find(isOngoing);
+const next = upcoming.find((e) => !isOngoing(e));
+const groups = pressSections.map((s) => ({ ...s, items: press.filter((p) => p.data.section === s.key) })).filter((g) => g.items.length);
+
+// "How we got here": the five moments from the old homepage, with its links. Yellow lamp = a hazard on track.
+const moments = [
+  {
+    date: 'Feb 2026',
+    iso: '2026-02',
+    caution: true,
+    html: 'Anthropic <a href="https://www.lesswrong.com/posts/HzKuzrKfaDJvQqmjh/responsible-scaling-policy-v3">drops its commitment</a> to pause development if its own AI became too dangerous.',
+  },
+  {
+    date: 'Mar 21, 2026',
+    iso: '2026-03-21',
+    html: 'We march on Anthropic, OpenAI and xAI for a conditional pause. Covered by the <a href="https://www.nytimes.com/2026/04/10/briefing/claude-mythos-preview.html">NYT</a>, <a href="https://www.washingtonpost.com/technology/2026/04/18/ai-doom-influencers-safety/">Washington Post</a> and <a href="https://www.theatlantic.com/technology/2026/04/ai-industry-self-improving-bots/686686/">The Atlantic</a>.',
+  },
+  {
+    date: 'Jul 11, 2026',
+    iso: '2026-07-11',
+    html: 'About 400 people, including <a href="https://theprotest.ai">12 coalition partners</a>, marched on OpenAI, Anthropic and Google DeepMind, the <a href="https://www.instagram.com/p/Day9MyiES_m">largest AI protest in US history</a>.',
+  },
+  {
+    date: 'Jul 22 – Sep 14, 2026',
+    iso: '2026-07-22',
+    html: `From July 22 to September 14, we <a href="${link('events/#2026-07-22-occupy-openai')}">occupied OpenAI</a>, asking Sam Altman to call for an AI Treaty. After Altman and Dario called for a pacing on Sep 12, we stopped our protest.`,
+  },
+  {
+    date: 'Nov 14, 2026',
+    iso: '2026-11-14',
+    html: 'About 1,000 people <a href="https://x.com/MichaelTrazzi/status/2122422033359528411">marched for an AI Treaty</a> in 17 cities across 6 countries.',
+  },
+];
+
+// The media kit strip: the July 11 photographers first, then the Ban RSI rally.
+const strip = ['jul11-bujalski-1', 'jul11-cohen-1', 'jul11-bujalski-2', 'jul11-cohen-3', 'jul11-bujalski-3', 'jul11-cohen-2', 'jul11-bujalski-4', 'nov19-crowd', 'nov19-cliff-sign'];
+const follow = socials.filter((s) => ['Instagram', 'TikTok', 'Discord', 'Luma'].includes(s.name));
+const signal = socials.find((s) => s.name === 'Signal');
+const poster = url('/walking_poster.jpg');
+---
+<Layout description={site.tagline}>
+  <!-- 1. Hero: the walking video, the name, the November 14 line, Join. The red bar is the flag. -->
+  <section class="rf-hero" aria-labelledby="hero-title" data-rf-top>
+    <div class="rf-hero__media" style={`background-image: url('${poster}')`}>
+      <video data-rf-video muted loop playsinline preload="none" poster={poster} aria-hidden="true" tabindex="-1">
+        <source src="https://stoptherace.ai/walking_video.mp4" type="video/mp4" />
+      </video>
+    </div>
+    <div class="rf-hero__lanes" aria-hidden="true"></div>
+    <button class="rf-hero__toggle" type="button" data-rf-video-toggle aria-pressed="false" hidden><i aria-hidden="true"></i><span>Pause video</span></button>
+
+    <div class="rf-wrap rf-hero__body">
+      <h1 class="rf-hero__title" id="hero-title"><span>Stop The</span> <span>AI Race</span></h1>
+      <p class="rf-hero__lede">On November 14, 1,000 of us marched in six countries for an AI Treaty. This is just the beginning.</p>
+      <div class="rf-actions rf-hero__actions">
+        <a class="rf-btn rf-btn--flag" href="#join">Join the movement <span class="rf-arrow" aria-hidden="true">→</span></a>
+        <a class="rf-btn rf-btn--line" href="#events">Upcoming events</a>
+      </div>
+    </div>
+
+    <div class="rf-status">
+      <div class="rf-wrap rf-status__inner">
+        <p class="rf-status__item rf-status__flag"><Logo name="flag-at-the-line" />Red flag</p>
+        <p class="rf-status__item rf-status__grow rf-status__tag"><span class="rf-status__k">Stop The AI Race</span><span class="rf-status__v">{site.tagline}</span></p>
+        {ongoing && (
+          <p class="rf-status__item">
+            <span class="rf-status__k">Now · <span data-rf-day-text={ongoing.data.start.toISOString()}>{fmtRange(ongoing)}</span></span>
+            <span class="rf-status__v"><a href={link(`events/#${ongoing.id}`)}>{ongoing.data.title}</a></span>
+          </p>
+        )}
+        {next && (
+          <p class="rf-status__item">
+            <span class="rf-status__k">Next · {fmtDate(next.data.start, { month: 'short', day: 'numeric' })}</span>
+            <span class="rf-status__v"><a href={link(`events/#${next.id}`)}>{next.data.title}</a></span>
+          </p>
+        )}
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Upcoming events, as a timing tower, plus the hiring line. -->
+  <section class="rf-section rf-lanes" id="events" aria-labelledby="events-title">
+    <div class="rf-wrap">
+      <div class="rf-head rf-head--split">
+        <Kicker n="01">Get involved</Kicker>
+        <h2 class="rf-h2" id="events-title">Upcoming events</h2>
+        <a class="rf-more" href={link('events/')}>Every action, past and upcoming <span class="rf-arrow" aria-hidden="true">→</span></a>
+      </div>
+      <ol class="rf-tower">
+        {upcoming.map((e, i) => <EventRow event={e} n={pos(i)} href={link(`events/#${e.id}`)} />)}
+      </ol>
+      <div class="rf-tower-foot">
+        <a class="rf-more" href={site.calendar}>Never miss an action: follow the calendar on Luma <span class="rf-arrow" aria-hidden="true">→</span></a>
+        <a class="rf-more rf-hiring" id="jobs" href="https://stoptherace.ai/jobs/">We're hiring ({jobs.length} roles) <span class="rf-arrow" aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Press coverage, three rows by section. Paper ground: the record. -->
+  <section class="rf-section rf-paper rf-press" id="press" aria-labelledby="press-title">
+    <div class="rf-wrap">
+      <div class="rf-head rf-head--split">
+        <Kicker n="02">Media coverage</Kicker>
+        <h2 class="rf-h2" id="press-title">What the press is saying</h2>
+        <a class="rf-more" href={`mailto:${site.pressEmail}`}>Press: {site.pressEmail}</a>
+      </div>
+      {groups.map((g) => (
+        <div class="rf-press__row" data-rf-scroller>
+          <div class="rf-press__rowhead">
+            <h3 class="rf-press__rowtitle">{g.label} <span>{String(g.items.length).padStart(2, '0')}</span></h3>
+            <div class="rf-arrows" hidden>
+              <button type="button" aria-label={`Scroll ${g.label} back`}>←</button>
+              <button type="button" aria-label={`Scroll ${g.label} forward`}>→</button>
+            </div>
+          </div>
+          <ul class="rf-track" role="list">
+            {g.items.map((p) => (
+              <li>
+                <a class="rf-card" href={p.data.url}>
+                  <div class="rf-card__thumb">
+                    <img src={url(`/press/${p.id}.webp`)} alt={pressAlt[p.id] ?? ''} loading="lazy" decoding="async" width="1200" height="600" />
+                  </div>
+                  <div class="rf-card__body">
+                    <p class="rf-card__meta"><span class="rf-card__outlet">{p.data.outlet}</span><span>{fmtPressDate(p.data.date)}</span></p>
+                    <h4 class="rf-card__title" lang={p.data.lang}>{p.data.title}</h4>
+                    {p.data.lang !== 'en' && <span class="rf-card__lang">{langLabel[p.data.lang] ?? p.data.lang.toUpperCase()}</span>}
+                  </div>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <!-- 4. How we got here: five moments on a five-lamp gantry. The lamps stay lit. -->
+  <section class="rf-section rf-pitlane" id="timeline" aria-labelledby="timeline-title">
+    <div class="rf-wrap">
+      <div class="rf-head rf-head--split">
+        <Kicker n="03">Timeline</Kicker>
+        <h2 class="rf-h2" id="timeline-title">How we got here</h2>
+        <p class="rf-legend rf-label"><span class="rf-legend__item"><span class="rf-legend__lamp rf-legend__lamp--caution" aria-hidden="true"></span>Hazard on track</span> <span class="rf-legend__item"><span class="rf-legend__lamp" aria-hidden="true"></span>We held up the flag</span></p>
+      </div>
+      <ol class="rf-gantry">
+        {moments.map((m, i) => (
+          <li class:list={['rf-gantry__item', m.caution && 'rf-gantry__item--caution']}>
+            <span class="rf-lamp" aria-hidden="true"></span>
+            <time class="rf-gantry__date" datetime={m.iso}>{m.date}</time>
+            <p class="rf-gantry__text" set:html={m.html} />
+            {i === moments.length - 1 && <p class="rf-gantry__now"><span class="rf-chip">Latest</span></p>}
+          </li>
+        ))}
+      </ol>
+      <div class="rf-actions" style="margin-top: clamp(2.5rem, 2rem + 2vw, 4rem)">
+        <a class="rf-btn rf-btn--flag" href="#join">Join the movement <span class="rf-arrow" aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Photos with credits: the media kit. True color, captioned like a record. -->
+  <section class="rf-section" id="media-kit" aria-labelledby="kit-title" data-rf-scroller>
+    <div class="rf-wrap">
+      <div class="rf-head rf-head--split">
+        <Kicker n="04">Media kit</Kicker>
+        <h2 class="rf-h2" id="kit-title">In the street</h2>
+        <div class="rf-arrows" hidden>
+          <button type="button" aria-label="Previous photos">←</button>
+          <button type="button" aria-label="Next photos">→</button>
+        </div>
+      </div>
+      <ul class="rf-track rf-strip" role="list">
+        {strip.map((k) => (
+          <li><Photo name={k} ratio="3 / 2" widths={[480, 800, 1200]} sizes="(min-width: 1364px) 600px, (min-width: 620px) 44vw, 272px" /></li>
+        ))}
+      </ul>
+      <div class="rf-kit">
+        <p>Please credit the photographer when using these photos.</p>
+        <a class="rf-btn rf-btn--line" href={site.mediaKit}>Download all photos <span aria-hidden="true">↓</span></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. FAQ and contact. -->
+  <section class="rf-section rf-paper" id="faq" aria-labelledby="faq-title">
+    <div class="rf-wrap">
+      <div class="rf-head">
+        <Kicker n="05">Questions</Kicker>
+        <h2 class="rf-h2" id="faq-title">Fair questions</h2>
+      </div>
+      <div class="rf-faq">
+        <details>
+          <summary><span class="rf-faq__q">Q.01</span><h3 class="rf-faq__title">What about China?</h3><span class="rf-faq__sign" aria-hidden="true"></span></summary>
+          <div class="rf-faq__a">
+            <p>China would also need to pause. Any agreement only works if it includes all major AI labs globally. The MIRI Technical Governance Team published a <a href="https://techgov.intelligence.org/research/an-international-agreement-to-prevent-the-premature-creation-of-artificial-superintelligence">detailed proposal</a> for an international agreement centered on a coalition led by the US and China, with verification mechanisms including AI chip tracking. Public commitments from Western lab CEOs are a first step toward the kind of international coordination that makes this possible.</p>
+          </div>
+        </details>
+        <details>
+          <summary><span class="rf-faq__q">Q.02</span><h3 class="rf-faq__title">What would a pause look like in practice?</h3><span class="rf-faq__sign" aria-hidden="true"></span></summary>
+          <div class="rf-faq__a">
+            <p>No new training runs of larger or more general frontier models. The teams currently working on improving the capabilities of these models would move to narrow AI applications or alignment research instead. Current models stay available. Narrow AI applications are fine. The principle is more important than the specific definition of “frontier,” but for a detailed technical proposal, see <a href="https://arxiv.org/abs/2511.10783">MIRI's international agreement paper</a>, which operationalizes limits through compute thresholds (FLOP caps) and restricts research that advances toward superintelligence while preserving access to current AI.</p>
+          </div>
+        </details>
+      </div>
+      <dl class="rf-contact">
+        <div class="rf-contact__row">
+          <dt>Have questions?</dt>
+          <dd>Reach us at <a href={`mailto:${site.email}`}>{site.email}</a></dd>
+        </div>
+        {signal && (
+          <div class="rf-contact__row">
+            <dt>Want to help organize?</dt>
+            <dd>Join our <a href={signal.url}>Signal group</a></dd>
+          </div>
+        )}
+        <div class="rf-contact__row">
+          <dt>Follow us</dt>
+          <dd><ul class="rf-socials" role="list">{follow.map((s) => <li><a href={s.url}>{s.name}<span class="rf-sr"> ({s.handle})</span></a></li>)}</ul></dd>
+        </div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- 7. Email sign-up: the page ends on the flag. -->
+  <SignUp />
+</Layout>

@@ -1,0 +1,37 @@
+---
+// One action as a signature block: what, why, then a signature line with place and date typed beneath.
+// An ongoing action has its day count written on the line, in wax.
+import { isOngoing, kindLabel, type Event } from '../../lib/content';
+import { place, signLine } from './lib';
+import Seal from './Seal.astro';
+import DayCount from './DayCount.astro';
+
+interface Props {
+  event: Event;
+  note?: string;
+  level?: 2 | 3;
+}
+const { event: e, note, level = 3 } = Astro.props;
+const live = isOngoing(e);
+const H = `h${level}` as 'h2' | 'h3';
+const where = !e.data.online && (e.data.venue || e.data.address) ? place(e) : undefined;
+---
+<article class:list={['tr-event', live && 'is-live']}>
+  <p class="tr-event__kind">
+    {live && <span class="tr-artno tr-live"><span class="tr-pulse" aria-hidden="true"></span>In progress</span>}
+    <span class="tr-artno" style={live ? 'color: var(--tr-fg-2)' : undefined}>{kindLabel[e.data.kind]}</span>
+  </p>
+  <H class="tr-event__title">{e.data.title}</H>
+  <p class="tr-event__summary">{e.data.summary}</p>
+  {note && <p class="tr-event__note">{note}</p>}
+  <div class="tr-signline">
+    <div class="tr-signline__line">
+      {live ? <DayCount event={e} class="tr-signline__written" /> : <span aria-hidden="true"></span>}
+      {e.data.rsvp && (
+        <a class="tr-btn tr-btn--wax tr-btn--sm" href={e.data.rsvp} rel="noopener"><Seal />RSVP<span class="tr-vh"> to {e.data.title}</span></a>
+      )}
+    </div>
+    <p class="tr-signline__cap">{signLine(e)}</p>
+    {where && <p class="tr-signline__sub">{where}</p>}
+  </div>
+</article>

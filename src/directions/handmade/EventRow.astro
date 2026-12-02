@@ -1,0 +1,37 @@
+---
+// One event: a date block, what and where, then RSVP (upcoming) or the result (past).
+import { fmtRange, kindLabel, type Event } from '../../lib/content';
+import { dateParts, isoDay, splitStat, where } from './lib';
+
+interface Props {
+  event: Event;
+  past?: boolean;
+  heading?: 'h3' | 'h4';
+}
+const { event: e, past = false, heading: H = 'h3' } = Astro.props;
+const d = dateParts(e.data.start);
+const stat = past && e.data.stat ? splitStat(e.data.stat) : undefined;
+---
+<article class:list={['hm-ev', past && 'hm-ev--past']}>
+  <div class="hm-ev__date" aria-hidden="true">
+    <span class="hm-ev__dow">{past ? d.year : d.weekday}</span>
+    <span class="hm-ev__day">{d.day}</span>
+    <span class="hm-ev__mo">{d.month}</span>
+  </div>
+  <div class="hm-ev__body">
+    <p class="hm-label hm-ev__kind">{kindLabel[e.data.kind]} · <time datetime={isoDay(e.data.start)}>{fmtRange(e)}</time>{e.data.time && <> · {e.data.time}</>}</p>
+    <H class="hm-ev__title">{e.data.title}</H>
+    <p>{e.data.summary}</p>
+    <p class="hm-ev__where">{where(e)}</p>
+  </div>
+  {e.data.rsvp && !past && (
+    <div class="hm-ev__act">
+      <a class="hm-btn" href={e.data.rsvp}>RSVP<span class="hm-sr"> for {e.data.title}</span> <span class="hm-arrow" aria-hidden="true">→</span></a>
+    </div>
+  )}
+  {stat && (
+    <div class="hm-ev__act">
+      <p class="hm-ev__stat">{stat.figure}<small>{[stat.unit, ...stat.rest].filter(Boolean).join(' · ')}</small></p>
+    </div>
+  )}
+</article>

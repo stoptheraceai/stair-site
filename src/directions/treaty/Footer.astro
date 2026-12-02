@@ -1,0 +1,39 @@
+---
+// Footer: the title mark, where things are, how to write to us, and the colophon.
+import Title from './logo/title.svg';
+import { site, socials } from '../../data/site';
+import { linker } from '../../lib/url';
+
+const link = linker('treaty');
+const elsewhere = socials.filter((s) => ['Instagram', 'TikTok', 'Discord', 'Signal'].includes(s.name));
+---
+<footer class="tr-on-night tr-foot">
+  <div class="tr-wrap">
+    <div class="tr-foot__top">
+      <a href={link()} class="tr-foot__title" aria-label={`${site.name}, home`}><Title aria-hidden="true" class="tr-foot__svg" /></a>
+      <div class="tr-foot__cols">
+        <div>
+          <h2>This site</h2>
+          <a href={link('events/')}>Events</a>
+          <a href={link('#press')}>Press</a>
+          <a href={link('#jobs')}>Jobs</a>
+          <a href={link('#plates')}>Media kit</a>
+          <a href={link('brand/')}>Brand board</a>
+        </div>
+        <div>
+          <h2>Elsewhere</h2>
+          {elsewhere.map((s) => <a href={s.url} rel="noopener">{s.name}</a>)}
+          <a href={site.calendar} rel="noopener">Luma calendar</a>
+        </div>
+        <div>
+          <h2>Write to us</h2>
+          <a href={`mailto:${site.email}`}>{site.email}</a>
+        </div>
+      </div>
+    </div>
+    <div class="tr-foot__colophon tr-mono">
+      <span>{site.name} ({site.short})</span>
+      <span>Set in EB Garamond and Courier Prime · Treaty, a design territory for review</span>
+    </div>
+  </div>
+</footer>

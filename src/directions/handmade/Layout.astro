@@ -1,0 +1,168 @@
+---
+// Made by Hand: the movement's own cardboard signs as the brand. Poster-board ground, marker black, sign-paint red,
+// masking tape and one chalkboard, all on a strict 12-column grid.
+import '@fontsource/permanent-marker/400.css';
+import '@fontsource-variable/atkinson-hyperlegible-next/wght.css';
+import './handmade.css';
+import Head from '../../components/Head.astro';
+import Mark from './Mark.astro';
+import Wordmark from './Wordmark.astro';
+import { site, socials } from '../../data/site';
+import { linker, url } from '../../lib/url';
+
+interface Props {
+  title?: string;
+  description?: string;
+  floatingJoin?: boolean;
+}
+const { title, description, floatingJoin = true } = Astro.props;
+const link = linker('handmade');
+const here = Astro.url.pathname.replace(/\/?$/, '/');
+
+const navItems = [
+  { label: 'Events', href: link('events/') },
+  { label: 'Press', href: link('#press') },
+  { label: 'Jobs', href: link('#hiring') },
+  { label: 'Media kit', href: site.mediaKit },
+];
+const joinHref = link('#join');
+const current = (href: string) => (here === href ? 'page' : undefined);
+---
+<!doctype html>
+<html lang="en">
+<head><Head title={title} description={description} /></head>
+<body class="hm">
+  <a class="hm-skip" href="#main">Skip to content</a>
+
+  <!-- SVG filters: the stand-in lettering's rough edge, and chalk texture on the hunger-strike board -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <filter id="hm-rough" x="-6%" y="-25%" width="112%" height="150%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="3" seed="11" result="t" />
+      <feDisplacementMap in="SourceGraphic" in2="t" scale="3.2" xChannelSelector="R" yChannelSelector="G" />
+    </filter>
+    <filter id="hm-chalk" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="3" result="n" />
+      <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.6 1.62" result="m" />
+      <feComposite in="SourceGraphic" in2="m" operator="in" />
+    </filter>
+  </svg>
+
+  <div class="hm-mockbar">
+    <span class="hm-mockbar__wide">Design mockup · </span>Made by Hand · <a href={link('brand/')}>Brand board</a> · <a href={url('/mockups/')}>All directions</a>
+  </div>
+
+  <header class="hm-nav">
+    <div class="hm-wrap hm-nav__in">
+      <a class="hm-logo" href={link()} aria-label={`${site.name}, home`}>
+        <Mark name="hand" />
+        <Wordmark />
+      </a>
+      <nav aria-label="Main">
+        <ul class="hm-nav__links">
+          {navItems.map((n) => <li><a href={n.href} aria-current={current(n.href)}>{n.label}</a></li>)}
+        </ul>
+      </nav>
+      <a class="hm-btn hm-btn--sm hm-nav__join" href={joinHref}>Join</a>
+      <details class="hm-menu" id="hm-menu">
+        <summary class="hm-btn hm-btn--sm hm-btn--ghost">Menu</summary>
+        <nav class="hm-menu__panel" aria-label="Menu">
+          <ul>
+            {navItems.map((n) => <li><a href={n.href} aria-current={current(n.href)}>{n.label}<span aria-hidden="true">→</span></a></li>)}
+          </ul>
+          <a class="hm-btn hm-btn--lg" style="width:100%" href={joinHref}>Join the movement</a>
+        </nav>
+      </details>
+    </div>
+  </header>
+
+  <main id="main"><slot /></main>
+
+  <footer class="hm-footer hm-s-ink">
+    <div class="hm-wrap">
+      <div class="hm-footer__top">
+        <a href={link()} style="text-decoration:none" aria-label={`${site.name}, home`}><Wordmark layout="stacked" rough class="hm-footer__wm" /></a>
+        <p class="hm-lede">{site.tagline}</p>
+        <a class="hm-btn hm-btn--lg" href={joinHref}>Join the movement <span class="hm-arrow" aria-hidden="true">→</span></a>
+      </div>
+      <div class="hm-footer__cols">
+        <div>
+          <h2 class="hm-label">Site</h2>
+          <ul>
+            <li><a href={link()}>Home</a></li>
+            {navItems.map((n) => <li><a href={n.href}>{n.label}</a></li>)}
+            <li><a href={joinHref}>Join</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2 class="hm-label">Follow</h2>
+          <ul>{socials.map((s) => <li><a href={s.url}>{s.name}</a></li>)}</ul>
+        </div>
+        <div>
+          <h2 class="hm-label">Write to us</h2>
+          <ul><li><a href={`mailto:${site.email}`}>{site.email}</a></li></ul>
+        </div>
+      </div>
+      <p class="hm-footer__fine">
+        Design mockup, Made by Hand territory. The lettering is a stand-in font until a member letters it by hand.{' '}
+        <a href={link('brand/')}>Brand board</a> · <a href={url('/mockups/')}>All directions</a>
+      </p>
+    </div>
+  </footer>
+
+  {floatingJoin && (
+    <a class="hm-btn hm-btn--lg hm-float is-off" id="hm-float" href={joinHref}>
+      <span class="hm-float__long">Join the movement</span><span class="hm-float__short">Join</span>
+      <span class="hm-arrow" aria-hidden="true">→</span>
+    </a>
+  )}
+
+  <script is:inline>
+    // Day N of an ongoing action, counted in Pacific time with the start day as day 1. Without JS the board keeps its date text.
+    (function () {
+      var ymd = function (d) { return d.toLocaleDateString('en-CA', { timeZone: 'America/Los_Angeles' }); };
+      var today = Date.parse(ymd(new Date()));
+      document.querySelectorAll('[data-day-since]').forEach(function (el) {
+        var n = Math.floor((today - Date.parse(el.getAttribute('data-day-since'))) / 864e5) + 1;
+        if (!(n > 0)) return;
+        el.querySelectorAll('[data-day-n]').forEach(function (x) { x.textContent = String(n); });
+        el.classList.add('is-counted');
+      });
+    })();
+  </script>
+
+  <script>
+    // Phone menu: close with Escape, and when one of its links is followed (most are anchors on this page).
+    const menu = document.getElementById('hm-menu') as HTMLDetailsElement | null;
+    menu?.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => { menu.open = false; }));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && menu?.open) {
+        menu.open = false;
+        menu.querySelector('summary')?.focus();
+      }
+    });
+
+    // Floating Join: starts hidden; shown once neither the hero nor the sign-up sheet is on screen. (No JS: the nav Join is enough.)
+    const float = document.getElementById('hm-float');
+    const hero = document.querySelector('[data-hero]');
+    const sheet = document.getElementById('join');
+    if (float && 'IntersectionObserver' in window) {
+      const seen = new Map<Element, boolean>();
+      const sync = () => float.classList.toggle('is-off', [...seen.values()].some(Boolean));
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((en) => seen.set(en.target, en.isIntersecting));
+        sync();
+      }, { threshold: 0.15 });
+      [hero, sheet].forEach((el) => el && io.observe(el));
+    }
+
+    // Mockup forms don't send.
+    document.querySelectorAll<HTMLFormElement>('[data-mock-form]').forEach((form) => {
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const note = form.querySelector('.hm-form__note');
+        if (note) note.textContent = 'Mockup: nothing was sent. On the live site this goes to the mailing list.';
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,115 @@
+---
+// Red Flag events: the live action on its own panel with a day counter, then the timing tower
+// for what's next and a results board for what's done.
+import { render } from 'astro:content';
+import Layout from '../../../directions/redflag/Layout.astro';
+import Kicker from '../../../directions/redflag/components/Kicker.astro';
+import EventRow from '../../../directions/redflag/components/EventRow.astro';
+import DayCounter from '../../../directions/redflag/components/DayCounter.astro';
+import Photo from '../../../directions/redflag/components/Photo.astro';
+import SignUp from '../../../directions/redflag/components/SignUp.astro';
+import { getEvents, getNews, fmtDate, isOngoing } from '../../../lib/content';
+import { site } from '../../../data/site';
+import { ID, place, pos } from '../../../directions/redflag/lib';
+import { linker } from '../../../lib/url';
+
+const link = linker(ID);
+const { upcoming, past } = await getEvents();
+const news = await getNews();
+
+const ongoing = upcoming.find(isOngoing);
+const dated = upcoming.filter((e) => !isOngoing(e));
+const OngoingNote = ongoing?.body?.trim() ? (await render(ongoing)).Content : null;
+const update = ongoing ? news.find((n) => n.data.event === ongoing.id) : undefined;
+// News dates are date-only (noon UTC); format them in UTC so they never slip a day.
+const newsDate = (d: Date) => d.toLocaleDateString('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric', year: 'numeric' });
+
+const board = [
+  { k: 'Happening now', v: ongoing ? 1 : 0 },
+  { k: 'Coming up', v: dated.length },
+  { k: 'Done', v: past.length },
+];
+---
+<Layout title="Events" description="Upcoming actions, the hunger strike at Anthropic, and every action so far.">
+  <!-- Page head: a race-control readout of the board below. -->
+  <section class="rf-pagehead rf-lanes" aria-labelledby="page-title" data-rf-top>
+    <div class="rf-wrap">
+      <Kicker n="EV">Events</Kicker>
+      <h1 class="rf-h1 rf-pagehead__title" id="page-title">Every action, on the board</h1>
+      <p class="rf-lede rf-pagehead__lede">{site.tagline} Upcoming actions first, then everything we've done so far.</p>
+      <dl class="rf-board">
+        {board.map((b) => (
+          <div class="rf-board__cell">
+            <dt class="rf-label">{b.k}</dt>
+            <dd class="rf-board__v">{String(b.v).padStart(2, '0')}</dd>
+          </div>
+        ))}
+        <div class="rf-board__cell rf-board__cell--link">
+          <dt class="rf-label">Calendar</dt>
+          <dd><a class="rf-more" href={site.calendar}>Follow on Luma <span class="rf-arrow" aria-hidden="true">→</span></a></dd>
+        </div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- Happening now: the hunger strike, with the day counter. -->
+  {ongoing && (
+    <section class="rf-section rf-pitlane rf-live" id={ongoing.id} aria-labelledby="live-title">
+      <div class="rf-wrap rf-live__grid">
+        {ongoing.data.photo && (
+          <Photo name={ongoing.data.photo} ratio="4 / 5" position="30% 40%" widths={[400, 640, 900]} sizes="(min-width: 960px) 420px, 100vw" class="rf-live__photo" />
+        )}
+        <div class="rf-live__body">
+          <p class="rf-live__status"><span class="rf-chip rf-chip--now">Happening now</span> <span class="rf-label">{place(ongoing)}</span></p>
+          <DayCounter event={ongoing} size="lg" class="rf-live__count" />
+          <h2 class="rf-h2" id="live-title">{ongoing.data.title}</h2>
+          <div class="rf-prose rf-live__text">
+            <p>{ongoing.data.summary}</p>
+            {OngoingNote && <OngoingNote />}
+          </div>
+          {update && (
+            <aside class="rf-update" aria-label="Latest update">
+              <p class="rf-label">Latest update · <time datetime={update.data.date.toISOString()}>{newsDate(update.data.date)}</time></p>
+              <h3 class="rf-h3">{update.data.title}</h3>
+              <p>{update.data.summary}</p>
+            </aside>
+          )}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <!-- Coming up -->
+  <section class="rf-section rf-lanes" id="upcoming" aria-labelledby="upcoming-title">
+    <div class="rf-wrap">
+      <div class="rf-head rf-head--split">
+        <Kicker n="01">Coming up</Kicker>
+        <h2 class="rf-h2" id="upcoming-title">Where to be next</h2>
+        <a class="rf-more" href={site.calendar}>Calendar on Luma <span class="rf-arrow" aria-hidden="true">→</span></a>
+      </div>
+      {dated.length > 0 ? (
+        <ol class="rf-tower">{dated.map((e, i) => <EventRow event={e} n={pos(i)} summary />)}</ol>
+      ) : (
+        <p class="rf-lede">Nothing dated yet. <a class="rf-link" href={site.calendar}>Follow the calendar</a> to hear first.</p>
+      )}
+    </div>
+  </section>
+
+  <!-- Done: a results board. The right-hand column carries each action's recorded result. -->
+  <section class="rf-section rf-paper" id="past" aria-labelledby="past-title">
+    <div class="rf-wrap">
+      <div class="rf-head rf-head--split">
+        <Kicker n="02">Results</Kicker>
+        <h2 class="rf-h2" id="past-title">What we've done</h2>
+        <p class="rf-label">Newest first · {fmtDate(past.at(-1)!.data.start, { month: 'short', year: 'numeric' })} to {fmtDate(past[0].data.start, { month: 'short', year: 'numeric' })}</p>
+      </div>
+      <ol class="rf-tower">{past.map((e, i) => <EventRow event={e} n={pos(i)} past summary />)}</ol>
+      <div class="rf-actions" style="margin-top: 2.5rem">
+        <a class="rf-btn rf-btn--flag" href="#join">Join the next one <span class="rf-arrow" aria-hidden="true">→</span></a>
+        <a class="rf-more" href={link()}>Back to home <span class="rf-arrow" aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </section>
+
+  <SignUp />
+</Layout>

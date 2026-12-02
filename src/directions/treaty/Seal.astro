@@ -1,0 +1,11 @@
+---
+// The seal as a small glyph: wax with its ring, brackets and pause bars knocked out. Inherits currentColor.
+import { SEAL_MINI } from './shapes';
+
+interface Props {
+  size?: number | string;
+  class?: string;
+}
+const { size, class: cls } = Astro.props;
+---
+<svg class:list={['tr-seal', cls]} width={size} height={size} viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d={SEAL_MINI} /></svg>

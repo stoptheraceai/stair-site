@@ -1,0 +1,115 @@
+---
+import { render } from 'astro:content';
+import Layout from '../../../directions/handmade/Layout.astro';
+import Marker from '../../../directions/handmade/Marker.astro';
+import EventRow from '../../../directions/handmade/EventRow.astro';
+import Chalkboard from '../../../directions/handmade/Chalkboard.astro';
+import Photo from '../../../directions/handmade/Photo.astro';
+import Signup from '../../../directions/handmade/Signup.astro';
+import { getEvents, getNews, fmtDate } from '../../../lib/content';
+import { site } from '../../../data/site';
+import { photo } from '../../../data/photos';
+import { splitOngoing, where } from '../../../directions/handmade/lib';
+
+const { upcoming, past } = await getEvents();
+const { now, next } = splitOngoing(upcoming);
+const NowBody = now ? (await render(now)).Content : undefined;
+const nowPhoto = photo(now?.data.photo);
+const nowUpdate = now ? (await getNews()).find((n) => n.data.event === now.id) : undefined;
+// The record in pictures: past actions that have a photo, newest first.
+const pastPhotos = past.filter((e) => photo(e.data.photo)).slice(0, 3).map((e) => ({ e, p: photo(e.data.photo)! }));
+---
+<Layout title="Events" description="Marches, rallies, an occupation and a hunger strike: what's next, and what we've done.">
+  <!-- PAGE HEAD -->
+  <section class="hm-s-board ev-head" aria-labelledby="page-title">
+    <div class="hm-wrap hm-grid">
+      <div class="hm-span-8">
+        <p class="hm-tape">Events</p>
+        <h1 class="hm-h1 hm-rough ev-head__title" id="page-title"><Marker>Show up.</Marker></h1>
+        <p class="hm-lede ev-head__lede">Marches, rallies, an eight-week occupation and a hunger strike that is still going. Here is what's next, and everything we've done so far.</p>
+      </div>
+      <div class="hm-span-4 ev-head__side">
+        <a class="hm-btn hm-btn--lg" href={site.calendar}>Follow the calendar on Luma <span aria-hidden="true">↗</span></a>
+        <a class="hm-link" style="font-weight:700" href="#past">What we've done</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- HAPPENING NOW: the chalkboard -->
+  {now && (
+    <section class="hm-band hm-s-kraft" aria-labelledby="now-title">
+      <div class="hm-wrap hm-grid ev-now">
+        <div class="hm-span-5">
+          <Chalkboard event={now} />
+        </div>
+        <div class="hm-span-7 ev-now__text">
+          <p class="hm-tape hm-tape--black">Happening now</p>
+          <h2 class="hm-h2" id="now-title">{now.data.title}</h2>
+          <p class="hm-lede">{now.data.summary}</p>
+          {NowBody && <div class="hm-prose"><NowBody /></div>}
+          <p class="hm-label">{where(now)} · Since <time datetime={now.data.start.toISOString()}>{fmtDate(now.data.start, { month: 'long', day: 'numeric' })}</time></p>
+          {nowUpdate && <p class="hm-small">Latest: <b>{nowUpdate.data.title}</b></p>}
+          {nowPhoto && <Photo photo={nowPhoto} widths={[400, 700, 1000]} sizes="(min-width: 960px) 420px, 90vw" ratio="4 / 3" position="50% 40%" tape="top" class="ev-now__photo" />}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <!-- UPCOMING -->
+  <section class="hm-band hm-s-board" aria-labelledby="up-title">
+    <div class="hm-wrap">
+      <div class="hm-head hm-head--split">
+        <p class="hm-tape">Coming up</p>
+        <h2 class="hm-h2" id="up-title">Upcoming</h2>
+        <a class="hm-link" style="font-weight:700" href={site.calendar}>Subscribe on Luma <span aria-hidden="true">↗</span></a>
+      </div>
+      {next.length ? (
+        <div class="hm-evs">{next.map((e) => <EventRow event={e} />)}</div>
+      ) : (
+        <p class="hm-lede">Nothing on the calendar yet. Follow it on Luma to hear first.</p>
+      )}
+      <p class="ev-bring hm-quote hm-rough">Bring a sign. <span class="hm-red">Bring a friend.</span></p>
+    </div>
+  </section>
+
+  <!-- PAST: the record, with photos -->
+  <section class="hm-band hm-s-paper" id="past" aria-labelledby="past-title">
+    <div class="hm-wrap">
+      <div class="hm-head">
+        <p class="hm-tape">The record</p>
+        <h2 class="hm-h2" id="past-title">What we've done</h2>
+      </div>
+      {pastPhotos.length > 0 && (
+        <div class="hm-grid ev-pics">
+          {pastPhotos.map(({ e, p }) => (
+            <div class="hm-span-4">
+              <Photo photo={p} widths={[400, 700, 1000]} sizes="(min-width: 960px) 400px, 90vw" ratio="3 / 2" caption />
+            </div>
+          ))}
+        </div>
+      )}
+      <div class="hm-evs">{past.map((e) => <EventRow event={e} past />)}</div>
+    </div>
+  </section>
+
+  <!-- SIGN-UP -->
+  <section class="hm-band hm-s-kraft" id="join" aria-label="Sign up for updates">
+    <div class="hm-wrap">
+      <Signup title="Hear about the next one" />
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .ev-head { padding-block: clamp(3rem, 8vw, 6rem) clamp(2.5rem, 6vw, 4.5rem); border-bottom: 2px solid var(--hm-ink); }
+  .ev-head__title { margin-top: 1.25rem; }
+  .ev-head__title :global(.hm-mk) { --mk-w: 6px; }
+  .ev-head__lede { margin-top: 1.5rem; }
+  .ev-head__side { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; align-self: end; }
+  @media (min-width: 960px) { .ev-head__side { flex-direction: column; align-items: flex-start; } }
+  .ev-now { align-items: start; }
+  .ev-now__text { display: grid; gap: 1rem; justify-items: start; }
+  .ev-now__text :global(.ev-now__photo) { width: min(100%, 420px); margin-top: 1rem; }
+  .ev-bring { margin-top: clamp(2.5rem, 6vw, 4rem); font-size: clamp(1.75rem, 4vw, 2.75rem); }
+  .ev-pics { margin-bottom: clamp(2.5rem, 5vw, 3.5rem); }
+</style>

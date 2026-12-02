@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <title>Stop The AI Race: stop block</title>
+  <!-- Red Flag, sketch B. The flag as a solid 3:2 block on a hand-held stick: a signal panel, a stop paddle and a placard at once. -->
+  <rect x="5" y="6" width="54" height="36" style="fill: var(--logo-flag, #D42A06)"/>
+  <rect x="29.5" y="42" width="5" height="17" style="fill: var(--logo-ink, #1C1D1F)"/>
+</svg>

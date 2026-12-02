@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <!-- The sign: a hand-cut board on a stick. Two lines in black, the last in red, the way the cliff sign is lettered. -->
+  <path style="fill: var(--mk-edge, #c8a46e); stroke: var(--mk-ink, #1a1a1a); stroke-width: calc(var(--mk-stroke, 4.2) * .8)" stroke-linejoin="round" d="M46.6 63.5L53.6 63.2L54.4 97.2L47.4 97.5Z"/>
+  <path style="fill: var(--mk-board, #fffdf8); stroke: var(--mk-ink, #1a1a1a); stroke-width: var(--mk-stroke, 4.2)" stroke-linejoin="round" d="M10.8 15.6L50.2 12.4L89.6 9.8L90.8 38.6L89.9 66.2L49.6 67.6L11.6 69.4L10.2 42.8Z"/>
+  <g style="stroke: var(--mk-onboard, #1a1a1a); stroke-width: calc(var(--mk-stroke, 4.2) * 1.75)" stroke-linecap="round">
+    <path d="M22.5 26.6L26.5 26.4M32.5 26.2L37.2 26M43.5 25.8L74.5 24.6"/>
+    <path d="M22.6 39.8L37.8 39.4M44 39.2L48 39.1M54.4 38.9L76.8 38.2"/>
+  </g>
+  <path style="stroke: var(--mk-red, #c4261d); stroke-width: calc(var(--mk-stroke, 4.2) * 1.9)" stroke-linecap="round" d="M22.8 53.6L35.4 53.2M41.6 53L56.2 52.6M62.4 52.4L78.6 51.8"/>
+</svg>

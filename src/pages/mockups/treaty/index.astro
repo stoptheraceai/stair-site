@@ -1,0 +1,287 @@
+---
+// Treaty, home. The old homepage's sections in its order, set as a treaty:
+// title page (hero), the articles, the schedule, the annexes of press, the recitals,
+// the plates, the questions as articles, and the signing.
+import Layout from '../../../directions/treaty/Layout.astro';
+import Guilloche from '../../../directions/treaty/Guilloche.astro';
+import Seal from '../../../directions/treaty/Seal.astro';
+import SealButton from '../../../directions/treaty/SealButton.astro';
+import EventBlock from '../../../directions/treaty/EventBlock.astro';
+import DayCount from '../../../directions/treaty/DayCount.astro';
+import Plate from '../../../directions/treaty/Plate.astro';
+import { getEvents, getJobs, getPress, fmtDate, fmtPressDate, isOngoing } from '../../../lib/content';
+import { demands, site, socials } from '../../../data/site';
+import { photo } from '../../../data/photos';
+import { linker, url } from '../../../lib/url';
+import { langName, liveAndNext, pressAlt, pressSections, recitals } from '../../../directions/treaty/lib';
+
+const link = linker('treaty');
+const { upcoming } = await getEvents();
+const { live, next } = liveAndNext(upcoming);
+const liveNote = live?.body?.trim().split(/\n\s*\n/)[0];
+const press = await getPress();
+const annexes = pressSections.map((s) => ({ ...s, items: press.filter((p) => p.data.section === s.key) }));
+const jobs = await getJobs();
+const plates = [
+  'jul11-bujalski-1', 'jul11-cohen-1', 'jul11-bujalski-2', 'jul11-cohen-2', 'jul11-bujalski-3',
+  'jul11-cohen-3', 'jul11-bujalski-4', 'nov19-banrsi-signs', 'nov19-crowd',
+].map((k) => photo(k)!);
+const poster = url('/walking_poster.jpg');
+const signal = socials.find((s) => s.name === 'Signal')!;
+const follow = socials.filter((s) => ['Instagram', 'TikTok', 'Discord'].includes(s.name));
+---
+<Layout nav="over" current="home">
+  <!-- Title page -->
+  <section class="tr-hero tr-on-night" data-hero style={`--tr-poster: url('${poster}')`} aria-labelledby="hero-title">
+    <video class="tr-hero__video" autoplay muted loop playsinline preload="metadata" poster={poster} aria-hidden="true" tabindex="-1">
+      <source src="https://stoptherace.ai/walking_video.mp4" type="video/mp4" />
+    </video>
+    <Guilloche class="tr-hero__rosette" />
+    <div class="tr-hero__frame" aria-hidden="true"></div>
+    <div class="tr-hero__body">
+      <p class="tr-kicker tr-hero__eyebrow">Open for signature</p>
+      <h1 class="tr-hero__title" id="hero-title"><span>Stop <em>The</em></span> <span>AI Race</span></h1>
+      <p class="tr-hero__sub">On November 14, 1,000 of us marched in six countries for an AI Treaty. This is just the beginning.</p>
+      <div class="tr-hero__ctas">
+        <a class="tr-btn tr-btn--wax" href={link('#sign')}><Seal />Join the movement</a>
+        <a class="tr-more" href={link('#events')}>Upcoming actions</a>
+      </div>
+    </div>
+    <div class="tr-rider">
+      {live && (
+        <a class="tr-rider__item" href={link('events/')}>
+          <span class="tr-rider__tag tr-live"><span class="tr-pulse" aria-hidden="true"></span>In progress</span>
+          <span class="tr-rider__text"><strong>{live.data.title}</strong> <span class="tr-rider__meta"><DayCount event={live} /> · {live.data.address?.split(',')[0]}</span></span>
+        </a>
+      )}
+      {next && (
+        <a class="tr-rider__item" href={next.data.rsvp ?? link('#events')} rel="noopener">
+          <span class="tr-rider__tag">Next</span>
+          <span class="tr-rider__text"><strong>{next.data.title}</strong> <span class="tr-rider__meta">{fmtDate(next.data.start, { weekday: 'short', month: 'short', day: 'numeric' })} · {next.data.online ? 'Online' : next.data.city}</span></span>
+        </a>
+      )}
+    </div>
+  </section>
+
+  <!-- The articles: the demands -->
+  <section class="tr-section tr-laid" aria-labelledby="text-title">
+    <div class="tr-wrap">
+      <header class="tr-head tr-head--split">
+        <div class="tr-rule"></div>
+        <p class="tr-kicker"><b>§ 1</b> The text</p>
+        <h2 class="tr-h2" id="text-title">What we are asking for, in three articles.</h2>
+        <p class="tr-note">In a draft treaty, square brackets mark text that is not yet agreed. These three stay in brackets until they are.</p>
+      </header>
+      <ol class="tr-articles__list">
+        {demands.map((d, i) => (
+          <li class="tr-article">
+            <p class="tr-artno">Article {i + 1}</p>
+            <h3 class="tr-article__title"><span class="tr-bracket" aria-hidden="true">[</span>{d.short}<span class="tr-bracket" aria-hidden="true">]</span></h3>
+            <p class="tr-article__text">{d.long}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- Schedule: upcoming events -->
+  <section class="tr-section" id="events" aria-labelledby="events-title" style="padding-top: 0">
+    <div class="tr-wrap">
+      <div class="tr-rule" style="margin-bottom: clamp(2.5rem, 2rem + 2vw, 4rem)"></div>
+      <div class="tr-sched">
+        <div class="tr-sched__aside">
+          <p class="tr-kicker"><b>§ 2</b> Schedule</p>
+          <h2 class="tr-h2" id="events-title">Upcoming events</h2>
+          <p class="tr-lede">{site.tagline}</p>
+          <div class="tr-sched__links">
+            <a class="tr-more" href={site.calendar} rel="noopener">Follow the calendar on Luma</a>
+            <a class="tr-more" href={link('events/')}>Every action, past and upcoming</a>
+            <details class="tr-jobs" id="jobs">
+              <summary class="tr-more">We’re hiring ({jobs.length} roles)</summary>
+              <ul>
+                {jobs.map((j) => (
+                  <li><a href={j.data.url} rel="noopener">{j.data.title}</a><span class="tr-mono">{j.data.location_label}</span></li>
+                ))}
+              </ul>
+            </details>
+          </div>
+        </div>
+        <div class="tr-events">
+          {upcoming.map((e) => <EventBlock event={e} note={isOngoing(e) ? liveNote : undefined} />)}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Annexes: press coverage -->
+  <section class="tr-section tr-on-vellum" id="press" aria-labelledby="press-title">
+    <div class="tr-wrap">
+      <header class="tr-head tr-head--split">
+        <div class="tr-rule"></div>
+        <p class="tr-kicker"><b>§ 3</b> Press coverage</p>
+        <h2 class="tr-h2" id="press-title">Entered into the record.</h2>
+        <p class="tr-note">{press.length} stories, filed in three annexes: features about us, coverage we appear in, and the international press.</p>
+      </header>
+      {annexes.map((a, i) => (
+        <div class="tr-annex" data-track>
+          <div class="tr-annex__head">
+            <h3 class="tr-annex__label"><span class="tr-artno">Annex {String.fromCharCode(65 + i)}</span>{a.label}</h3>
+            <div class="tr-annex__nav" data-track-nav hidden>
+              <button type="button" class="tr-arrow" data-dir="-1" aria-label={`Scroll ${a.label} back`}>←</button>
+              <button type="button" class="tr-arrow" data-dir="1" aria-label={`Scroll ${a.label} forward`}>→</button>
+            </div>
+          </div>
+          <div class="tr-track">
+            {a.items.map((p) => (
+              <a class="tr-clip" href={p.data.url} rel="noopener">
+                <div class="tr-clip__img"><img src={url(`/press/${p.id}.webp`)} alt={pressAlt[p.id] ?? ''} width="800" height="400" loading="lazy" decoding="async" /></div>
+                <div class="tr-clip__body">
+                  <p class="tr-clip__meta"><span class="tr-clip__outlet">{p.data.outlet}</span><span class="tr-clip__date">{fmtPressDate(p.data.date)}</span></p>
+                  <h4 class="tr-clip__title" lang={p.data.lang}>{p.data.title}</h4>
+                  {p.data.lang !== 'en' && <p class="tr-clip__lang">In {langName(p.data.lang)}</p>}
+                </div>
+              </a>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <!-- Preamble: how we got here -->
+  <section class="tr-section tr-on-night" id="how" aria-labelledby="how-title">
+    <div class="tr-wrap">
+      <header class="tr-head tr-head--split">
+        <div class="tr-rule"></div>
+        <p class="tr-kicker"><b>§ 4</b> Preamble</p>
+        <h2 class="tr-h2" id="how-title">How we got here</h2>
+        <p class="tr-note">A treaty opens with its recitals: what the parties have seen, and why they are acting.</p>
+      </header>
+      <ol class="tr-recitals">
+        {recitals(link('events/')).map((r) => (
+          <li class:list={['tr-recital', r.now && 'is-now']}>
+            <p class="tr-recital__date"><time datetime={r.iso}>{r.date}</time></p>
+            <p class="tr-recital__text"><em>{r.verb}</em> <Fragment set:html={r.html} /></p>
+          </li>
+        ))}
+      </ol>
+      <div class="tr-resolve">
+        <p><em>Determined</em> to see it signed,</p>
+        <a class="tr-btn tr-btn--wax" href={link('#sign')}><Seal />Join the movement</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Plates: photographs -->
+  <section class="tr-section" id="plates" aria-labelledby="plates-title">
+    <div class="tr-wrap" data-track>
+      <header class="tr-head tr-head--split">
+        <div class="tr-rule"></div>
+        <p class="tr-kicker"><b>§ 5</b> Plates</p>
+        <h2 class="tr-h2" id="plates-title">On the street, on the record.</h2>
+        <div class="tr-plates__aside">
+          <p class="tr-note">Please credit the photographer when using these photos.</p>
+          <a class="tr-btn tr-btn--line tr-btn--sm" href={site.mediaKit} rel="noopener">Download all photos</a>
+        </div>
+      </header>
+      <div class="tr-annex__head tr-annex__head--plain">
+        <p class="tr-mono">{plates.length} plates · San Francisco, 2026</p>
+        <div class="tr-annex__nav" data-track-nav hidden>
+          <button type="button" class="tr-arrow" data-dir="-1" aria-label="Previous photographs">←</button>
+          <button type="button" class="tr-arrow" data-dir="1" aria-label="Next photographs">→</button>
+        </div>
+      </div>
+      <div class="tr-track tr-plates">
+        {plates.map((p, i) => <Plate photo={p} n={i + 1} />)}
+      </div>
+    </div>
+  </section>
+
+  <!-- Questions, answered as articles -->
+  <section class="tr-section tr-on-vellum" id="questions" aria-labelledby="q-title">
+    <div class="tr-wrap">
+      <header class="tr-head tr-head--split">
+        <div class="tr-rule"></div>
+        <p class="tr-kicker"><b>§ 6</b> Questions</p>
+        <h2 class="tr-h2" id="q-title">Two questions, answered in the text.</h2>
+      </header>
+      <div class="tr-faq">
+        <article class="tr-faq__item tr-doc tr-doc--wide">
+          <div class="tr-doc__margin"><p class="tr-artno">Article 4</p><h3 class="tr-faq__q">What about China?</h3></div>
+          <div class="tr-doc__body tr-faq__a tr-read">
+            <p>China would also need to pause. Any agreement only works if it includes all major AI labs globally.</p>
+            <p>The MIRI Technical Governance Team published a <a href="https://techgov.intelligence.org/research/an-international-agreement-to-prevent-the-premature-creation-of-artificial-superintelligence" rel="noopener">detailed proposal</a> for an international agreement centered on a coalition led by the US and China, with verification mechanisms including AI chip tracking.</p>
+            <p>Public commitments from Western lab CEOs are a first step toward the kind of international coordination that makes this possible.</p>
+          </div>
+        </article>
+        <article class="tr-faq__item tr-doc tr-doc--wide">
+          <div class="tr-doc__margin"><p class="tr-artno">Article 5</p><h3 class="tr-faq__q">What would a pause look like in practice?</h3></div>
+          <div class="tr-doc__body tr-faq__a tr-read">
+            <p>No new training runs of larger or more general frontier models. The teams currently working on improving the capabilities of these models would move to narrow AI applications or alignment research instead.</p>
+            <p>Current models stay available. Narrow AI applications are fine.</p>
+            <p>The principle is more important than the specific definition of “frontier,” but for a detailed technical proposal, see <a href="https://arxiv.org/abs/2511.10783" rel="noopener">MIRI’s international agreement paper</a>, which operationalizes limits through compute thresholds (FLOP caps) and restricts research that advances toward superintelligence while preserving access to current AI.</p>
+          </div>
+        </article>
+      </div>
+      <div class="tr-corr">
+        <div class="tr-corr__item">
+          <p class="tr-kicker">Have questions?</p>
+          <a href={`mailto:${site.email}`}>{site.email}</a>
+        </div>
+        <div class="tr-corr__item">
+          <p class="tr-kicker">Want to help organize?</p>
+          <a href={signal.url} rel="noopener">Join our Signal group</a>
+        </div>
+        <div class="tr-corr__item">
+          <p class="tr-kicker">Follow us</p>
+          <div class="tr-corr__socials">{follow.map((s) => <a href={s.url} rel="noopener">{s.name}</a>)}</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- The signing: email sign-up -->
+  <section class="tr-section tr-on-night" id="sign" aria-labelledby="sign-title">
+    <div class="tr-wrap">
+      <div class="tr-cert">
+        <Guilloche kind="band" class="tr-cert__band" />
+        <div class="tr-cert__head">
+          <p class="tr-kicker"><b>§ 7</b> In witness whereof</p>
+          <h2 class="tr-h2" id="sign-title">Add your name.</h2>
+          <p class="tr-lede">Get updates on the movement to stop the AI race.</p>
+        </div>
+        <form class="tr-signform" id="tr-signform" method="post">
+          <div class="tr-field tr-field--name">
+            <input id="sg-name" name="fullname" autocomplete="name" required placeholder="Your name, as you would sign it" />
+            <label for="sg-name">Name</label>
+          </div>
+          <div class="tr-field">
+            <input id="sg-zip" name="zip" autocomplete="postal-code" required placeholder="Where you are signing" />
+            <label for="sg-zip">Zip code</label>
+          </div>
+          <div class="tr-field tr-field--email">
+            <input id="sg-email" name="email" type="email" autocomplete="email" required placeholder="Where we write to you" />
+            <label for="sg-email">Email</label>
+          </div>
+          <input class="tr-signform__hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
+          <SealButton label="Sign" class="tr-signform__seal" />
+        </form>
+        <p class="tr-signform__status" id="sg-status" role="status"></p>
+        <Guilloche kind="band" class="tr-cert__band tr-cert__band--foot" />
+      </div>
+    </div>
+  </section>
+
+  <script is:inline>
+    (function () {
+      var v = document.querySelector('.tr-hero__video');
+      if (v && matchMedia('(prefers-reduced-motion: reduce)').matches) { v.removeAttribute('autoplay'); v.pause(); }
+      var form = document.getElementById('tr-signform');
+      var status = document.getElementById('sg-status');
+      if (form) form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        status.textContent = 'This is a design mockup, so nothing was sent.';
+      });
+    })();
+  </script>
+</Layout>

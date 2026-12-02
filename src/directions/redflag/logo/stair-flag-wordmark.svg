@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 202 68" width="202" height="68">
+  <title>STAIR</title>
+  <!-- Red Flag, sketch D. STAIR drawn as monoline road-marking letters (9-unit stroke); the I is the flagpole and flies the flag over the R. -->
+  <g style="fill: none; stroke: var(--logo-ink, #1C1D1F); stroke-width: 9; stroke-linecap: butt; stroke-linejoin: miter">
+    <path d="M44 32.5H12.25A7.75 7.75 0 0 0 12.25 48H31.75A7.75 7.75 0 0 1 31.75 63.5H0"/>
+    <path d="M51 32.5H91M71 28V68"/>
+    <path d="M164.5 68V28M164.5 32.5H188.25A7.75 7.75 0 0 1 188.25 48H164.5"/>
+  </g>
+  <g style="fill: var(--logo-ink, #1C1D1F)">
+    <path fill-rule="evenodd" d="M95 68L111.5 28H120.5L137 68H127.5L123.58 58.5H108.42L104.5 68ZM116 40.12L111.93 50H120.07Z"/>
+    <rect x="143" y="0" width="9" height="68"/>
+    <path d="M176 45.5H186.6L202 68H191.4Z"/>
+  </g>
+  <rect x="152" y="0" width="34" height="20" style="fill: var(--logo-flag, #D42A06)"/>
+</svg>

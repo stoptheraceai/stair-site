@@ -1,0 +1,30 @@
+---
+// A credited photo: true color, caption strip under a red stop line. Every photo goes through here.
+import { Picture } from 'astro:assets';
+import { photo } from '../../../data/photos';
+import { creditLine } from '../lib';
+
+interface Props {
+  name: string;
+  sizes: string;
+  widths?: number[];
+  ratio?: string; // e.g. "3 / 2"; omit to keep the photo's own shape
+  position?: string; // object-position for the crop
+  caption?: boolean; // show the place/date caption beside the credit
+  eager?: boolean;
+  class?: string;
+}
+const { name, sizes, widths = [480, 800, 1200], ratio, position, caption = true, eager = false, class: cls } = Astro.props;
+const p = photo(name);
+if (!p) throw new Error(`Red Flag: unknown photo "${name}"`);
+const style = [ratio && `--ratio: ${ratio}`, position && `--pos: ${position}`].filter(Boolean).join('; ') || undefined;
+---
+<figure class:list={['rf-photo', cls]} style={style}>
+  <div class="rf-photo__frame">
+    <Picture src={p.src} alt={p.alt} widths={widths} sizes={sizes} formats={['avif', 'webp']} loading={eager ? 'eager' : 'lazy'} />
+  </div>
+  <figcaption class="rf-photo__cap">
+    {caption && p.caption && <span>{p.caption}</span>}
+    <b>{creditLine(p.credit)}</b>
+  </figcaption>
+</figure>

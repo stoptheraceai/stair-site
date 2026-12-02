@@ -1,0 +1,113 @@
+---
+// Treaty, events: the schedule of actions. What is in progress, what is next, and what is on the record.
+import Layout from '../../../directions/treaty/Layout.astro';
+import EventBlock from '../../../directions/treaty/EventBlock.astro';
+import DayCount from '../../../directions/treaty/DayCount.astro';
+import Plate from '../../../directions/treaty/Plate.astro';
+import Seal from '../../../directions/treaty/Seal.astro';
+import { getEvents, isOngoing, kindLabel } from '../../../lib/content';
+import { site } from '../../../data/site';
+import { photo } from '../../../data/photos';
+import { linker } from '../../../lib/url';
+import { isoDay, place, signLine } from '../../../directions/treaty/lib';
+
+const link = linker('treaty');
+const { upcoming, past } = await getEvents();
+const live = upcoming.filter(isOngoing);
+const next = upcoming.filter((e) => !isOngoing(e));
+const note = (body?: string) => body?.trim().split(/\n\s*\n/)[0] || undefined;
+// Plates on the record are numbered in order of appearance, after the plate of the action in progress.
+let plateNo = live.filter((e) => photo(e.data.photo)).length;
+---
+<Layout title="Events" description="Upcoming actions, the hunger strike in progress, and everything Stop The AI Race has done so far." current="events">
+  <header class="tr-page-head tr-laid">
+    <div class="tr-wrap">
+      <div class="tr-rule"></div>
+      <div class="tr-page-head__grid">
+        <div class="tr-stack">
+          <p class="tr-kicker"><b>Schedule</b> Actions in progress, upcoming and recorded</p>
+          <h1 class="tr-h1">Events</h1>
+          <p class="tr-lede">{site.tagline}</p>
+        </div>
+        <div class="tr-stack tr-stack--end">
+          <p class="tr-note">Every action below is dated and placed, like a signature. Upcoming dates come from our calendar on Luma.</p>
+          <a class="tr-btn tr-btn--line tr-btn--sm" href={site.calendar} rel="noopener">Follow the calendar</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  {live.map((e) => {
+    const p = photo(e.data.photo);
+    return (
+      <section class="tr-section tr-on-night tr-inforce" aria-labelledby={`live-${e.id}`}>
+        <div class="tr-wrap tr-inforce__grid">
+          <div class="tr-inforce__text">
+            <p class="tr-kicker"><span class="tr-live"><span class="tr-pulse" aria-hidden="true"></span>In progress</span> {kindLabel[e.data.kind]}</p>
+            <h2 class="tr-h2" id={`live-${e.id}`}>{e.data.title}</h2>
+            <div class="tr-signline tr-inforce__count">
+              <div class="tr-signline__line"><DayCount event={e} class="tr-signline__written" /></div>
+              <p class="tr-signline__cap">{signLine(e)}</p>
+              <p class="tr-signline__sub">{place(e)}</p>
+            </div>
+            <p class="tr-read">{e.data.summary}</p>
+            {note(e.body) && <p class="tr-note tr-note--urgent">{note(e.body)}</p>}
+          </div>
+          {p && <Plate photo={p} n={1} class="tr-inforce__plate" sizes="(min-width: 60em) 460px, 86vw" />}
+        </div>
+      </section>
+    );
+  })}
+
+  <section class="tr-section" aria-labelledby="next-title">
+    <div class="tr-wrap tr-doc">
+      <div class="tr-doc__margin">
+        <p class="tr-kicker"><b>§ 1</b> Upcoming</p>
+        <h2 class="tr-h2" id="next-title">Next</h2>
+        <p class="tr-note">An empty line is a place to sign. RSVP and it is yours.</p>
+      </div>
+      <div class="tr-doc__body tr-events">
+        {next.map((e) => <EventBlock event={e} note={note(e.body)} />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="tr-section tr-on-vellum" aria-labelledby="past-title">
+    <div class="tr-wrap">
+      <header class="tr-head tr-head--split">
+        <div class="tr-rule"></div>
+        <p class="tr-kicker"><b>§ 2</b> On the record</p>
+        <h2 class="tr-h2" id="past-title">Every action so far</h2>
+        <p class="tr-note">Newest first. Each one signed with its place and date.</p>
+      </header>
+      <ol class="tr-records">
+        {past.map((e) => {
+          const p = photo(e.data.photo);
+          return (
+            <li class:list={['tr-record', p && 'has-plate']}>
+              <div class="tr-record__margin">
+                <p class="tr-artno">{kindLabel[e.data.kind]}</p>
+                {e.data.stat && <p class="tr-record__stat">{e.data.stat.split(' · ').map((part) => <span>{part}</span>)}</p>}
+              </div>
+              <div class="tr-record__body">
+                <div class="tr-signline">
+                  <div class="tr-signline__line"><h3 class="tr-signline__written tr-record__title">{e.data.title}</h3></div>
+                  <p class="tr-signline__cap"><time datetime={isoDay(e.data.start)}>{signLine(e)}</time></p>
+                </div>
+                <p class="tr-read">{e.data.summary}</p>
+              </div>
+              {p && <Plate photo={p} n={++plateNo} class="tr-record__plate" sizes="(min-width: 60em) 320px, 86vw" widths={[400, 640, 960]} />}
+            </li>
+          );
+        })}
+      </ol>
+    </div>
+  </section>
+
+  <section class="tr-section tr-section--tight tr-on-night" aria-labelledby="add-title">
+    <div class="tr-wrap tr-closing">
+      <h2 class="tr-h2" id="add-title">The next line is yours.</h2>
+      <a class="tr-btn tr-btn--wax" href={link('#sign')}><Seal />Join the movement</a>
+    </div>
+  </section>
+</Layout>

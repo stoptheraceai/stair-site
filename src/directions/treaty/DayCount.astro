@@ -1,0 +1,13 @@
+---
+// The day count of an ongoing action. Static fallback is fmtRange ("Since Nov 23");
+// the inline script in Layout.astro swaps in "Day N", counted in San Francisco time.
+import { fmtRange, type Event } from '../../lib/content';
+import { isoDay } from './lib';
+
+interface Props {
+  event: Event;
+  class?: string;
+}
+const { event, class: cls } = Astro.props;
+---
+<span class:list={['tr-daycount', cls]} data-daycount={isoDay(event.data.start)}>{fmtRange(event)}</span>

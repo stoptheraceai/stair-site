@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <title>Stop The AI Race: five lamps held red</title>
+  <!-- Red Flag, sketch C. A race-control light panel with all five lamps lit and held. Square lamps: the identity has no circles. -->
+  <rect x="1" y="22" width="62" height="20" rx="2" style="fill: var(--logo-ink, #1C1D1F)"/>
+  <g style="fill: var(--logo-flag, #D42A06)">
+    <rect x="4.5" y="27.5" width="9" height="9"/>
+    <rect x="16" y="27.5" width="9" height="9"/>
+    <rect x="27.5" y="27.5" width="9" height="9"/>
+    <rect x="39" y="27.5" width="9" height="9"/>
+    <rect x="50.5" y="27.5" width="9" height="9"/>
+  </g>
+</svg>

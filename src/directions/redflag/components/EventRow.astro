@@ -1,0 +1,44 @@
+---
+// One row of the timing tower. Position, date, the action, and on the right either the live
+// day counter, the RSVP, or (for past actions) the result line from the event's `stat`.
+import { fmtDate, fmtRange, isOngoing, kindLabel, type Event } from '../../../lib/content';
+import { dateParts, place } from '../lib';
+import DayCounter from './DayCounter.astro';
+
+interface Props {
+  event: Event;
+  n: string;
+  summary?: boolean;
+  past?: boolean;
+  href?: string; // where the title links, if anywhere
+}
+const { event: e, n, summary = false, past = false, href } = Astro.props;
+const now = !past && isOngoing(e);
+const d = dateParts(e.data.start);
+const multi = Boolean(e.data.end) && fmtDate(e.data.start) !== fmtDate(e.data.end!);
+---
+<li class:list={['rf-row', now && 'rf-row--now', e.data.online && 'rf-row--online', past && 'rf-row--past']} id={e.id}>
+  <span class="rf-row__flag" aria-hidden="true"></span>
+  <span class="rf-row__pos" aria-hidden="true">{n}</span>
+  <time class="rf-row__date" datetime={d.iso}>
+    {now ? (
+      <><span>{kindLabel[e.data.kind]}</span><b>Now</b><span>{fmtRange(e)}</span></>
+    ) : multi ? (
+      <><span>{d.year}</span><b>{fmtDate(e.data.start, { month: 'short', day: 'numeric' })}</b><span>to {fmtDate(e.data.end!, { month: 'short', day: 'numeric' })}</span></>
+    ) : (
+      <><span>{d.weekday}</span><b>{d.day} {d.month}</b><span>{past ? d.year : e.data.time ?? kindLabel[e.data.kind]}</span></>
+    )}
+  </time>
+  <div class="rf-row__main">
+    <h3 class="rf-row__title">{href ? <a href={href}>{e.data.title}</a> : e.data.title}</h3>
+    <p class="rf-row__where">{place(e)}{e.data.time && ` · ${e.data.time}`}</p>
+    {summary && <p class="rf-row__summary">{e.data.summary}</p>}
+  </div>
+  <div class="rf-row__side">
+    {now && <><span class="rf-chip rf-chip--now">Happening now</span><DayCounter event={e} size="sm" /></>}
+    {!now && !past && e.data.rsvp && <a class="rf-btn rf-btn--line rf-btn--sm" href={e.data.rsvp}>RSVP<span class="rf-sr">: {e.data.title}</span> <span class="rf-arrow" aria-hidden="true">→</span></a>}
+    {!now && !past && !e.data.rsvp && <span class="rf-chip">{kindLabel[e.data.kind]}</span>}
+    {past && e.data.stat && <span class="rf-row__stat">{e.data.stat}</span>}
+    {past && !e.data.stat && <span class="rf-chip">{kindLabel[e.data.kind]}</span>}
+  </div>
+</li>

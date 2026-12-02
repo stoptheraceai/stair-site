@@ -1,0 +1,29 @@
+---
+// THE SWAP POINT for the wordmark.
+// Today this sets "Stop the AI race" in Permanent Marker, a stand-in, optionally roughened with the #hm-rough filter.
+// The real wordmark should be lettered by a member with a marker, scanned (600 dpi, black on white), vectorized
+// (potrace, or Illustrator's Image Trace), cleaned up, and saved as ./logo/wordmark-lettered.svg, using
+// fill="currentColor" for the black and style="fill: var(--mk-red, #c4261d)" for the red.
+// As soon as that file exists, every use of <Wordmark> (nav, hero, footer, brand board) switches to it. No other code changes.
+import Marker from './Marker.astro';
+
+const scans = import.meta.glob('./logo/wordmark-lettered.svg', { query: '?raw', import: 'default', eager: true });
+const lettered = Object.values(scans)[0] as string | undefined;
+
+interface Props {
+  layout?: 'line' | 'stacked';
+  rough?: boolean;      // the roughening filter: large sizes only
+  underline?: boolean;  // a marker underline under "AI race" (type version only; a scan carries its own)
+  draw?: boolean;       // animate that underline once
+  class?: string;
+}
+const { layout = 'line', rough = false, underline = false, draw = false, class: className } = Astro.props;
+---
+{lettered ? (
+  <span class:list={['hm-wm', 'hm-wm--scan', className]} role="img" aria-label="Stop the AI race" set:html={lettered} />
+) : (
+  <span class:list={['hm-wm', `hm-wm--${layout}`, rough && 'hm-rough', className]}>
+    <span class="hm-wm__a">Stop the</span>{' '}
+    <span class="hm-wm__red">{underline ? <Marker draw={draw}>AI race</Marker> : 'AI race'}</span>
+  </span>
+)}

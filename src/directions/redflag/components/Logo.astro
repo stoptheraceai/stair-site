@@ -1,0 +1,17 @@
+---
+// Inlines one of the logo sketches so CSS can set its colors (--logo-ink, --logo-flag).
+import { logos, type LogoName } from '../logos';
+
+interface Props {
+  name: LogoName;
+  label?: string; // accessible name; omit when the logo sits next to the same words
+  class?: string;
+  style?: string;
+}
+const { name, label, class: cls, style } = Astro.props;
+const svg = logos[name]
+  .replace(/<title>[\s\S]*?<\/title>/, '')
+  .replace(/<!--[\s\S]*?-->/g, '')
+  .replace('<svg ', '<svg aria-hidden="true" focusable="false" ');
+---
+<span class:list={['rf-logo', `rf-logo--${name}`, cls]} role={label ? 'img' : undefined} aria-label={label} style={style} set:html={svg} />

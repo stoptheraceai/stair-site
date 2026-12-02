@@ -1,0 +1,96 @@
+---
+// Treaty: the ask as a document being drafted and signed. Vellum, treaty ink, a wax seal;
+// articles, recitals, signature lines and marginal notes.
+import '@stair/brand/tokens.css';
+import '@fontsource-variable/eb-garamond/wght.css';
+import '@fontsource-variable/eb-garamond/wght-italic.css';
+import '@fontsource/courier-prime/400.css';
+import '@fontsource/mrs-saint-delafield/400.css';
+import './treaty.css';
+import Head from '../../components/Head.astro';
+import Nav from './Nav.astro';
+import Footer from './Footer.astro';
+import FloatingJoin from './FloatingJoin.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** "over": the nav sits on a full-bleed hero (home). "bar": a paper header. */
+  nav?: 'over' | 'bar';
+  current?: 'home' | 'events' | 'brand';
+  floating?: boolean;
+}
+const { title, description, nav = 'bar', current, floating = true } = Astro.props;
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <Head title={title} description={description} />
+  <meta name="theme-color" content="#131c35" />
+</head>
+<body>
+  <a class="tr-skip" href="#main">Skip to content</a>
+  <Nav tone={nav} current={current} />
+  <main id="main"><slot /></main>
+  <Footer />
+  {floating && <FloatingJoin startHidden={nav === 'over'} />}
+
+  <script is:inline>
+    (function () {
+      // Day N of an ongoing action, counted in San Francisco calendar days (day 1 = the start date).
+      var today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Los_Angeles' });
+      document.querySelectorAll('[data-daycount]').forEach(function (el) {
+        var n = Math.floor((Date.parse(today) - Date.parse(el.getAttribute('data-daycount'))) / 864e5) + 1;
+        if (n >= 1) el.textContent = el.hasAttribute('data-bare') ? String(n) : 'Day ' + n;
+      });
+
+      // Horizontal tracks (press annexes, plates): arrows scroll by one card and hide when nothing overflows.
+      document.querySelectorAll('[data-track]').forEach(function (wrap) {
+        var track = wrap.querySelector('.tr-track');
+        var nav = wrap.querySelector('[data-track-nav]');
+        if (!track || !nav) return;
+        var arrows = nav.querySelectorAll('button');
+        var smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+        function step() {
+          var card = track.firstElementChild;
+          return card ? card.getBoundingClientRect().width + 20 : track.clientWidth;
+        }
+        function sync() {
+          var overflow = track.scrollWidth - track.clientWidth;
+          nav.hidden = overflow < 4;
+          arrows[0].disabled = track.scrollLeft < 4;
+          arrows[1].disabled = track.scrollLeft > overflow - 4;
+        }
+        arrows.forEach(function (b) {
+          b.addEventListener('click', function () {
+            track.scrollBy({ left: Number(b.getAttribute('data-dir')) * step(), behavior: smooth ? 'smooth' : 'auto' });
+          });
+        });
+        track.addEventListener('scroll', sync, { passive: true });
+        addEventListener('resize', sync);
+        sync();
+      });
+
+      // Floating Join: hidden while the hero fills the screen and while the sign-up is in view.
+      var fl = document.getElementById('tr-float');
+      if (fl && 'IntersectionObserver' in window) {
+        var hero = document.querySelector('[data-hero]');
+        var ends = [document.getElementById('sign'), document.querySelector('.tr-foot')].filter(Boolean);
+        var heroIn = !!hero, endsIn = new Set();
+        var set = function () { fl.classList.toggle('is-hidden', heroIn || endsIn.size > 0); };
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (e) {
+            if (e.target === hero) heroIn = e.intersectionRatio > 0.35;
+            else if (e.isIntersecting) endsIn.add(e.target);
+            else endsIn.delete(e.target);
+          });
+          set();
+        }, { threshold: [0, 0.35, 0.6] });
+        if (hero) io.observe(hero);
+        ends.forEach(function (el) { io.observe(el); });
+        set();
+      }
+    })();
+  </script>
+</body>
+</html>
