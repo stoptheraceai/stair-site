@@ -1,0 +1,53 @@
+---
+// The homepage hero as on the live site. /lab/hero/ renders this same component to try other media and overlays;
+// a chosen look comes back here as `style` (the --hero-* variables in home.css) and, for a photo, `photo`.
+import { Picture } from 'astro:assets';
+import { site } from '../data/site';
+import { photo as getPhoto } from '../data/photos';
+import { legacy, url } from '../lib/url';
+
+interface Props {
+  style?: string;
+  photo?: string; // a key in src/data/photos.ts; default is the walking video
+}
+const { style, photo } = Astro.props;
+const still = getPhoto(photo);
+---
+<section class="hero" style={style}>
+  {still ? (
+    <Picture src={still.src} alt="" class="hero-video-bg" widths={[828, 1280, 1920]} sizes="100vw" formats={['avif', 'webp']} loading="eager" fetchpriority="high" />
+  ) : (
+    <video class="hero-video-bg" autoplay muted loop playsinline preload="auto" poster={url('/walking_poster.jpg')}>
+      <source src={site.heroVideo} type="video/mp4">
+    </video>
+  )}
+  <h1 class="hero-title">Stop The<br><span class="red">AI Race</span></h1>
+  <p class="hero-subtitle">On November 14, 1000 of us marched in six countries for an AI Treaty. This is just the beginning.</p>
+  <div class="hero-ctas">
+    <a href="https://partiful.com/e/wjTfLLps7J3XRKRzS64i" target="_blank" rel="noopener" class="hero-cta" id="cta-banrsi">Protest Tomorrow</a>
+    <a href={legacy('/join')} class="hero-cta gray" id="cta-join">Join the Movement</a>
+  </div>
+  {still && <p class="hero-credit">Photo: {still.credit}</p>}
+  <script is:inline>
+    // Ban RSI rally, Thu Nov 19 2026 11am PT: hide the button once it's over and make Join red again.
+    if (Date.now() > Date.parse('2026-11-19T13:00:00-08:00')) {
+      document.getElementById('cta-banrsi').remove();
+      document.getElementById('cta-join').classList.remove('gray');
+    }
+  </script>
+</section>
+
+<style is:global>
+  /* A photo hero carries its credit; the walking video needs none. */
+  .hero-credit {
+    position: absolute;
+    right: 1rem;
+    bottom: 1rem;
+    z-index: 2;
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(240, 236, 228, 0.6);
+  }
+</style>

@@ -21,7 +21,7 @@ const current = (path: string) => (here.startsWith(link(path)) ? 'page' : undefi
 <head><Head title={title} description={description} /></head>
 <body class="pl">
   <a class="pl-skip" href="#main">Skip to content</a>
-  <div class="pl-mockbar"><span class="pl-mockbar__wide">Design </span>Mockup · Placard · <a href={url('/')}>All directions</a><span class="pl-mockbar__wide"> · <a href={link('style/')}>Style sheet</a></span></div>
+  <div class="pl-mockbar"><span class="pl-mockbar__wide">Design </span>Mockup · Placard · <a href={url('/mockups/')}>All directions</a><span class="pl-mockbar__wide"> · <a href={link('style/')}>Style sheet</a></span></div>
 
   <header class="pl-header pl-s-black">
     <div class="pl-wrap pl-header__in">
@@ -73,7 +73,7 @@ const current = (path: string) => (here.startsWith(link(path)) ? 'page' : undefi
         </div>
       </div>
       <p class="pl-footer__fine pl-label">
-        Design mockup, Placard direction · <a href={url('/')}>All directions</a> · <a href={link('style/')}>Style sheet</a>
+        Design mockup, Placard direction · <a href={url('/mockups/')}>All directions</a> · <a href={link('style/')}>Style sheet</a>
       </p>
     </div>
   </footer>

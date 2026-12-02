@@ -1,0 +1,120 @@
+---
+// The site header: transparent over the hero, solid once you scroll past it. New pages join `links` as they ship.
+import logo from '@stair/brand/logos/svg/wordmark-line-paper.svg?url';
+import { legacy, url } from '../lib/url';
+
+const links = [
+  { label: 'Events', href: url('/#events') },
+  { label: 'Press', href: legacy('/press') },
+  { label: 'Jobs', href: legacy('/jobs') },
+  { label: 'Media kit', href: legacy('/mediakit') },
+];
+const join = legacy('/join');
+---
+<header class="site-nav" id="site-nav">
+  <a class="site-nav-logo" href={url('/')}><img src={logo} alt="Stop The AI Race" width="177" height="16"></a>
+  <nav class="site-nav-links" aria-label="Main">
+    {links.map((l) => <a href={l.href}>{l.label}</a>)}
+  </nav>
+  <a class="site-nav-join" href={join}>Join</a>
+  <details class="site-nav-menu">
+    <summary aria-label="Menu"><span></span><span></span></summary>
+    <nav aria-label="Main (mobile)">
+      {links.map((l) => <a href={l.href}>{l.label}</a>)}
+    </nav>
+  </details>
+</header>
+
+<script>
+  // Solid background once the hero has scrolled away (or at once on pages without a hero).
+  const nav = document.getElementById('site-nav')!;
+  const hero = document.querySelector('.hero');
+  if (hero) {
+    new IntersectionObserver(([e]) => nav.classList.toggle('is-solid', !e.isIntersecting), { rootMargin: '-64px 0px 0px 0px' }).observe(hero);
+  } else {
+    nav.classList.add('is-solid');
+  }
+  // Close the mobile menu after picking an in-page link.
+  nav.querySelectorAll('.site-nav-menu a').forEach((a) => a.addEventListener('click', () => nav.querySelector('details')!.removeAttribute('open')));
+</script>
+
+<style>
+  .site-nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 950;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    padding: 0 2rem;
+    background: transparent;
+    border-bottom: 1px solid transparent;
+    transition: background 0.3s ease, border-color 0.3s ease;
+  }
+  .site-nav.is-solid {
+    background: rgba(10, 10, 10, 0.92);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom-color: rgba(240, 236, 228, 0.1);
+  }
+  .site-nav-logo { display: flex; margin-right: auto; padding: 0.75rem 0; }
+  .site-nav-logo img { display: block; height: 16px; width: auto; }
+  .site-nav-links { display: flex; gap: 1.75rem; }
+  .site-nav a { text-decoration: none; }
+  .site-nav-links a, .site-nav-menu nav a {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgba(240, 236, 228, 0.8);
+    padding: 0.75rem 0;
+    transition: color 0.2s ease;
+  }
+  .site-nav-links a:hover, .site-nav-menu nav a:hover { color: var(--white); }
+  .site-nav-join {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--white);
+    background: var(--red);
+    border: 2px solid var(--red);
+    padding: 0.6rem 1.2rem;
+    transition: all 0.2s ease;
+  }
+  .site-nav-join:hover { background: var(--red-glow); border-color: var(--red-glow); }
+  .site-nav a:focus-visible, .site-nav summary:focus-visible { outline: 2px solid var(--red-glow); outline-offset: 3px; }
+
+  .site-nav-menu { display: none; }
+  .site-nav-menu summary { list-style: none; cursor: pointer; width: 44px; height: 44px; display: grid; place-content: center; gap: 6px; }
+  .site-nav-menu summary::-webkit-details-marker { display: none; }
+  .site-nav-menu summary span { display: block; width: 22px; height: 2px; background: var(--white); transition: transform 0.2s ease; }
+  .site-nav-menu[open] summary span:first-child { transform: translateY(4px) rotate(45deg); }
+  .site-nav-menu[open] summary span:last-child { transform: translateY(-4px) rotate(-45deg); }
+  .site-nav-menu nav {
+    position: absolute;
+    top: 64px;
+    left: 0;
+    right: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 0.5rem 1rem 1rem;
+    background: rgba(10, 10, 10, 0.97);
+    border-bottom: 1px solid rgba(214, 40, 40, 0.3);
+  }
+  .site-nav-menu nav a { padding: 0.9rem 0; border-bottom: 1px solid rgba(240, 236, 228, 0.08); }
+
+  @media (max-width: 760px) {
+    .site-nav { padding: 0 0.5rem 0 1rem; gap: 0.5rem; }
+    .site-nav-links { display: none; }
+    .site-nav-menu { display: block; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .site-nav, .site-nav-menu summary span { transition: none; }
+  }
+</style>

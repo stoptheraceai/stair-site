@@ -10,6 +10,10 @@ export const site = {
     'https://stoptherace.us19.list-manage.com/subscribe/post?u=0c24053c9eb5c67a0fe52dd43&id=6c3370e4dc&f_id=008ac2e1f0',
   calendar: 'https://luma.com/stop-the-ai-race',
   mediaKit: 'https://stoptherace.ai/mediakit', // full-res photos; points at the Drive folder once originals move there
+  // The homepage hero video. Video never goes in git: this is served by the old site until media.stoptherace.ai
+  // exists, and must move there before stoptherace.ai points at this site.
+  heroVideo: 'https://stoptherace.ai/walking_video.mp4',
+  analyticsId: 'G-HN7TDTHLH6', // Google Analytics, loaded on the live build only
 };
 
 export const socials = [

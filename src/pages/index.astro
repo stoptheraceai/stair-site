@@ -1,59 +1,261 @@
 ---
-// Design-phase landing: the directions side by side. Replaced by the chosen direction's home at cutover.
+// The homepage, ported from the live site (stoptheraceai/stoptherace.ai @ 23c6390, index.html) with its layout
+// unchanged. To carry over later edits made there: git -C <old repo> diff 23c6390 origin/main -- index.html
+// What changed in the port: fonts are self-hosted (@stair/brand), the header nav is new, paths are base-aware,
+// pages not rebuilt here yet link through legacy(), and analytics load on the live build only.
 import '@stair/brand/fonts.css';
-import '@stair/brand/tokens.css';
-import Head from '../components/Head.astro';
-import { directions } from '../directions/registry';
-import { linker } from '../lib/url';
+import '../home/home.css';
+import { Picture } from 'astro:assets';
+import Hero from '../home/Hero.astro';
+import SiteNav from '../home/SiteNav.astro';
+import { site } from '../data/site';
+import { photos } from '../data/photos';
+import { isLive, legacy, url } from '../lib/url';
 
-const pages = [
-  ['Home', ''], ['About', 'about/'], ['News', 'news/'], ['Events', 'events/'], ['Join', 'join/'],
-  ['Press', 'press/'], ['Jobs', 'jobs/'], ['Contact', 'contact/'], ['Style', 'style/'],
-];
+const carousel = (['jul11-bujalski-1', 'jul11-bujalski-2', 'jul11-bujalski-3', 'jul11-bujalski-4', 'jul11-cohen-1', 'jul11-cohen-2', 'jul11-cohen-3'] as const).map((k) => [k, photos[k]] as const);
+const title = 'Stop The AI Race: Protests to Stop the Reckless AI Race';
+const description = 'Over 1,000 people marched in six countries on November 14 for an AI Treaty. Join the next protest at Anthropic: Thursday, December 17, 5pm, San Francisco.';
+const image = 'https://stoptherace.ai/march-banner.jpeg';
 ---
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-<head><Head title="Design directions" description="Mockups for the new stoptherace.ai." /></head>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" href={url('/favicon.png')} type="image/png">
+<link rel="apple-touch-icon" href={url('/apple-touch-icon.png')}>
+<title>{title}</title>
+{!isLive && <meta name="robots" content="noindex, nofollow">}
+<link rel="canonical" href="https://stoptherace.ai/">
+<meta name="description" content={description}>
+<meta property="og:title" content={title}>
+<meta property="og:description" content={description}>
+<meta property="og:image" content={image}>
+<meta name="twitter:image" content={image}>
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://stoptherace.ai/">
+<meta property="og:site_name" content="Stop The AI Race">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json" is:inline>
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "Stop The AI Race",
+  "url": "https://stoptherace.ai"
+}
+</script>
+{isLive && <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${site.analyticsId}`}></script>}
+{isLive && (
+  <script is:inline define:vars={{ id: site.analyticsId }}>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', id);
+  </script>
+)}
+</head>
 <body>
-  <main>
-    <p class="label">stair-site · design phase · not public</p>
-    <h1>New site: <span>directions</span></h1>
-    <p class="lede">Each direction renders the same pages from the same content, so they can be compared like for like. Pick one, mix pieces, or ask for another pass.</p>
-    <div class="grid">
-      {directions.map((d) => {
-        const link = linker(d.id);
-        return (
-          <article>
-            <div class="chips">{d.palette.map((c) => <span style={`background:${c}`} />)}</div>
-            <p class="label">{d.status}</p>
-            <h2><a href={link()}>{d.name}</a></h2>
-            <p>{d.summary}</p>
-            <nav>{pages.map(([label, path]) => <a href={link(path)}>{label}</a>)}</nav>
-          </article>
-        );
-      })}
+
+<SiteNav />
+
+<!-- HERO -->
+<Hero />
+
+<!-- NEXT ACTION -->
+<section class="ev reveal" id="events"><div class="ev-inner">
+  <span class="ev-kicker">Get involved</span>
+  <h2 class="ev-title">Upcoming events</h2>
+  <div class="ev-box">
+    <iframe class="ev-frame" src="https://luma.com/embed/calendar/cal-WNFStRRMsLxeEZv/events?lt=dark" title="Stop The AI Race events on Luma" loading="lazy" allowfullscreen></iframe>
+    <div class="ev-foot">
+      <span>Never miss an action</span>
+      <a href="https://luma.com/stop-the-ai-race" target="_blank" rel="noopener">Follow the calendar &rarr;</a>
     </div>
-  </main>
+  </div>
+  <p style="margin-top: 1.5rem; text-align: center; font-family: var(--font-mono); font-size: 0.8rem; letter-spacing: 0.1em; text-transform: uppercase;"><a href={legacy('/jobs')} class="subtle-link">We're hiring (3 roles) &rarr;</a></p>
+</div></section>
+
+<!-- PRESS COVERAGE -->
+<section class="pc-section reveal" id="press-coverage"><div class="pc-inner">
+  <div class="pc-head"><div><span class="pc-kicker">Media coverage</span><h2 class="pc-title">What the press is saying</h2></div></div>
+  <div class="pc-row">
+    <div class="pc-row-head">
+      <span class="pc-row-label is-feature">Feature stories</span>
+      <div class="pc-nav">
+        <button type="button" class="pc-arrow" data-dir="-1" aria-label="Scroll Feature stories left">&#8249;</button>
+        <button type="button" class="pc-arrow" data-dir="1" aria-label="Scroll Feature stories right">&#8250;</button>
+      </div>
+    </div>
+    <div class="pc-track">
+      <a class="pc-card" href="https://www.sfchronicle.com/bayarea/article/open-ai-anthropic-extinction-protest-22435148.php" target="_blank" rel="noopener"><div class="pc-thumb"><img src={url('/press/sfchronicle-2026-09-17.webp')} alt="Stop The AI Race organizer Michaël Trazzi speaks to a crowd of protesters outside OpenAI headquarters in San Francisco" loading="lazy" width="1200" height="600"></div><div class="pc-card-body"><div class="pc-card-meta"><span class="outlet">San Francisco Chronicle</span><span class="date">17 Sep 2026</span></div><h3>Protesters call on S.F. OpenAI, Anthropic employees to quit their jobs over &#x27;extinction&#x27; fears</h3></div></a>
+      <a class="pc-card" href="https://www.sfchronicle.com/tech/article/san-francisco-ai-protest-22340835.php" target="_blank" rel="noopener"><div class="pc-thumb"><img src={url('/press/sfchronicle-2026-07-11.webp')} alt="Michaël Trazzi addresses protesters through a megaphone outside OpenAI’s Mission Bay headquarters" loading="lazy" width="1200" height="600"></div><div class="pc-card-body"><div class="pc-card-meta"><span class="outlet">San Francisco Chronicle</span><span class="date">11 Jul 2026</span></div><h3>S.F. protesters march on OpenAI, Anthropic and Google DeepMind to demand: ‘Stop the AI race’</h3></div></a>
+      <a class="pc-card" href="https://sfstandard.com/2026/07/11/anti-ai-protest-openai-anthropic-google-san-francisco/" target="_blank" rel="noopener"><div class="pc-thumb"><img src={url('/press/sfstandard-2026-07-11.webp')} alt="Protesters chant and carry handmade signs reading ‘Everyone Dies’ during the San Francisco anti-AI march" loading="lazy" width="1200" height="600"></div><div class="pc-card-body"><div class="pc-card-meta"><span class="outlet">The San Francisco Standard</span><span class="date">11 Jul 2026</span></div><h3>SF&#x27;s anti-AI protesters just marched past three tech giants</h3></div></a>
+      <a class="pc-card" href="https://www.latimes.com/business/story/2026-07-22/they-built-ai-now-silicon-valley-workers-protest-its-threat-to-jobs-humanity" target="_blank" rel="noopener"><div class="pc-thumb"><img src={url('/press/latimes-2026-07-22.webp')} alt="Marchers carry a large ‘Stop the AI Race’ banner down a San Francisco street" loading="lazy" width="1200" height="600"></div><div class="pc-card-body"><div class="pc-card-meta"><span class="outlet">Los Angeles Times</span><span class="date">22 Jul 2026</span></div><h3>They built AI. Now Silicon Valley workers protest its threat to jobs and humanity</h3></div></a>
+    </div>
+  </div>
+  <div class="pc-row">
+    <div class="pc-row-head">
+      <span class="pc-row-label">Appears in</span>
+      <div class="pc-nav">
+        <button type="button" class="pc-arrow" data-dir="-1" aria-label="Scroll Appears in left">&#8249;</button>
+        <button type="button" class="pc-arrow" data-dir="1" aria-label="Scroll Appears in right">&#8250;</button>
+      </div>
+    </div>
+    <div class="pc-track">
+      <a class="pc-card" href="https://www.nytimes.com/2026/09/09/technology/anthropic-researchers-raise-alarm.html" target="_blank" rel="noopener"><div class="pc-thumb"><img src={url('/press/nyt-2026-09-09.webp')} alt="Protesters with flags and a literature table outside an AI company office" loading="lazy" width="1200" height="600"></div><div class="pc-card-body"><div class="pc-card-meta"><span class="outlet">The New York Times</span><span class="date">9 Sep 2026</span></div><h3>Anthropic Researchers Raise Alarm Over A.I. Acceleration, Warning of Threat to Humanity</h3></div></a>
+      <a class="pc-card" href="https://www.washingtonpost.com/technology/2026/09/10/years-they-warned-ai-could-kill-all-humans-now-people-are-listening/" target="_blank" rel="noopener"><div class="pc-thumb"><img src={url('/press/wapo-2026-09-10.webp')} alt="Protesters carry the ‘Stop the AI Race’ banner across a downtown San Francisco intersection" loading="lazy" width="1200" height="600"></div><div class="pc-card-body"><div class="pc-card-meta"><span class="outlet">The Washington Post</span><span class="date">10 Sep 2026</span></div><h3>For years they warned AI could kill all humans. Now people are listening</h3></div></a>
+      <a class="pc-card" href="https://www.vox.com/today-explained-newsletter/502790/dario-amodei-ai-panic-regulations" target="_blank" rel="noopener"><div class="pc-thumb"><img src={url('/press/vox-2026-09-14.webp')} alt="A protester in a ‘Stop the AI Race’ shirt among a crowd holding hand-painted signs" loading="lazy" width="1200" height="600"></div><div class="pc-card-body"><div class="pc-card-meta"><span class="outlet">Vox</span><span class="date">14 Sep 2026</span></div><h3>What an AI “slowdown” could look like</h3></div></a>
+    </div>
+  </div>
+  <div class="pc-row">
+    <div class="pc-row-head">
+      <span class="pc-row-label">International</span>
+      <div class="pc-nav">
+        <button type="button" class="pc-arrow" data-dir="-1" aria-label="Scroll International left">&#8249;</button>
+        <button type="button" class="pc-arrow" data-dir="1" aria-label="Scroll International right">&#8250;</button>
+      </div>
+    </div>
+    <div class="pc-track">
+      <a class="pc-card" href="https://www.asahi.com/articles/ASV7P5QBYV7PUHBI029M.html?iref=pc_ss_date_article" target="_blank" rel="noopener"><div class="pc-thumb"><img src={url('/press/asahi-2026-08-09.webp')} alt="Young demonstrators shout and hold anti-AI placards during a San Francisco protest" loading="lazy" width="1200" height="600"></div><div class="pc-card-body"><div class="pc-card-meta"><span class="outlet">The Asahi Shimbun</span><span class="date">9 Aug 2026</span></div><h3>若者に反AI感情のうねり　止まらぬ開発競争、ブームの震源地で何が</h3></div></a>
+      <a class="pc-card" href="https://www.estadao.com.br/economia/revolta-geracao-z-contra-ia-trabalho/" target="_blank" rel="noopener"><div class="pc-thumb"><img src={url('/press/estadao-2026-08.webp')} alt="A protester leads chants with a megaphone ahead of a ‘Pause AI’ banner during the march" loading="lazy" width="1200" height="600"></div><div class="pc-card-body"><div class="pc-card-meta"><span class="outlet">Estadão</span><span class="date">Aug 2026</span></div><h3>O que está por trás da revolta da geração Z contra a inteligência artificial no trabalho</h3></div></a>
+      <a class="pc-card" href="https://www.liberation.fr/economie/economie-numerique/on-sassoit-devant-lentreprise-avec-des-chaises-de-camping-michael-trazzi-le-militant-qui-squatte-lentree-dopenai-depuis-un-mois-20260905_HVSPSFXHBRGB3GD3IBFF2UNAAI/" target="_blank" rel="noopener"><div class="pc-thumb"><img src={url('/press/liberation-2026-09-05.webp')} alt="Michaël Trazzi speaks into a megaphone in front of a large crossed-out AI banner" loading="lazy" width="1200" height="600"></div><div class="pc-card-body"><div class="pc-card-meta"><span class="outlet">Libération</span><span class="date">5 Sep 2026</span></div><h3>« On s’assoit devant l’entreprise avec des chaises de camping » : Michaël Trazzi, le militant qui squatte l’entrée d’OpenAI depuis un mois</h3></div></a>
+    </div>
+  </div>
+</div></section>
+
+<!-- KEY EVENTS -->
+<section class="timeline reveal" id="campaigns">
+  <p class="timeline-label">How we got here</p>
+  <div class="timeline-track">
+    <div class="timeline-item"><span class="timeline-date">Feb 2026</span><p class="timeline-text">Anthropic <a href="https://www.lesswrong.com/posts/HzKuzrKfaDJvQqmjh/responsible-scaling-policy-v3" target="_blank" rel="noopener" class="subtle-link">drops its commitment</a> to pause development if its own AI became too dangerous.</p></div>
+    <div class="timeline-item"><span class="timeline-date">Mar 21, 2026</span><p class="timeline-text">We march on Anthropic, OpenAI and xAI for a conditional pause. Covered by the <a href="https://www.nytimes.com/2026/04/10/briefing/claude-mythos-preview.html" target="_blank" rel="noopener" class="subtle-link">NYT</a>, <a href="https://www.washingtonpost.com/technology/2026/04/18/ai-doom-influencers-safety/" target="_blank" rel="noopener" class="subtle-link">Washington Post</a> and <a href="https://www.theatlantic.com/technology/2026/04/ai-industry-self-improving-bots/686686/" target="_blank" rel="noopener" class="subtle-link">The Atlantic</a>.</p></div>
+    <div class="timeline-item"><span class="timeline-date">Jul 11, 2026</span><p class="timeline-text">About 400 people, including <a href="https://theprotest.ai" target="_blank" rel="noopener" class="subtle-link">12 coalition partners</a>, marched on OpenAI, Anthropic and Google DeepMind, the <a href="https://www.instagram.com/p/Day9MyiES_m" target="_blank" rel="noopener" class="subtle-link">largest AI protest in US history</a>.</p></div>
+    <div class="timeline-item"><span class="timeline-date">Jul 22 &ndash; Sep 14, 2026</span><p class="timeline-text">From July 22 to September 14, we <a href={legacy('/occupy')} class="subtle-link">Occupied OpenAI</a> asking Sam Altman to call for an AI Treaty. After Altman and Dario called for a pacing on Sep 12, we stopped our protest.</p></div>
+    <div class="timeline-item is-now"><span class="timeline-date">Nov 14, 2026</span><p class="timeline-text">About 1,000 people <a href="https://x.com/MichaelTrazzi/status/2122422033359528411" target="_blank" rel="noopener" class="subtle-link">marched for an AI Treaty</a> in 17 cities across 6 countries.</p></div>
+  </div>
+  <div class="timeline-cta"><a href={legacy('/join')} class="cta-primary">Join the Movement</a></div>
+</section>
+
+<!-- MEDIA KIT -->
+<section class="media-kit reveal">
+  <div class="carousel" id="media-carousel">
+    <div class="carousel-track" id="carousel-track">
+      {carousel.map(([key, p]) => (
+        <div class="carousel-slide" data-credit={`Photo by ${p.credit}`}><Picture src={p.src} alt={`March photo by ${p.credit}`} widths={[640, 1080, 1600]} sizes="(max-width: 900px) 100vw, 900px" formats={['avif', 'webp']} loading="lazy" /></div>
+      ))}
+    </div>
+    <button class="carousel-btn carousel-btn--prev" id="carousel-prev">&#8249;</button>
+    <button class="carousel-btn carousel-btn--next" id="carousel-next">&#8250;</button>
+  </div>
+  <div class="carousel-dots" id="carousel-dots"></div>
+  <p class="media-kit-credit" id="carousel-credit"></p>
+  <p class="media-kit-credit" style="margin-top: 1rem; color: rgba(240, 236, 228, 0.5);">Please credit the photographer when using these photos.</p>
+  <div class="media-kit-download">
+    <a href={legacy('/mediakit')} target="_blank" rel="noopener" class="cta-secondary">Download All Photos ↓</a>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="faq reveal">
+  <details class="faq-item">
+    <summary>What about China?</summary>
+    <div class="faq-answer">
+      China would also need to pause. Any agreement only works if it includes all major AI labs globally. The MIRI Technical Governance Team published a <a href="https://techgov.intelligence.org/research/an-international-agreement-to-prevent-the-premature-creation-of-artificial-superintelligence" target="_blank" rel="noopener" style="color: var(--red); text-decoration: none; border-bottom: 1px dotted var(--red);">detailed proposal</a> for an international agreement centered on a coalition led by the US and China, with verification mechanisms including AI chip tracking. Public commitments from Western lab CEOs are a first step toward the kind of international coordination that makes this possible.
+    </div>
+  </details>
+
+  <details class="faq-item">
+    <summary>What would a pause look like in practice?</summary>
+    <div class="faq-answer">
+      No new training runs of larger or more general frontier models. The teams currently working on improving the capabilities of these models would move to narrow AI applications or alignment research instead. Current models stay available. Narrow AI applications are fine. The principle is more important than the specific definition of "frontier," but for a detailed technical proposal, see <a href="https://arxiv.org/abs/2511.10783" target="_blank" rel="noopener" style="color: var(--red); text-decoration: none; border-bottom: 1px dotted var(--red);">MIRI's international agreement paper</a>, which operationalizes limits through compute thresholds (FLOP caps) and restricts research that advances toward superintelligence while preserving access to current AI.
+    </div>
+  </details>
+
+  <div class="faq-cta">
+    <div class="faq-cta-label">Have questions?</div>
+    <div class="faq-cta-content">
+      Reach us at <a href="mailto:contact@stoptherace.ai" style="color: var(--red); text-decoration: none; border-bottom: 1px dotted var(--red);">contact@stoptherace.ai</a>
+    </div>
+  </div>
+  <div class="faq-cta">
+    <div class="faq-cta-label">Want to help organize?</div>
+    <div class="faq-cta-content">
+      Join our <a href="https://signal.group/#CjQKII4dmeVPfVysu6RZHew2_kFUI3z-8PSzxqifwXWcvX9lEhBCkMW6DhOacl6zvfQAeboD" target="_blank" rel="noopener" style="color: var(--red); text-decoration: none; border-bottom: 1px dotted var(--red);">Signal group</a>
+    </div>
+  </div>
+  <div class="faq-cta">
+    <div class="faq-cta-label">Follow us</div>
+    <div class="faq-cta-content">
+      <div class="social-links" style="margin-top: 0.5rem;">
+        <a href="https://www.instagram.com/stoptherace.ai" target="_blank" rel="noopener" aria-label="Instagram">
+          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M12 2.16c3.2 0 3.58.01 4.85.07 1.17.05 1.8.25 2.23.41.56.22.96.48 1.38.9.42.42.68.82.9 1.38.16.42.36 1.06.41 2.23.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.05 1.17-.25 1.8-.41 2.23-.22.56-.48.96-.9 1.38-.42.42-.82.68-1.38.9-.42.16-1.06.36-2.23.41-1.27.06-1.65.07-4.85.07s-3.58-.01-4.85-.07c-1.17-.05-1.8-.25-2.23-.41-.56-.22-.96-.48-1.38-.9-.42-.42-.68-.82-.9-1.38-.16-.42-.36-1.06-.41-2.23-.06-1.27-.07-1.65-.07-4.85s.01-3.58.07-4.85c.05-1.17.25-1.8.41-2.23.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.42-.16 1.06-.36 2.23-.41 1.27-.06 1.65-.07 4.85-.07M12 0C8.74 0 8.33.01 7.05.07 5.78.13 4.9.33 4.14.63c-.79.31-1.46.72-2.13 1.38C1.35 2.68.94 3.35.63 4.14.33 4.9.13 5.78.07 7.05.01 8.33 0 8.74 0 12s.01 3.67.07 4.95c.06 1.27.26 2.15.56 2.91.31.79.72 1.46 1.38 2.13.67.66 1.34 1.07 2.13 1.38.76.3 1.64.5 2.91.56C8.33 23.99 8.74 24 12 24s3.67-.01 4.95-.07c1.27-.06 2.15-.26 2.91-.56.79-.31 1.46-.72 2.13-1.38.66-.67 1.07-1.34 1.38-2.13.3-.76.5-1.64.56-2.91.06-1.28.07-1.69.07-4.95s-.01-3.67-.07-4.95c-.06-1.27-.26-2.15-.56-2.91-.31-.79-.72-1.46-1.38-2.13C20.32 1.35 19.65.94 18.86.63 18.1.33 17.22.13 15.95.07 14.67.01 14.26 0 12 0z"/>
+            <path d="M12 5.84A6.16 6.16 0 1 0 18.16 12 6.16 6.16 0 0 0 12 5.84zM12 16a4 4 0 1 1 4-4 4 4 0 0 1-4 4z"/>
+            <circle cx="18.41" cy="5.59" r="1.44"/>
+          </svg>
+        </a>
+        <a href="https://www.tiktok.com/@stoptherace.ai" target="_blank" rel="noopener" aria-label="TikTok">
+          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M16.6 5.82a4.28 4.28 0 0 1-1.05-2.82h-3.3v13.18a2.59 2.59 0 0 1-2.59 2.59 2.59 2.59 0 1 1 .73-5.07v-3.36a5.9 5.9 0 0 0-.73-.05 5.95 5.95 0 1 0 5.95 5.95V9.01a7.55 7.55 0 0 0 4.4 1.41V7.12a4.28 4.28 0 0 1-3.41-1.3z"/>
+          </svg>
+        </a>
+        <a href="https://discord.gg/vJJvtdNFQc" target="_blank" rel="noopener" aria-label="Discord">
+          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M20.317 4.37a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128c.126-.094.252-.192.372-.291a.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.182 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EMAIL SIGNUP -->
+<section class="signup reveal">
+  <div class="signup-title">Stay informed</div>
+  <p class="signup-subtitle">Get updates on the movement to stop the AI race.</p>
+  <form class="signup-form" id="signup-form">
+    <input type="text" name="fullname" placeholder="Name" autocomplete="name" required>
+    <input type="text" name="zip" placeholder="Zip code" autocomplete="postal-code" required>
+    <input type="email" name="email" placeholder="Email" autocomplete="email" required>
+    <input type="text" name="website" class="signup-hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <button type="submit">Sign up</button>
+  </form>
+  <p class="signup-thanks" id="signup-thanks">Thanks for signing up!</p>
+  <p class="signup-error" id="signup-error"></p>
+</section>
+
+<!-- FLOATING CTA -->
+<div class="floating-cta" id="floating-cta">
+  <span class="floating-cta-text">Join the movement <kbd class="kbd">J</kbd></span>
+  <a href={legacy('/join')} class="floating-cta-btn">Join</a>
+</div>
+
+{!isLive && (
+  <p class="preview-note">Preview · <a href={url('/mockups/')}>Mockups</a> · <a href={url('/lab/hero/')}>Hero lab</a></p>
+)}
+
+<script>
+  import '../home/home.js';
+  import '../home/signup.js';
+</script>
+
 </body>
 </html>
 
-<style is:global>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { background: var(--stair-bg); color: var(--stair-fg); font-family: var(--stair-font-body); line-height: 1.6; }
-  a { color: inherit; text-decoration-color: var(--stair-accent); text-underline-offset: 3px; }
-  a:hover { color: var(--stair-accent-hover); }
-</style>
 <style>
-  main { max-width: 1120px; margin: 0 auto; padding: var(--stair-space-8) 16px; }
-  .label { font-family: var(--stair-font-mono); font-size: var(--stair-text-xs); letter-spacing: var(--stair-tracking-label); text-transform: uppercase; color: var(--stair-muted); }
-  h1 { font-family: var(--stair-font-display); font-weight: 800; font-size: var(--stair-text-4xl); line-height: 0.95; text-transform: uppercase; margin: var(--stair-space-3) 0 var(--stair-space-5); }
-  h1 span { color: var(--stair-accent); }
-  .lede { max-width: 40rem; font-size: var(--stair-text-lg); }
-  .grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); margin-top: var(--stair-space-7); }
-  article { border: 1px solid var(--stair-line); padding: 20px; display: flex; flex-direction: column; gap: 10px; }
-  article h2 { font-family: var(--stair-font-display); font-weight: 800; font-size: var(--stair-text-xl); text-transform: uppercase; }
-  article h2 a { text-decoration: none; }
-  .chips { display: flex; height: 28px; }
-  .chips span { flex: 1; border: 1px solid var(--stair-line); }
-  nav { display: flex; flex-wrap: wrap; gap: 6px 12px; font-family: var(--stair-font-mono); font-size: var(--stair-text-xs); letter-spacing: 0.08em; text-transform: uppercase; margin-top: auto; padding-top: 10px; border-top: 1px solid var(--stair-line); }
+  /* Off the live build only: a way from the preview home to the design work. */
+  .preview-note {
+    position: fixed;
+    left: 1rem;
+    bottom: 1rem;
+    z-index: 800;
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(240, 236, 228, 0.7);
+    background: rgba(10, 10, 10, 0.8);
+    border: 1px solid rgba(240, 236, 228, 0.15);
+    padding: 0.4rem 0.7rem;
+  }
+  .preview-note a { color: var(--white); }
+  @media (max-width: 760px) { .preview-note { bottom: auto; top: 72px; } }
 </style>

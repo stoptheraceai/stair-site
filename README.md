@@ -2,11 +2,15 @@
 
 The next stoptherace.ai. Astro (static output) on Bun, styled with [`@stair/brand`](https://github.com/stoptheraceai/stair-brand), deployed to GitHub Pages.
 
-**Status: design phase.** The live site is still served from [`stoptheraceai/stoptherace.ai`](https://github.com/stoptheraceai/stoptherace.ai). This repo holds several design directions side by side at `/mockups/<id>/`, all rendering the same content. See [docs/DIRECTIONS.md](docs/DIRECTIONS.md).
+**Status: design phase.** The live site is still served from [`stoptheraceai/stoptherace.ai`](https://github.com/stoptheraceai/stoptherace.ai). This repo will replace it:
+
+- `/` is the live homepage, ported with its layout unchanged and a new header nav. It stays the homepage; new pages are built around it.
+- `/lab/hero/` tries other hero media, overlays and opacity on that homepage hero. Settings live in the URL, so a link shares a look.
+- `/mockups/` holds the design work: brand territories and page directions side by side. See [docs/DIRECTIONS.md](docs/DIRECTIONS.md).
 
 ```bash
 bun install
-bun run dev          # http://localhost:4321 → gallery of directions
+bun run dev          # http://localhost:4321 → homepage; /mockups/ for the design work
 bun run build        # static site in dist/
 bun run check:media  # file-size budget (CI runs it too)
 ```
@@ -23,10 +27,21 @@ src/lib/              content queries and formatting, base-aware links
 src/components/       shared pieces (Head)
 src/directions/<id>/  one design direction: layout, components, CSS
 src/pages/mockups/<id>/  that direction's pages
-src/pages/index.astro the gallery of directions (until one is chosen)
-public/               files served as-is (favicon, robots.txt)
+src/home/             the homepage port: its CSS and scripts, Hero, SiteNav
+src/pages/index.astro the homepage
+src/pages/lab/        design tools (the hero lab)
+src/pages/mockups/index.astro  the gallery of territories and directions
+public/               files served as-is (favicon, robots.txt, the homepage's press thumbnails and poster)
 docs/DIRECTIONS.md    how directions work and how to pick one
 ```
+
+## The homepage
+
+`src/pages/index.astro` is the live homepage ported from the old repo at commit 23c6390. Until cutover, edits keep landing in the old repo's `index.html`; carry them over with `git -C ../stoptherace.ai diff 23c6390 origin/main -- index.html`, then move the base commit in the page's header comment. Its CSS is `src/home/home.css` (verbatim, plus `--hero-*` variables for the lab) and its scripts are `src/home/home.js` and `signup.js`.
+
+To use a look from the hero lab, pass the lab's readout to the hero in `src/pages/index.astro`: `<Hero style="--hero-overlay: …" photo="nov19-crowd" />` (leave out `photo` to keep the video).
+
+Links to pages that only the old site has go through `legacy('/path')` (`src/lib/url.ts`): on the preview they point at stoptherace.ai, on the live build at this site.
 
 ## Content
 
@@ -42,7 +57,7 @@ The copy in `src/content/pages/about.md` and the demands in `src/data/site.ts` a
 
 ## Brand
 
-`@stair/brand` is installed from a tag: `"@stair/brand": "github:stoptheraceai/stair-brand#v0.1.0"`. Layouts import `@stair/brand/fonts.css` and `@stair/brand/tokens.css` and use the `--stair-*` variables. To move to a new brand release: `bun add github:stoptheraceai/stair-brand#v0.2.0`. To try unreleased brand changes, `bun link` in a stair-brand checkout and `bun link @stair/brand` here.
+`@stair/brand` is installed from a tag: `"@stair/brand": "github:stoptheraceai/stair-brand#v0.1.1"`. Layouts import `@stair/brand/fonts.css` and `@stair/brand/tokens.css` and use the `--stair-*` variables. To move to a new brand release: `bun add github:stoptheraceai/stair-brand#v0.2.0`. To try unreleased brand changes, `bun link` in a stair-brand checkout and `bun link @stair/brand` here.
 
 ## Media budget
 
@@ -55,11 +70,12 @@ The copy in `src/content/pages/about.md` and the demands in `src/data/site.ts` a
 ### Cutover to stoptherace.ai
 
 1. Pick a direction and promote it (see docs/DIRECTIONS.md); remove `noindex` and open `robots.txt`.
-2. Check URL parity: every path on the old site resolves here, as a page or a redirect (`redirects` in `astro.config.mjs`). Emails already sent load `email-icons/*`, `occupy/tweet-photo.jpg` and `media-kit-july/rachel_bujalski_3_web.jpg`, and theprotest.ai hotlinks `media-kit/rachel_shu_5.jpg`, so those paths need files in `public/`.
-3. Verify `stoptherace.ai` for the `stoptheraceai` org (Settings → Pages → verified domains; a TXT record at Namecheap).
-4. Freeze the old repo, remove its custom domain, add `public/CNAME` here and set the custom domain; build with `BASE_PATH=/`.
-5. Point `www` at `stoptheraceai.github.io` (it points at `mtrazzi.github.io` today).
-6. Archive `stoptheraceai/stoptherace.ai`.
+2. Rebuild or import every page linked through `legacy()` (`grep -rn "legacy(" src`), and move what is still loaded from `https://stoptherace.ai/` to its new home (`grep -rn "https://stoptherace.ai/" src`): the hero video (`site.heroVideo`) to media.stoptherace.ai, the share image (`march-banner.jpeg`) into `public/`, and `site.mediaKit` to its new page or the Drive folder. Analytics (`site.analyticsId`) switch on by themselves on the live build.
+3. Check URL parity: every path on the old site resolves here, as a page or a redirect (`redirects` in `astro.config.mjs`). Emails already sent load `email-icons/*`, `occupy/tweet-photo.jpg` and `media-kit-july/rachel_bujalski_3_web.jpg`, and theprotest.ai hotlinks `media-kit/rachel_shu_5.jpg`, so those paths need files in `public/`.
+4. Verify `stoptherace.ai` for the `stoptheraceai` org (Settings → Pages → verified domains; a TXT record at Namecheap).
+5. Freeze the old repo, remove its custom domain, add `public/CNAME` here and set the custom domain; build with `BASE_PATH=/`.
+6. Point `www` at `stoptheraceai.github.io` (it points at `mtrazzi.github.io` today).
+7. Archive `stoptheraceai/stoptherace.ai`.
 
 ## Related
 

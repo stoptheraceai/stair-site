@@ -1,0 +1,76 @@
+---
+// Design-phase index: brand territories, page directions and the hero lab, side by side. Not part of the live site.
+import '@stair/brand/fonts.css';
+import '@stair/brand/tokens.css';
+import Head from '../../components/Head.astro';
+import { directions, type Direction } from '../../directions/registry';
+import { linker, url } from '../../lib/url';
+
+const pageSets: Record<Direction['kind'], [string, string][]> = {
+  territory: [['Brand board', 'brand/'], ['Home', ''], ['Events', 'events/']],
+  pages: [
+    ['Home', ''], ['About', 'about/'], ['News', 'news/'], ['Events', 'events/'], ['Join', 'join/'],
+    ['Press', 'press/'], ['Jobs', 'jobs/'], ['Contact', 'contact/'], ['Style', 'style/'],
+  ],
+};
+const groups = [
+  { kind: 'territory' as const, title: 'Brand territories', lede: 'Three distinct identities, each with a brand board, the current homepage layout re-skinned, and one inner page. Logos are sketches.' },
+  { kind: 'pages' as const, title: 'Page directions', lede: 'The first round: every page of the new site in one look, from the same content.' },
+];
+const nameOf = (id?: string) => directions.find((d) => d.id === id)?.name;
+---
+<!doctype html>
+<html lang="en">
+<head><Head title="Design work" description="Mockups for the new stoptherace.ai." /></head>
+<body>
+  <main>
+    <p class="label">stair-site · design phase · not public</p>
+    <h1>New site: <span>design work</span></h1>
+    <p class="lede">The <a href={url('/')}>homepage</a> stays as it is on stoptherace.ai, with a new header. Use the <a href={url('/lab/hero/')}>hero lab</a> to try other hero images, video and overlays. New pages will take their look from the territory we pick.</p>
+    {groups.map((g) => (
+      <section>
+        <h2>{g.title}</h2>
+        <p class="lede">{g.lede}</p>
+        <div class="grid">
+          {directions.filter((d) => d.kind === g.kind).map((d) => {
+            const link = linker(d.id);
+            return (
+              <article>
+                <div class="chips">{d.palette.map((c) => <span style={`background:${c}`} />)}</div>
+                <p class="label">{d.status}{d.from && ` · grew out of ${nameOf(d.from)}`}</p>
+                <h3><a href={link(pageSets[d.kind][0][1])}>{d.name}</a></h3>
+                <p>{d.summary}</p>
+                <nav>{pageSets[d.kind].map(([label, path]) => <a href={link(path)}>{label}</a>)}</nav>
+              </article>
+            );
+          })}
+        </div>
+      </section>
+    ))}
+  </main>
+</body>
+</html>
+
+<style is:global>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--stair-bg); color: var(--stair-fg); font-family: var(--stair-font-body); line-height: 1.6; }
+  a { color: inherit; text-decoration-color: var(--stair-accent); text-underline-offset: 3px; }
+  a:hover { color: var(--stair-accent-hover); }
+</style>
+<style>
+  main { max-width: 1120px; margin: 0 auto; padding: var(--stair-space-8) 16px; }
+  .label { font-family: var(--stair-font-mono); font-size: var(--stair-text-xs); letter-spacing: var(--stair-tracking-label); text-transform: uppercase; color: var(--stair-muted); }
+  h1 { font-family: var(--stair-font-display); font-weight: 800; font-size: var(--stair-text-4xl); line-height: 0.95; text-transform: uppercase; margin: var(--stair-space-3) 0 var(--stair-space-5); }
+  h1 span { color: var(--stair-accent); }
+  .lede { max-width: 44rem; font-size: var(--stair-text-lg); }
+  section { margin-top: var(--stair-space-8); }
+  h2 { font-family: var(--stair-font-display); font-weight: 800; font-size: var(--stair-text-2xl); text-transform: uppercase; margin-bottom: var(--stair-space-3); }
+  section .lede { font-size: var(--stair-text-base); color: var(--stair-muted); }
+  .grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); margin-top: var(--stair-space-5); }
+  article { border: 1px solid var(--stair-line); padding: 20px; display: flex; flex-direction: column; gap: 10px; }
+  article h3 { font-family: var(--stair-font-display); font-weight: 800; font-size: var(--stair-text-xl); text-transform: uppercase; }
+  article h3 a { text-decoration: none; }
+  .chips { display: flex; height: 28px; }
+  .chips span { flex: 1; border: 1px solid var(--stair-line); }
+  nav { display: flex; flex-wrap: wrap; gap: 6px 12px; font-family: var(--stair-font-mono); font-size: var(--stair-text-xs); letter-spacing: 0.08em; text-transform: uppercase; margin-top: auto; padding-top: 10px; border-top: 1px solid var(--stair-line); }
+</style>

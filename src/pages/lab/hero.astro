@@ -1,0 +1,284 @@
+---
+// Hero lab: the homepage hero with switchable media, overlay and focal point. Every setting lives in the URL,
+// so a link reproduces the exact look. The readout is what goes into <Hero style=… photo=…> on the homepage.
+import '@stair/brand/fonts.css';
+import '../../home/home.css';
+import { getImage } from 'astro:assets';
+import Head from '../../components/Head.astro';
+import Hero from '../../home/Hero.astro';
+import SiteNav from '../../home/SiteNav.astro';
+import { site } from '../../data/site';
+import { photos } from '../../data/photos';
+import { url } from '../../lib/url';
+
+type Media = { key: string; label: string; kind: 'video' | 'image'; src: string; poster?: string; credit?: string };
+const poster = url('/walking_poster.jpg');
+const media: Media[] = [
+  { key: 'walking', label: 'Walking video (live)', kind: 'video', src: site.heroVideo, poster },
+  { key: 'poster', label: 'Walking video, still frame', kind: 'image', src: poster },
+  ...(await Promise.all(
+    Object.entries(photos).map(async ([key, p]) => ({
+      key,
+      label: `${p.caption ?? key} (${p.credit})`,
+      kind: 'image' as const,
+      credit: p.credit,
+      src: (await getImage({ src: p.src, width: 1920, format: 'webp' })).src,
+    })),
+  )),
+];
+---
+<!DOCTYPE html>
+<html lang="en">
+<head><Head title="Hero lab" description="Try hero media, overlays and opacity for the homepage." /></head>
+<body class="lab">
+  <SiteNav />
+  <Hero />
+
+  <aside class="lab-panel" id="lab-panel" aria-label="Hero controls">
+    <div class="lab-head">
+      <strong>Hero lab</strong>
+      <button type="button" id="lab-hide" title="Hide controls (H)">Hide</button>
+    </div>
+    <label>Media
+      <select id="f-media">
+        {media.map((m) => <option value={m.key}>{m.label}</option>)}
+        <option value="custom">Custom URL…</option>
+      </select>
+    </label>
+    <label class="lab-custom" id="custom-wrap" hidden>Image or video URL
+      <input id="f-src" type="url" placeholder="https://…/clip.mp4" />
+    </label>
+    <fieldset>
+      <legend>Overlay</legend>
+      <div class="lab-seg" id="f-shape">
+        <button type="button" value="gradient">Gradient</button>
+        <button type="button" value="flat">Flat</button>
+        <button type="button" value="vignette">Vignette</button>
+        <button type="button" value="none">None</button>
+      </div>
+      <div class="lab-seg" id="f-color">
+        <button type="button" value="black">Black</button>
+        <button type="button" value="red">Red</button>
+      </div>
+    </fieldset>
+    <label><span id="l-top">Top</span> <output id="o-top"></output><input id="f-top" type="range" min="0" max="100" /></label>
+    <label id="w-bottom"><span id="l-bottom">Bottom</span> <output id="o-bottom"></output><input id="f-bottom" type="range" min="0" max="100" /></label>
+    <label>Black and white <output id="o-gray"></output><input id="f-gray" type="range" min="0" max="100" /></label>
+    <label>Focus, left to right <output id="o-x"></output><input id="f-x" type="range" min="0" max="100" /></label>
+    <label>Focus, top to bottom <output id="o-y"></output><input id="f-y" type="range" min="0" max="100" /></label>
+    <div class="lab-actions">
+      <button type="button" id="lab-copy">Copy link</button>
+      <button type="button" id="lab-phone">Phone view</button>
+      <button type="button" id="lab-reset">Reset to live</button>
+    </div>
+    <p class="lab-note">Live today: walking video, black gradient 55 → 75. Send the link to share a look.</p>
+    <pre id="lab-code"></pre>
+  </aside>
+  <button type="button" class="lab-show" id="lab-show" hidden>Controls</button>
+  <div class="lab-phone" id="lab-phone-frame" hidden><iframe title="Phone view" id="lab-iframe"></iframe></div>
+
+  <script type="application/json" id="lab-media" set:html={JSON.stringify(media)} />
+  <script>
+    type Media = { key: string; label: string; kind: 'video' | 'image'; src: string; poster?: string; credit?: string };
+    const MEDIA: Media[] = JSON.parse(document.getElementById('lab-media')!.textContent!);
+    const DEFAULTS = { media: 'walking', src: '', shape: 'gradient', color: 'black', top: 55, bottom: 75, gray: 0, x: 50, y: 40 };
+    type State = typeof DEFAULTS;
+    const COLORS: Record<string, string> = { black: '10,10,10', red: '163,31,31' };
+
+    const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+    const hero = document.querySelector<HTMLElement>('.hero')!;
+    const embed = new URLSearchParams(location.search).has('embed');
+    if (embed) document.body.classList.add('lab-embed');
+
+    function read(): State {
+      const q = new URLSearchParams(location.search);
+      const num = (k: 'top' | 'bottom' | 'gray' | 'x' | 'y') => {
+        const n = Number(q.get(k));
+        return q.has(k) && Number.isFinite(n) ? Math.min(100, Math.max(0, n)) : DEFAULTS[k];
+      };
+      const src = q.get('src') ?? '';
+      return {
+        media: q.get('media') ?? DEFAULTS.media,
+        src: /^https?:\/\//.test(src) ? src : '',
+        shape: q.get('shape') ?? DEFAULTS.shape,
+        color: q.get('color') ?? DEFAULTS.color,
+        top: num('top'), bottom: num('bottom'), gray: num('gray'), x: num('x'), y: num('y'),
+      };
+    }
+    let state = read();
+
+    function overlay(s: State) {
+      const c = (a: number) => `rgba(${COLORS[s.color] ?? COLORS.black},${(a / 100).toFixed(2)})`;
+      switch (s.shape) {
+        case 'flat': return c(s.top);
+        case 'vignette': return `radial-gradient(ellipse at center, ${c(s.top)} 0%, ${c(s.bottom)} 100%)`;
+        case 'none': return 'none';
+        default: return `linear-gradient(${c(s.top)}, ${c(s.bottom)})`;
+      }
+    }
+    function current(s: State): Media | undefined {
+      if (s.media === 'custom') return s.src ? { key: 'custom', label: 'Custom', kind: /\.(mp4|webm|mov|m4v)(\?|$)/i.test(s.src) ? 'video' : 'image', src: s.src } : undefined;
+      return MEDIA.find((m) => m.key === s.media) ?? MEDIA[0];
+    }
+
+    let shown = '';
+    function setMedia(m: Media | undefined) {
+      if (!m || shown === m.kind + m.src) return;
+      shown = m.kind + m.src;
+      const old = hero.querySelector('.hero-video-bg')!;
+      const replaceable = old.closest('picture') ?? old;
+      let el: HTMLVideoElement | HTMLImageElement;
+      if (m.kind === 'video') {
+        el = Object.assign(document.createElement('video'), { autoplay: true, muted: true, loop: true, playsInline: true, src: m.src, poster: m.poster ?? '' });
+      } else {
+        el = Object.assign(document.createElement('img'), { src: m.src, alt: '' });
+      }
+      el.className = 'hero-video-bg';
+      replaceable.replaceWith(el);
+      hero.querySelector('.hero-credit')?.remove();
+      if (m.credit) hero.append(Object.assign(document.createElement('p'), { className: 'hero-credit', textContent: `Photo: ${m.credit}` }));
+      if (el instanceof HTMLVideoElement) el.play().catch(() => {});
+    }
+
+    function apply(s: State) {
+      setMedia(current(s));
+      const vars = {
+        '--hero-overlay': overlay(s),
+        '--hero-pos': `${s.x}% ${s.y}%`,
+        '--hero-filter': s.gray ? `grayscale(${s.gray / 100})` : 'none',
+      };
+      for (const [k, v] of Object.entries(vars)) hero.style.setProperty(k, v);
+      if (embed) return;
+
+      // Only settings that differ from the live hero go in the URL.
+      const q = new URLSearchParams();
+      for (const k of Object.keys(DEFAULTS) as (keyof State)[]) if (state[k] !== DEFAULTS[k]) q.set(k, String(state[k]));
+      history.replaceState(null, '', q.size ? `?${q}` : location.pathname);
+
+      $('custom-wrap').hidden = s.media !== 'custom';
+      const flat = s.shape === 'flat', vignette = s.shape === 'vignette', none = s.shape === 'none';
+      $('l-top').textContent = flat ? 'Opacity' : vignette ? 'Center' : 'Top';
+      $('l-bottom').textContent = vignette ? 'Edges' : 'Bottom';
+      $('w-bottom').hidden = flat || none;
+      for (const k of ['top', 'bottom', 'gray', 'x', 'y'] as const) $(`o-${k}`).textContent = String(s[k]);
+      for (const [group, value] of [['f-shape', s.shape], ['f-color', s.color]]) {
+        $(group).querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.value === value)));
+      }
+      const media = current(s);
+      $('lab-code').textContent = [
+        `media: ${media ? (media.key === 'custom' ? media.src : media.key) : '(none)'}`,
+        `style="--hero-overlay: ${vars['--hero-overlay']};`,
+        `  --hero-pos: ${vars['--hero-pos']};`,
+        `  --hero-filter: ${vars['--hero-filter']}"`,
+      ].join('\n');
+      schedulePhone();
+    }
+
+    function sync() {
+      ($('f-media') as HTMLSelectElement).value = state.media;
+      ($('f-src') as HTMLInputElement).value = state.src;
+      for (const k of ['top', 'bottom', 'gray', 'x', 'y'] as const) ($(`f-${k}`) as HTMLInputElement).value = String(state[k]);
+    }
+
+    const set = (patch: Partial<State>) => { state = { ...state, ...patch }; apply(state); };
+
+    if (!embed) {
+      $('f-media').addEventListener('change', (e) => set({ media: (e.target as HTMLSelectElement).value }));
+      $('f-src').addEventListener('change', (e) => {
+        const v = (e.target as HTMLInputElement).value.trim();
+        set({ src: /^https?:\/\//.test(v) ? v : '' });
+      });
+      for (const k of ['top', 'bottom', 'gray', 'x', 'y'] as const) {
+        $(`f-${k}`).addEventListener('input', (e) => set({ [k]: Number((e.target as HTMLInputElement).value) }));
+      }
+      $('f-shape').addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest('button'); if (b) set({ shape: b.value }); });
+      $('f-color').addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest('button'); if (b) set({ color: b.value }); });
+      $('lab-reset').addEventListener('click', () => { state = { ...DEFAULTS }; sync(); apply(state); });
+      $('lab-copy').addEventListener('click', async (e) => {
+        const b = e.currentTarget as HTMLButtonElement;
+        try { await navigator.clipboard.writeText(location.href); b.textContent = 'Copied'; } catch { b.textContent = 'Copy from the address bar'; }
+        setTimeout(() => (b.textContent = 'Copy link'), 1500);
+      });
+      const toggle = (hide: boolean) => { $('lab-panel').hidden = hide; $('lab-show').hidden = !hide; };
+      $('lab-hide').addEventListener('click', () => toggle(true));
+      $('lab-show').addEventListener('click', () => toggle(false));
+      document.addEventListener('keydown', (e) => {
+        if ((e.key === 'h' || e.key === 'H') && !(e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement)) toggle(!$('lab-panel').hidden);
+      });
+      $('lab-phone').addEventListener('click', () => { $('lab-phone-frame').hidden = !$('lab-phone-frame').hidden; schedulePhone(); });
+    }
+
+    // The phone view is this page at 390 × 844 in an iframe, reloaded (debounced) when a setting changes.
+    let timer: number | undefined;
+    function schedulePhone() {
+      if ($('lab-phone-frame').hidden) return;
+      clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        const q = new URLSearchParams(location.search);
+        q.set('embed', '');
+        ($('lab-iframe') as HTMLIFrameElement).src = `${location.pathname}?${q}`;
+      }, 400);
+    }
+
+    sync();
+    apply(state);
+  </script>
+
+  <style is:global>
+    .lab .hero-cta, .lab .site-nav a { pointer-events: none; }
+    .lab-embed .lab-panel, .lab-embed .lab-show { display: none !important; }
+  </style>
+  <style>
+    .lab-panel {
+      position: fixed;
+      top: 80px;
+      right: 16px;
+      z-index: 960;
+      width: 300px;
+      max-height: calc(100vh - 96px);
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+      padding: 1rem;
+      background: rgba(10, 10, 10, 0.9);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(240, 236, 228, 0.15);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.06em;
+      color: var(--white);
+    }
+    .lab-panel[hidden], .lab-panel [hidden] { display: none; }
+    .lab-head { display: flex; justify-content: space-between; align-items: center; text-transform: uppercase; letter-spacing: 0.2em; }
+    .lab-head strong { color: var(--red); }
+    label, fieldset { display: flex; flex-direction: column; gap: 0.35rem; border: 0; }
+    label { text-transform: uppercase; letter-spacing: 0.12em; }
+    label output { position: absolute; top: 0; right: 0; color: var(--gray); }
+    label:has(output) { position: relative; }
+    legend { text-transform: uppercase; letter-spacing: 0.12em; margin-bottom: 0.35rem; }
+    select, input[type='url'] { font: inherit; letter-spacing: 0; text-transform: none; color: var(--white); background: #161512; border: 1px solid rgba(240, 236, 228, 0.25); padding: 0.45rem; }
+    input[type='range'] { accent-color: var(--red); width: 100%; }
+    .lab-seg { display: flex; gap: 0.25rem; margin-bottom: 0.35rem; }
+    button { font: inherit; text-transform: uppercase; letter-spacing: 0.1em; color: var(--white); background: none; border: 1px solid rgba(240, 236, 228, 0.25); padding: 0.4rem 0.6rem; cursor: pointer; }
+    button:hover { border-color: var(--red); }
+    button[aria-pressed='true'] { background: var(--red); border-color: var(--red); }
+    button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--red-glow); outline-offset: 2px; }
+    .lab-seg button { flex: 1; padding: 0.4rem 0.2rem; }
+    .lab-actions { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+    .lab-note { color: var(--gray); line-height: 1.5; letter-spacing: 0; }
+    pre { white-space: pre-wrap; word-break: break-all; font-size: 0.62rem; line-height: 1.5; color: rgba(240, 236, 228, 0.75); background: #161512; padding: 0.6rem; }
+    .lab-show { position: fixed; top: 80px; right: 16px; z-index: 960; background: rgba(10, 10, 10, 0.9); font-family: var(--font-mono); font-size: 0.72rem; }
+    .lab-phone { position: fixed; left: 16px; bottom: 16px; z-index: 960; width: calc(390px * 0.6); height: calc(844px * 0.6); border: 6px solid #222; border-radius: 18px; overflow: hidden; background: #000; }
+    .lab-phone[hidden] { display: none; }
+    .lab-phone iframe { width: 390px; height: 844px; border: 0; transform: scale(0.6); transform-origin: 0 0; }
+    #lab-phone { display: none; }
+    @media (min-width: 1100px) { #lab-phone { display: inline-block; } }
+    @media (max-width: 700px) {
+      .lab-panel { top: auto; bottom: 0; left: 0; right: 0; width: auto; max-height: 48vh; border-width: 1px 0 0; }
+      .lab-show { top: auto; bottom: 16px; }
+    }
+  </style>
+</body>
+</html>

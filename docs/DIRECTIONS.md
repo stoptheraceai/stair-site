@@ -23,6 +23,18 @@ src/pages/mockups/<id>/       one file per page (thin: query content, render wit
 
 Start from the wireframe (`src/pages/mockups/wireframe/`, `src/directions/wireframe/`): it has every page and section with the queries already written. **Every section in the wireframe must exist in your direction** (reorder, merge, restyle and rename freely); add sections if the idea needs them.
 
+## Brand territories
+
+A territory (`kind: 'territory'` in the registry) is a brand spike rather than a page set: a distinct identity with its own palette, type and logo sketches, which may depart from `@stair/brand`. It has three pages:
+
+```
+src/pages/mockups/<id>/brand.astro    the brand board: idea, principles, palette, type, logo sketches, motifs, photo treatment, voice, risks
+src/pages/mockups/<id>/index.astro    the live homepage's sections, in its order, re-skinned
+src/pages/mockups/<id>/events.astro   one inner page, to show what new pages look like
+```
+
+Logo sketches live in `src/directions/<id>/logo/`. The chosen territory's logo and tokens move to `@stair/brand` as a new release; the other territories are deleted.
+
 ## Data you can use (read-only)
 
 | Import | Gives you |
